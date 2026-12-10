@@ -10,3 +10,13 @@
 | Task | `truthfulqa:mc` (log-likelihood) |
 
 Source: Recipe 1 of "SGLang + Lighteval recipes for 200B–1T models".
+
+## Recipe
+
+No checkpoint above 200B fits on one GPU, so even the basic command sets `tp_size`. TP8 with a 0.85 memory fraction is the cookbook's H200 layout for the FP8 checkpoint.
+
+```bash
+lighteval sglang \
+    "model_name=zai-org/GLM-5-FP8,dtype=auto,tp_size=8,context_length=32768,mem_fraction_static=0.85" \
+    truthfulqa:mc
+```
