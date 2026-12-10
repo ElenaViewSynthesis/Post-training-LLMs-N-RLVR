@@ -20,3 +20,5 @@ lighteval sglang \
     "model_name=zai-org/GLM-5-FP8,dtype=auto,tp_size=8,context_length=32768,mem_fraction_static=0.85" \
     truthfulqa:mc
 ```
+
+**Note:** In case of out-of-memory (OOM) issues, you might need to reduce the context size of the model as well as reduce the `mem_fraction_static` and `chunked_prefill_size` parameters.
