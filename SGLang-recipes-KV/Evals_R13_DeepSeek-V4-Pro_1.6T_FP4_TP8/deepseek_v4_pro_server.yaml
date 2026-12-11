@@ -1,0 +1,19 @@
+# SGLang server config: deepseek-ai/DeepSeek-V4-Pro on 8x B200 or B300
+model-path: deepseek-ai/DeepSeek-V4-Pro
+served-model-name: deepseek-v4-pro
+host: 0.0.0.0                      # reachable from other machines; set api-key below before exposing it
+# api-key: <your key>
+port: 30000
+trust-remote-code: true
+random-seed: 1
+
+# Parallelism
+tensor-parallel-size: 8
+
+# Attention backend and MoE runner: not set on purpose, so SGLang selects them from
+# the checkpoint.
+
+# Memory
+context-length: 65536
+mem-fraction-static: 0.85          # the cookbook gives no value for Pro; this is a starting point
+chunked-prefill-size: 4096
