@@ -3,4 +3,124 @@ model_parameters:
     dtype: "auto"
     tp_size: 8
     context_length: 32768
+    # Context too small for two tasks: lcb and math_500 set a 32,768-token generation cap,
+    # which fills the whole window above and leaves no room for the prompt. To run those
+    # two, comment out the line above and uncomment the one below (32,768 generated tokens
+    # plus 32,768 prompt tokens). Untested: check that GLM-5's config.json allows this
+    # window, and lower mem_fraction_static if the larger KV cache runs out of memory.
+    # context_length: 65536
     mem_fraction_static: 0.85
+
+# Task options for this recipe.
+# lighteval reads only `model_parameters` from this file, so this block is a reference
+# list: pass the names on the command line, comma-separated, for example
+#   lighteval sglang sglang_glm5_744b_fp8_tp8.yaml "gsm8k,math:algebra,aime25"
+# All of these are generative tasks. Names and caps are from lighteval main, commit b97a653.
+tasks:
+    default: "truthfulqa:mc"
+
+    reasoning_and_code:
+        - "arc_agi_2"                 # no generation cap set by the task
+        - "long_horizon_execution"    # multi-turn task written for the inspect-ai route (lighteval eval)
+        # LiveCodeBench: generation_size 32768, equal to context_length above, so raise
+        # context_length before running it. Scoring executes the generated code.
+        - "lcb:codegeneration"        # default subset, v4_v5
+        - "lcb:codegeneration_release_v1"
+        - "lcb:codegeneration_release_v2"
+        - "lcb:codegeneration_release_v3"
+        - "lcb:codegeneration_release_v4"
+        - "lcb:codegeneration_release_v5"
+        - "lcb:codegeneration_release_v6"
+        - "lcb:codegeneration_release_latest"
+        - "lcb:codegeneration_v1"
+        - "lcb:codegeneration_v2"
+        - "lcb:codegeneration_v3"
+        - "lcb:codegeneration_v4"
+        - "lcb:codegeneration_v5"
+        - "lcb:codegeneration_v6"
+        - "lcb:codegeneration_v1_v2"
+        - "lcb:codegeneration_v1_v3"
+        - "lcb:codegeneration_v1_v4"
+        - "lcb:codegeneration_v1_v5"
+        - "lcb:codegeneration_v2_v3"
+        - "lcb:codegeneration_v2_v4"
+        - "lcb:codegeneration_v2_v5"
+        - "lcb:codegeneration_v3_v4"
+        - "lcb:codegeneration_v3_v5"
+
+    maths:
+        - "gsm8k"                     # generation_size 256
+        # gsm8k with the cap raised from 256 to 1,024 tokens. The built-in task pins 256, so
+        # this is a custom task: add --custom-tasks custom_tasks_gsm8k_1k.py to the command.
+        - "gsm8k_1k"                  # generation_size 1024
+        - "gsm_plus"                  # no cap set
+        # mgsm: no cap set
+        - "mgsm:bn"
+        - "mgsm:de"
+        - "mgsm:en"
+        - "mgsm:es"
+        - "mgsm:fr"
+        - "mgsm:ja"
+        - "mgsm:ru"
+        - "mgsm:sw"
+        - "mgsm:te"
+        - "mgsm:th"
+        - "mgsm:zh"
+        # math: generation_size 2048
+        - "math:algebra"
+        - "math:counting_and_probability"
+        - "math:geometry"
+        - "math:intermediate_algebra"
+        - "math:number_theory"
+        - "math:prealgebra"
+        - "math:precalculus"
+        - "math_500"                  # generation_size 32768, raise context_length first
+        # aime: no cap set
+        - "aime24"
+        - "aime24_avg"
+        - "aime24_gpassk"
+        - "aime25"
+        - "aime25_avg"
+        - "aime25_gpassk"
+        - "aimo_progress_prize_1"     # generation_size 2048
+        # arithmetic: generation_size 256
+        - "arithmetic:1dc"
+        - "arithmetic:2da"
+        - "arithmetic:2dm"
+        - "arithmetic:2ds"
+        - "arithmetic:3da"
+        - "arithmetic:3ds"
+        - "arithmetic:4da"
+        - "arithmetic:4ds"
+        - "arithmetic:5da"
+        - "arithmetic:5ds"
+        - "asdiv"                     # no cap set
+        # numeracy: generation_size 20
+        - "numeracy:linear_example"
+        - "numeracy:linear_standard"
+        - "numeracy:parabola_example"
+        - "numeracy:parabola_standard"
+        - "numeracy:paraboloid_example"
+        - "numeracy:paraboloid_standard"
+        - "numeracy:plane_example"
+        - "numeracy:plane_standard"
+        # olympiad_bench: generation_size 2048. OE = open-ended, TP = theorem proving,
+        # TO = text only, MM = multimodal (needs image input).
+        - "olympiad_bench:OE_TO_maths_en_COMP"
+        - "olympiad_bench:OE_TO_maths_zh_CEE"
+        - "olympiad_bench:OE_TO_maths_zh_COMP"
+        - "olympiad_bench:OE_TO_physics_en_COMP"
+        - "olympiad_bench:OE_TO_physics_zh_CEE"
+        - "olympiad_bench:TP_TO_maths_en_COMP"
+        - "olympiad_bench:TP_TO_maths_zh_CEE"
+        - "olympiad_bench:TP_TO_maths_zh_COMP"
+        - "olympiad_bench:TP_TO_physics_en_COMP"
+        - "olympiad_bench:OE_MM_maths_en_COMP"
+        - "olympiad_bench:OE_MM_maths_zh_CEE"
+        - "olympiad_bench:OE_MM_maths_zh_COMP"
+        - "olympiad_bench:OE_MM_physics_en_COMP"
+        - "olympiad_bench:OE_MM_physics_zh_CEE"
+        - "olympiad_bench:TP_MM_maths_en_COMP"
+        - "olympiad_bench:TP_MM_maths_zh_CEE"
+        - "olympiad_bench:TP_MM_maths_zh_COMP"
+        - "olympiad_bench:TP_MM_physics_en_COMP"
