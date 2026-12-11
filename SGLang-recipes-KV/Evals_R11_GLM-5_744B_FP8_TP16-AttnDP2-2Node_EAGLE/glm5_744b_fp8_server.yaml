@@ -1,0 +1,36 @@
+# SGLang server config: zai-org/GLM-5-FP8 on 2 nodes x 8 H100 (16 GPUs)
+model-path: zai-org/GLM-5-FP8
+served-model-name: glm-5-fp8
+host: 0.0.0.0
+port: 30000
+
+# Multi-node
+nnodes: 2
+node-rank: 0                       # node 1 overrides this on the command line
+dist-init-addr: <node0-ip>:50000
+
+# Parallelism
+tensor-parallel-size: 16
+attn-dp-size: 2                    # attention DP: 2 groups of 8 GPUs
+ep-size: 1                         # expert parallelism off; see the table in the README
+
+# Precision
+# quantization: fp8                # leave commented on H100/H200; the B200 layout sets it
+kv-cache-dtype: fp8_e4m3           # FP8 KV cache; use auto for strict accuracy comparisons
+
+# Speculative decoding (MTP through EAGLE)
+speculative-algorithm: EAGLE
+speculative-num-steps: 3
+speculative-eagle-topk: 1
+speculative-num-draft-tokens: 4
+
+# Memory
+context-length: 65536
+mem-fraction-static: 0.85
+chunked-prefill-size: 4096
+page-size: 64
+max-running-requests: 48
+
+# Output parsing
+reasoning-parser: glm45
+tool-call-parser: glm47

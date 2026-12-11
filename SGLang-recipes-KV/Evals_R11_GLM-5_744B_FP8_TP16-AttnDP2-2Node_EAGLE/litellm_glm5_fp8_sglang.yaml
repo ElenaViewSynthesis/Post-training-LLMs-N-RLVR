@@ -1,0 +1,26 @@
+# Client config for `lighteval endpoint litellm`. The SGLang engine settings live in
+# glm5_744b_fp8_server.yaml, which is passed to `sglang serve --config`.
+model_parameters:
+    model_name: "openai/glm-5-fp8"
+    provider: null
+    base_url: "http://<node0-ip>:30000/v1"
+    api_key: ""
+    concurrent_requests: 10
+    verbose: False
+    max_model_length: null
+    api_max_retry: 8
+    api_retry_sleep: 1.0
+    api_retry_multiplier: 2.0
+    timeout: null
+    # Kept below the server's 65,536-token context. max_new_tokens is overwritten by
+    # each task's generation_size at run time.
+    generation_parameters:
+      max_new_tokens: 32768
+      min_new_tokens: 0
+      temperature: 1.0
+      top_k: 50
+      min_p: 0.0
+      top_p: 1.0
+      presence_penalty: 0.0
+      repetition_penalty: 1.0
+      frequency_penalty: 0.0
