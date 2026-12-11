@@ -1,0 +1,26 @@
+# Client config for `lighteval endpoint litellm`, pointed at the cache-aware router in the README, not at an instance.
+# Engine settings (tensor parallel size, KV cache dtype, Mooncake) are flags of `vllm serve`,
+# not fields of this file.
+model_parameters:
+    model_name: "openai/reflection/Beam-1.0-501B-A23B-NVFP4"
+    provider: null
+    base_url: "http://<router-ip>:30080/v1"
+    api_key: ""
+    concurrent_requests: 32
+    verbose: False
+    max_model_length: null
+    api_max_retry: 8
+    api_retry_sleep: 1.0
+    api_retry_multiplier: 2.0
+    timeout: null
+    # max_new_tokens is overwritten by each task's generation_size at run time.
+    generation_parameters:
+      max_new_tokens: 1024
+      min_new_tokens: 0
+      temperature: 1.0
+      top_k: 50
+      min_p: 0.0
+      top_p: 1.0
+      presence_penalty: 0.0
+      repetition_penalty: 1.0
+      frequency_penalty: 0.0

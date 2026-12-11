@@ -1,0 +1,155 @@
+# Example Kubernetes manifest for the two Beam instances of this recipe.
+# Untested starting point: the node label, memory size and checkpoint path are defaults
+# to confirm on the real cluster, along with the probe timings and security settings.
+#
+# What it sets up:
+#   - a headless Service, so each instance has a stable name for the router's --backend-url:
+#       http://beam-0.beam:8000 and http://beam-1.beam:8000
+#   - a StatefulSet with two replicas, one per 8-GPU node, restarted and rolled one at a time
+# Not included: the mooncake_master and the vllm-router. Run each as its own small
+# Deployment (one replica, no GPU) and start the master before the instances.
+apiVersion: v1
+kind: Service
+metadata:
+  name: beam
+spec:
+  clusterIP: None            # headless: gives beam-0.beam and beam-1.beam
+  selector:
+    app: beam
+  ports:
+    - name: http
+      port: 8000
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: beam-mooncake
+data:
+  mooncake_config.json: |
+    {
+      "mode": "embedded",
+      "metadata_server": "P2PHANDSHAKE",
+      "master_server_address": "mooncake-master:50051",
+      "global_segment_size": "100GB",
+      "local_buffer_size": "4GB",
+      "protocol": "rdma",
+      "device_name": "",
+      "enable_offload": false
+    }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: beam
+spec:
+  serviceName: beam
+  replicas: 2
+  selector:
+    matchLabels:
+      app: beam
+  # Rollouts: replace one instance at a time, and only after the previous one is Ready.
+  # A StatefulSet never starts the new pod before the old one is gone, which is what a
+  # node with all eight GPUs in use needs.
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      partition: 0           # set to 1 to roll only beam-1 first (canary), then back to 0
+  template:
+    metadata:
+      labels:
+        app: beam
+    spec:
+      # GPU scheduling: only 8x B200 nodes, and never two instances on one node.
+      nodeSelector:
+        # Label written by NVIDIA GPU Feature Discovery. Confirm the exact value with:
+        #   kubectl get nodes -L nvidia.com/gpu.product
+        nvidia.com/gpu.product: "NVIDIA-B200"
+        nvidia.com/gpu.count: "8"
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: beam
+              topologyKey: kubernetes.io/hostname
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      # Restarts: give in-flight requests time to finish before the pod is killed.
+      terminationGracePeriodSeconds: 600
+      containers:
+        - name: vllm
+          # Digest of the reflection-project-iris tag as pushed on 2026-11-30 (multi-arch manifest list).
+          image: vllm/vllm-openai:reflection-project-iris@sha256:52e457d33204a5c398a619ba7956960564e662b0a2effd69332ecde9d70cd1ed
+          command: ["vllm", "serve", "reflection/Beam-1.0-501B-A23B-NVFP4"]
+          args:
+            - --kv-cache-dtype=fp8
+            - --enable-expert-parallel
+            - --tensor-parallel-size=8
+            - --reasoning-parser=beam
+            - --enable-auto-tool-choice
+            - --tool-call-parser=beam
+            - --kv-transfer-config={"kv_connector":"MooncakeStoreConnector","kv_role":"kv_both"}
+          env:
+            - name: VLLM_ENGINE_READY_TIMEOUT_S
+              value: "3600"
+            - name: MOONCAKE_CONFIG_PATH
+              value: /etc/mooncake/mooncake_config.json
+            - name: PYTHONHASHSEED
+              value: "0"
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hf-token
+                  key: token
+          ports:
+            - containerPort: 8000
+          resources:
+            limits:
+              nvidia.com/gpu: 8          # the whole node; TP must equal the GPU count
+              # 8 x 100 GB Mooncake segments + 8 x 4 GB local buffers = 832 GB (about 775 Gi),
+              # plus about 125 Gi for the server processes and model loading.
+              # Needs a node with more than 1 TiB of RAM; on a smaller host lower global_segment_size.
+              memory: "900Gi"
+            requests:
+              # Same as the limit, so the pod is not evicted under memory pressure.
+              memory: "900Gi"
+          # Restarts: loading takes many minutes (about 10 on the first start while the
+          # MoE kernel is autotuned). The startup probe allows up to 60 minutes before
+          # the other probes begin, so a slow load is not mistaken for a crash.
+          startupProbe:
+            httpGet: { path: /health, port: 8000 }
+            periodSeconds: 10
+            failureThreshold: 360
+          # Not Ready means "take me out of rotation", not "restart me".
+          readinessProbe:
+            httpGet: { path: /health, port: 8000 }
+            periodSeconds: 10
+            failureThreshold: 3
+          # Restart only after a sustained failure; a restart costs a full reload.
+          livenessProbe:
+            httpGet: { path: /health, port: 8000 }
+            periodSeconds: 30
+            failureThreshold: 10
+          # The recipe site's docker command runs with --privileged and --ipc=host,
+          # which RDMA and pinned memory need. Narrow this if your cluster allows.
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - { name: mooncake, mountPath: /etc/mooncake, readOnly: true }
+            - { name: hf-cache, mountPath: /root/.cache/huggingface }
+            - { name: shm, mountPath: /dev/shm }
+      hostIPC: true
+      volumes:
+        - name: mooncake
+          configMap:
+            name: beam-mooncake
+        - name: hf-cache
+          hostPath:
+            # Local NVMe directory used as the Hugging Face cache; it holds the 294 GB checkpoint.
+            path: "/mnt/nvme/huggingface"
+            type: DirectoryOrCreate
+        - name: shm
+          emptyDir:
+            medium: Memory
