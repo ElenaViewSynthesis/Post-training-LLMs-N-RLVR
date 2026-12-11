@@ -1,0 +1,7 @@
+model_parameters:
+    model_name: "Qwen/Qwen3.5-397B-A17B-FP8"
+    dtype: "auto"
+    tp_size: 4
+    dp_size: 2
+    context_length: 131072
+    mem_fraction_static: 0.8

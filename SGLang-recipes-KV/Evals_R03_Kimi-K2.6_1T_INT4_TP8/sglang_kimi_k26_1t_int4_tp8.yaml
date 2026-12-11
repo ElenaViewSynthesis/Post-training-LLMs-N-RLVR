@@ -1,0 +1,7 @@
+model_parameters:
+    model_name: "moonshotai/Kimi-K2.6"
+    dtype: "auto"
+    tp_size: 8
+    trust_remote_code: True
+    context_length: 128000
+    mem_fraction_static: 0.8

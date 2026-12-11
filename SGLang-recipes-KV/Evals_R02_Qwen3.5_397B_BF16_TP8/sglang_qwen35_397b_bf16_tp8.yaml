@@ -1,0 +1,6 @@
+model_parameters:
+    model_name: "Qwen/Qwen3.5-397B-A17B"
+    dtype: "bfloat16"
+    tp_size: 8
+    context_length: 131072
+    mem_fraction_static: 0.8
