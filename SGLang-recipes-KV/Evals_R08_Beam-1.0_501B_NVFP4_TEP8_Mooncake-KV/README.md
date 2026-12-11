@@ -141,6 +141,16 @@ lighteval endpoint litellm \
     gsm8k
 ```
 
+## Other Beam server layouts
+
+Three more vLLM layouts from the same recipe, without expert parallelism or Mooncake. Each is a vLLM config file whose keys are the `vllm serve` flags; start one with `vllm serve --config <file>`. The lighteval client step is the same as above, with `model_name` in the client config changed to match the served checkpoint.
+
+| Config | Checkpoint | Layout | Hardware |
+| --- | --- | --- | --- |
+| [vllm_beam_fp8_tp8_h200.yaml](vllm_beam_fp8_tp8_h200.yaml) | FP8 | TP8, `--moe-backend triton` | 8x H200 or Blackwell |
+| [vllm_beam_nvfp4_tp4_blackwell.yaml](vllm_beam_nvfp4_tp4_blackwell.yaml) | NVFP4 | TP4 | 4x B200/B300 |
+| [vllm_beam_nvfp4_tp8_h100.yaml](vllm_beam_nvfp4_tp8_h100.yaml) | NVFP4 | TP8, `--moe-backend marlin` | 8x H100 |
+
 ## Check before running
 
 - Log-likelihood tasks such as `truthfulqa:mc` do not run on the LiteLLM route; use generative tasks.

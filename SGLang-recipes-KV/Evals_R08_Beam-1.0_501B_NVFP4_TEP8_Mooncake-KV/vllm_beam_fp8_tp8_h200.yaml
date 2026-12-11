@@ -1,0 +1,13 @@
+# Beam FP8 with TP8 on H200 or Blackwell. Start with:
+#   vllm serve --config vllm_beam_fp8_tp8_h200.yaml
+# This is the best-performing FP8 configuration measured on both H200 and B300.
+# Set moe-backend to triton explicitly; vLLM otherwise selects CUTLASS for the FP8 MoE.
+# vLLM's default attention backends, FlashAttention 3 on Hopper and FlashInfer with
+# TRT-LLM kernels on Blackwell, are already the fastest measured.
+model: "reflection/Beam-1.0-501B-A23B-FP8"
+tensor-parallel-size: 8
+moe-backend: "triton"
+kv-cache-dtype: "fp8"
+enable-auto-tool-choice: true
+tool-call-parser: "beam"
+reasoning-parser: "beam"

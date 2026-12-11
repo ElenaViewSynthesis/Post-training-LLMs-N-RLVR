@@ -1,0 +1,13 @@
+# Beam NVFP4 with TP4 on Blackwell. Start with:
+#   VLLM_ENGINE_READY_TIMEOUT_S=3600 vllm serve --config vllm_beam_nvfp4_tp4_blackwell.yaml
+# At TP4 the weights take about 73 GB per GPU, leaving room for the full context window
+# many times over; an 8-GPU node can host two replicas.
+# The first start takes about 10 minutes because FlashInfer autotunes the MoE kernel.
+# That is close to vLLM's default 600 s engine-ready timeout, hence the environment
+# variable above (it cannot be set from this file).
+model: "reflection/Beam-1.0-501B-A23B-NVFP4"
+tensor-parallel-size: 4
+kv-cache-dtype: "fp8"
+enable-auto-tool-choice: true
+tool-call-parser: "beam"
+reasoning-parser: "beam"

@@ -1,0 +1,12 @@
+# Beam NVFP4 with TP8 on H100. Start with:
+#   vllm serve --config vllm_beam_nvfp4_tp8_h100.yaml
+# Set moe-backend to marlin explicitly; it is faster than the backend vLLM selects by
+# default on Hopper. The FP8 checkpoint also fits on 8x H100 but leaves much less
+# memory for the KV cache.
+model: "reflection/Beam-1.0-501B-A23B-NVFP4"
+tensor-parallel-size: 8
+moe-backend: "marlin"
+kv-cache-dtype: "fp8"
+enable-auto-tool-choice: true
+tool-call-parser: "beam"
+reasoning-parser: "beam"
