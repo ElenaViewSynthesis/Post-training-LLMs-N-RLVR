@@ -1,0 +1,27 @@
+model_parameters:
+    model_name: "reflection/Beam-1.0-501B-A23B-FP8"
+    dtype: "auto"
+    tp_size: 8
+    dp_size: 1
+    context_length: 262144
+    random_seed: 1
+    trust_remote_code: False
+    device: "cuda"
+    skip_tokenizer_init: False
+    kv_cache_dtype: "auto"
+    add_special_tokens: True
+    pairwise_tokenization: False
+    sampling_backend: null
+    attention_backend: null
+    mem_fraction_static: 0.85
+    chunked_prefill_size: 4096
+    generation_parameters:
+      max_new_tokens: 200000
+      min_new_tokens: 0
+      temperature: 1.0
+      top_k: 50
+      min_p: 0.0
+      top_p: 1.0
+      presence_penalty: 0.0
+      repetition_penalty: 1.0
+      frequency_penalty: 0.0
