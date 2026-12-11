@@ -113,9 +113,50 @@ lighteval endpoint litellm \
 
 The client config sets `concurrent_requests: 32` so that both instances receive work; tune it to the load you want to test.
 
-## Running it as a service on Modal
+## Running it as a service: restarts, rollouts and GPU scheduling
 
-The commands above assume you own two machines and start everything by hand. [modal_beam_vllm.py](modal_beam_vllm.py) runs the same model on Modal instead, where one Python file replaces the servers, the orchestrator and its command-line tools. It is untested; its structure follows Modal's own vLLM example.
+The commands above are enough for a one-off eval run. Keeping the two instances up over time needs an orchestrator. [k8s_beam_instances.yaml](k8s_beam_instances.yaml) is an example Kubernetes manifest for the two instances; it is an untested starting point whose cluster-specific values are defaults to confirm. The sections below explain the choices in it.
+
+### Restarts
+
+A restart of one instance is expensive: 294 GB of weights are reloaded, and the first start also autotunes the MoE kernel, about 10 minutes in the source recipe. The design goal is to restart rarely and never by mistake.
+
+- **Three separate probes.** A startup probe waits up to 60 minutes for the first healthy response, matching `VLLM_ENGINE_READY_TIMEOUT_S=3600`. Without it, a normal slow load looks like a crash and the pod is killed in a loop.
+- **Readiness is not liveness.** A failing readiness check only takes the instance out of the router's rotation. The liveness check, which triggers a restart, is deliberately slow: 10 failures 30 seconds apart.
+- **Graceful shutdown.** `terminationGracePeriodSeconds: 600` gives in-flight generations time to finish. Take the instance out of the router first, then stop it.
+- **What survives a restart.** The weights on local disk do, so keep the checkpoint on local NVMe. The instance's share of the Mooncake pool does not: it lives in that process's host memory, so its cached prefixes are gone and the other instance serves colder for a while.
+- **The master is a single point.** If `mooncake_master` restarts, the pool's bookkeeping is lost and instances must reconnect. How vLLM behaves while the master is down has not been checked here; test it before relying on it.
+- **The router is stateless.** It can restart in seconds. Run it separately from the instances so that an instance restart never takes the entry point down.
+- **Kernel cache.** If the FlashInfer autotune results are kept on a persistent path (`FLASHINFER_WORKSPACE_DIR`), later starts may skip the tuning. That is an assumption from the cache variable's name, not something the source states.
+
+### Rollouts
+
+A rollout is a planned restart of every instance with a new image, flag or checkpoint.
+
+- **One instance at a time.** With two instances, a rollout halves capacity while it runs. Size traffic or schedule rollouts so one instance can carry the load for the 10 to 20 minutes a reload takes.
+- **No surge.** Each node's eight GPUs are fully used, so the new pod cannot start beside the old one. The manifest uses a StatefulSet, which stops the old pod first and waits for the new one to be Ready before touching the next.
+- **Canary with `partition`.** Setting `partition: 1` rolls only the second instance. Run the lighteval tasks against it, then set `partition: 0` to finish. This is where the eval recipes double as a release check.
+- **Pin the image.** `reflection-project-iris` is a moving preview tag. The manifest pins the digest pushed on 2026-11-30 (`sha256:52e457d3...`) so both instances run the same build and a rollback returns to a known one.
+- **Never mix checkpoints in one pool.** KV blocks cached by one checkpoint or KV dtype are wrong for another. During a rollout that changes the model, precision or `--kv-cache-dtype`, the old and new instances must not share a Mooncake pool: use a fresh master, or drain both. Whether Mooncake detects such a mismatch by itself has not been checked.
+- **Rollback.** Keep the previous image digest and config in version control so a rollback is the same procedure in reverse.
+
+### GPU scheduling
+
+The scheduler must give each instance one whole 8-GPU node and nothing less.
+
+- **Whole-node requests.** `nvidia.com/gpu: 8` per pod. With TEP, TP must equal the GPU count, so a node with seven free GPUs is useless to this recipe.
+- **Right hardware only.** NVFP4 at W4A4 needs Blackwell. The `nodeSelector` restricts pods to B200 nodes; the manifest uses `NVIDIA-B200`, the usual GPU Feature Discovery value; confirm it with `kubectl get nodes -L nvidia.com/gpu.product`.
+- **One instance per node.** Pod anti-affinity on the hostname stops two instances landing on one node.
+- **Keep other workloads off.** Taint the GPU nodes and let only these pods tolerate the taint, so a small job cannot take one GPU and block a whole instance.
+- **Host memory is a scheduling resource too.** Each node pins 800 GB for Mooncake plus memory for loading. The manifest requests and limits 900Gi, which needs a node with more than 1 TiB of RAM; requests equal limits so the pod is not evicted under pressure.
+- **RDMA and shared memory.** The Mooncake config uses RDMA, and the recipe site's container command runs privileged with host IPC. The manifest mirrors that; narrowing it to an RDMA device plugin is cluster-specific.
+- **GPU faults.** One failed GPU takes the whole instance down, because the model is split across all eight. Alert on GPU errors and move the instance to a spare node; it cannot run degraded.
+- **Scaling.** Adding capacity means adding a whole node and another `--backend-url` on the router. Autoscaling on load is of limited use when a new instance takes many minutes to become ready; plan capacity ahead.
+- **Checkpoint location.** The manifest mounts `/mnt/nvme/huggingface` from each node as the model cache; change it to wherever the local NVMe disk is mounted.
+
+## Alternative: running it on Modal
+
+If you would rather not manage a cluster, [modal_beam_vllm.py](modal_beam_vllm.py) runs the same model on Modal instead, where one Python file replaces the servers, the orchestrator and its command-line tools. It is untested; its structure follows Modal's own vLLM example.
 
 ```bash
 pip install modal
@@ -133,7 +174,7 @@ lighteval endpoint litellm \
 
 ### What changes on Modal
 
-| | Bare-metal recipe above | Modal file |
+| | Bare-metal recipe and Kubernetes manifest | Modal file |
 | --- | --- | --- |
 | Instances | Two, started by hand on two nodes | Two, kept up by `min_containers=2` |
 | GPUs | 8x B200 per node | `gpu="B200:8"` per instance |
@@ -166,16 +207,6 @@ The Mooncake pool and the cache-aware router are left out of the Modal file. The
 
 - **Two instances are 16 B200s billed continuously** while `min_containers=2`. For a one-off eval run, set `min_containers=0` so nothing is billed while idle; the first request then waits for a full model load.
 - **The URL is public as written.** The file uses `unauthenticated=True`, as Modal's example does. Anyone with the URL can use the GPUs at your cost. Remove that line to require Modal authentication, after checking that the lighteval client can send Modal's auth headers.
-
-## Running it as a service on Kubernetes
-
-For clusters you manage yourself, [k8s_beam_instances.yaml](k8s_beam_instances.yaml) is an example Kubernetes manifest for the two instances. Unlike the Modal file it keeps the Mooncake pool, so it pairs with the bare-metal recipe above. It is an untested starting point.
-
-- **What it creates:** a StatefulSet with two instances, one per 8-GPU node, and a headless Service that gives the router stable addresses (`beam-0.beam:8000` and `beam-1.beam:8000`). The Mooncake master and the router are not included; run each as its own small deployment.
-- **Restarts:** a startup probe allows 60 minutes for loading, readiness only removes an instance from rotation, and the slow liveness check is the only one that restarts it.
-- **Rollouts:** one instance at a time with no surge, because each node's GPUs are full. Setting `partition: 1` rolls only the second instance first as a canary.
-- **GPU scheduling:** each pod requests all eight GPUs of a B200 node, and anti-affinity keeps the two instances on different nodes.
-- **Values to confirm on your cluster:** the node label `NVIDIA-B200` (`kubectl get nodes -L nvidia.com/gpu.product`), the `900Gi` memory figure, which needs nodes with more than 1 TiB of RAM, and the checkpoint path `/mnt/nvme/huggingface`. The image is pinned to the digest pushed on 2026-11-30.
 
 ## Check before running
 
