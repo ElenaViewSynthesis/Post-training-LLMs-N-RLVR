@@ -1,0 +1,28 @@
+# MegaMoE with attention DP (Beam NVFP4, Blackwell). Start with:
+#   VLLM_ENGINE_READY_TIMEOUT_S=3600 vllm serve --config vllm_beam_nvfp4_dep4_megamoe.yaml
+# Attention runs data-parallel and the experts run expert-parallel on FlashInfer's
+# CuTe DSL NVFP4 MegaMoE kernel, which overlaps the expert all-to-all with the expert GEMMs.
+# Only for DEP (data-parallel-size with enable-expert-parallel); it does not support TEP or pure TP.
+model: "reflection/Beam-1.0-501B-A23B-NVFP4"
+# 4 on a GB200/GB300 tray or four B200/B300 GPUs; 8 across a full 8-GPU node.
+data-parallel-size: 4
+enable-expert-parallel: true
+moe-backend: "flashinfer_moe_ep_cutedsl"
+kv-cache-dtype: "fp8"
+enable-auto-tool-choice: true
+tool-call-parser: "beam"
+reasoning-parser: "beam"
+
+# Network: where the OpenAI-compatible API listens.
+host: "0.0.0.0"
+port: 8000
+
+# Optional limits, off by default. Uncomment on out-of-memory errors or to cap requests.
+# max-model-len: 131072           # largest prompt plus output, in tokens (model default: 1,048,576)
+# gpu-memory-utilization: 0.85    # share of each GPU that vLLM may use (vLLM default: 0.9)
+
+# Optional: DFlash2 speculative decoding. The drafter shares the target model's embeddings
+# and LM head, supports up to 15 speculative tokens (7 recommended) and adds about 1.7 GB
+# per GPU, which reduces KV-cache capacity. Remove enable_adaptive_verification to verify
+# the full draft every step. Not confirmed together with the MegaMoE layout above.
+# speculative-config: '{"method":"dflash","model":"reflection/Beam-1.0-501B-A23B-DFlash2","num_speculative_tokens":7,"attention_backend":"FLASH_ATTN","enable_adaptive_verification":true}'
