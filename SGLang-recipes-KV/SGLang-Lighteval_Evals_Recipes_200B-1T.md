@@ -48,6 +48,8 @@ Each recipe has its own folder, named `Evals_R<nn>_<Model>_<Size>_<Precision>_<P
 | 6 | [Evals_R06_Beam-1.0_501B_FP8_TP8_Gen1M](Evals_R06_Beam-1.0_501B_FP8_TP8_Gen1M/README.md) | TP8 |
 | 7 | [Evals_R07_GLM-5_744B_BF16_TP16-2Node](Evals_R07_GLM-5_744B_BF16_TP16-2Node/README.md) | TP16 over 2 nodes |
 | 8 | [Evals_R08_Beam-1.0_501B_NVFP4_TEP8_Mooncake-KV](Evals_R08_Beam-1.0_501B_NVFP4_TEP8_Mooncake-KV/README.md) | TEP8 (tensor plus expert parallelism) with a Mooncake distributed KV store (vLLM server) |
+| 9 | [Evals_R09_Beam-1.0_501B_NVFP4_DEP4_MegaMoE-kernel-FlashInfer-CuTe-DSL](Evals_R09_Beam-1.0_501B_NVFP4_DEP4_MegaMoE-kernel-FlashInfer-CuTe-DSL/README.md) | DEP4 (data-parallel attention plus expert parallelism) on the MegaMoE kernel (vLLM server) |
+| 10 | [Evals_R10_Beam-1.0_501B_NVFP4_TEP8-2Inst_Mooncake-KV_CacheAware-Router](Evals_R10_Beam-1.0_501B_NVFP4_TEP8-2Inst_Mooncake-KV_CacheAware-Router/README.md) | Two TEP8 instances sharing a Mooncake KV store behind a cache-aware router (vLLM server) |
 
 ### Recipe 1: Basic usage (GLM-5-FP8, 744B, 8x H200)
 
