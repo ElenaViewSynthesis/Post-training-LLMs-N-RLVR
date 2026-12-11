@@ -59,6 +59,34 @@ GLM-5 writes its reasoning and its tool calls as marked-up text in a single outp
 - **Tool calls:** the benchmarks in these recipes do not use tools, so the tool-call parser only matters if the same server is reused for agent workloads.
 - **The names:** `glm45` and `glm47` are the values given in the source recipe. They look like parsers written for the GLM-4.5 and GLM-4.7 formats and reused for GLM-5, but that reading is an inference from the names.
 
+### KV cache pagination (`page-size`)
+
+SGLang divides its KV cache pool into fixed-size pages and gives each request whole pages as its sequence grows. `page-size` is the number of tokens per page. This recipe sets `page-size: 64`, so each request's cache grows 64 tokens at a time.
+
+**Sizes it accepts.** The flag takes an integer and defaults to 1, one token per page. The useful values are set by the attention kernel in use:
+
+| Attention kernel | Page size it needs |
+| --- | --- |
+| `flashmla` | 64 |
+| `hpc_ops` | 64 |
+| `trtllm_mla` | 32 or 64 |
+| `fa3`, `flashinfer`, `triton` and the other general kernels | No requirement listed; the default of 1 works |
+
+These kernels read the cache in fixed-size blocks, so they cannot work with single-token pages. In this recipe the value comes with the layout: it is taken from the DeepSeek-V3.2 cookbook's two-node layout (TP16, attention DP 2, page size 64), which GLM-5 shares.
+
+**Costs and trade-offs.**
+
+| | Page size 1 | Page size 64 |
+| --- | --- | --- |
+| Wasted space | None | The last page of each request is partly empty: about 32 token slots on average, 63 at worst |
+| Bookkeeping | One entry per token | One entry per 64 tokens, so fewer allocations to track |
+| Kernel support | General kernels only | Required by the block-based kernels above |
+
+- **The waste is negligible here.** With a 65,536-token context, a few dozen unused slots per request is a rounding error. It only adds up with very many very short requests.
+- **It does not change results or totals.** Page size has no effect on model outputs, the context length, or how much memory the cache gets; `mem-fraction-static` sets the total. It only changes the unit in which that memory is handed out.
+
+The SGLang server arguments page confirms the flag and its default but gives no further description; the kernel requirements are from the attention backend table in the [root README](../README.md#options-for-attention_backend), and the explanation of how pages work is general knowledge of how these engines manage KV memory.
+
 ## Recipe: full SGLang server config
 
 `nnodes`, `quantization`, expert parallelism, attention DP and speculative decoding are SGLang server arguments, not lighteval fields, so they live in an SGLang config file passed with `--config`. Keys are the CLI flag names without the leading dashes, booleans are written `key: true`, and command-line arguments override the file ([server arguments](https://docs.sglang.io/docs/advanced_features/server_arguments)).
