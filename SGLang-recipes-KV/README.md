@@ -42,6 +42,7 @@ In the folder names, `TP<n>` is the tensor-parallel width, `DP<n>` the number of
 - [Key SGLang Parameters](#key-sglang-parameters): what the main config fields mean.
 - [Options for attention_backend](#options-for-attention_backend): the available attention kernels and what suits each model.
 - [Scheduling and prefix cache options](#scheduling-and-prefix-cache-options): request ordering and prefix caching on the server route.
+- [Radix Cache Eviction Policies](#radix-cache-eviction-policies): which cached prefixes are dropped first when the cache is full.
 
 ## Task options
 
@@ -173,4 +174,20 @@ Lighteval's in-process SGLang backend hard-codes `schedule_policy="fcfs"` and `d
 | `routing-key` | Favours the routing key most frequent in the running batch |
 | `random`, `uniboost` | Listed in the docs without a description |
 
-`lpm`, `dfs-weight`, `hrrn` and `shortest-prefill-first` are cache-aware, so they only make sense with the radix cache on. `disable-radix-cache` is a plain on/off switch; when the cache is on, `radix-eviction-policy` takes `lru` (default), `lfu`, `slru`, `priority`, `tlru`, `joint_lru` or `state_cost`.
+`lpm`, `dfs-weight`, `hrrn` and `shortest-prefill-first` are cache-aware, so they only make sense with the radix cache on. `disable-radix-cache` is a plain on/off switch; when the cache is on, `radix-eviction-policy` takes `lru` (default), `lfu`, `slru`, `priority`, `tlru`, `joint_lru` or `state_cost`. `slru` is segmented LRU, `priority` evicts the lowest-priority request's prefixes first, `tlru` is tail-optimized LRU, `joint_lru` ranks full-attention and sliding-window KV in one recency order, and `state_cost` weighs rebuild cost for hybrid recurrent models.
+
+## Radix Cache Eviction Policies
+
+When the radix prefix cache is full, `radix-eviction-policy` decides which cached prefixes are dropped first. Source: [SGLang radix eviction policy](https://docs.sglang.io/docs/advanced_features/radix_eviction_policy).
+
+| Policy | What it evicts first |
+| --- | --- |
+| `lru` | The least recently used prefixes. Default |
+| `lfu` | The least frequently used prefixes |
+| `slru` | Segmented LRU |
+| `priority` | The lowest-priority request's prefixes |
+| `tlru` | Tail-optimized LRU |
+| `joint_lru` | Ranks full-attention and sliding-window KV in one recency order |
+| `state_cost` | Weighs rebuild cost, for hybrid recurrent models |
+
+The policy only applies while the cache is on, which is SGLang's default. Recipe [R12](Evals_R12_Kimi-K2.6_1T_INT4_TP8_Sched-LPM_Radix-Cache/README.md) sets it to `lru`.
