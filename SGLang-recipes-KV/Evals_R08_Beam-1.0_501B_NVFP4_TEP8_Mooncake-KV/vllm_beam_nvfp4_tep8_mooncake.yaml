@@ -1,0 +1,24 @@
+# Beam NVFP4, TEP8 with a Mooncake distributed KV store. Start with:
+#   export MOONCAKE_CONFIG_PATH=/path/to/mooncake_config.json
+#   export VLLM_ENGINE_READY_TIMEOUT_S=3600
+#   export PYTHONHASHSEED=0
+#   vllm serve --config vllm_beam_nvfp4_tep8_mooncake.yaml
+# The three environment variables cannot be set from this file.
+model: "reflection/Beam-1.0-501B-A23B-NVFP4"
+kv-cache-dtype: "fp8"
+# Single-node TEP: TP splits dense layers and EP splits expert layers across local GPUs.
+# TP must equal the GPU count to avoid OOM from replicated dense layers.
+enable-expert-parallel: true
+tensor-parallel-size: 8
+reasoning-parser: "beam"
+enable-auto-tool-choice: true
+tool-call-parser: "beam"
+kv-transfer-config: '{"kv_connector":"MooncakeStoreConnector","kv_role":"kv_both"}'
+
+# Network: where the OpenAI-compatible API listens.
+host: "0.0.0.0"
+port: 8000
+
+# Optional limits, off by default. Uncomment on out-of-memory errors or to cap requests.
+# max-model-len: 131072           # largest prompt plus output, in tokens (model default: 1,048,576)
+# gpu-memory-utilization: 0.85    # share of each GPU that vLLM may use (vLLM default: 0.9)

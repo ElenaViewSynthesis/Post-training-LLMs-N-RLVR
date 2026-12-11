@@ -11,3 +11,11 @@ kv-cache-dtype: "fp8"
 enable-auto-tool-choice: true
 tool-call-parser: "beam"
 reasoning-parser: "beam"
+
+# Network: where the OpenAI-compatible API listens.
+host: "0.0.0.0"
+port: 8000
+
+# Optional limits, off by default. Uncomment on out-of-memory errors or to cap requests.
+# max-model-len: 131072           # largest prompt plus output, in tokens (model default: 1,048,576)
+# gpu-memory-utilization: 0.85    # share of each GPU that vLLM may use (vLLM default: 0.9)
