@@ -22,7 +22,7 @@ lighteval sglang \
     truthfulqa:mc
 ```
 
-The same run from the YAML config, `sglang_kimi_k26_1t_int4_tp8.yaml` in this folder; run the command from here. The file holds exactly the inline arguments above, and every other field stays at lighteval's default.
+The same run from the YAML config, `sglang_kimi_k26_1t_int4_tp8.yaml` in this folder; run the command from here. The file sets the same model, parallelism, context and memory values as the inline command and spells out the remaining parameters. It also fixes `random_seed: 1` and the sampling settings under `generation_parameters`, which the inline command leaves at lighteval's defaults.
 
 ```bash
 lighteval sglang \
