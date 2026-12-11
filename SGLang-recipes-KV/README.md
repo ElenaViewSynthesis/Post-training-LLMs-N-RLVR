@@ -19,6 +19,7 @@ Recipes for evaluating 200B to 1T parameter models with lighteval on an SGLang b
 | 5 | [Evals_R05_Beam-1.0_501B_FP8_TP8_Gen200k](Evals_R05_Beam-1.0_501B_FP8_TP8_Gen200k/README.md) | TP8 |
 | 6 | [Evals_R06_Beam-1.0_501B_FP8_TP8_Gen1M](Evals_R06_Beam-1.0_501B_FP8_TP8_Gen1M/README.md) | TP8 |
 | 7 | [Evals_R07_GLM-5_744B_BF16_TP16-2Node](Evals_R07_GLM-5_744B_BF16_TP16-2Node/README.md) | TP16 over 2 nodes |
+| 8 | [Evals_R08_Beam-1.0_501B_NVFP4_TEP8_Mooncake-KV](Evals_R08_Beam-1.0_501B_NVFP4_TEP8_Mooncake-KV/README.md) | TEP8 (tensor plus expert parallelism) with a Mooncake distributed KV store (vLLM server) |
 
 ## Task options
 
@@ -64,3 +65,30 @@ The same list is kept under `tasks:` in the GLM-5 config, [sglang_glm5_744b_fp8_
 - `lcb` and `math_500` set a 32,768-token generation cap, which equals the `context_length` in the GLM-5 config and leaves no room for the prompt. The config carries a commented-out `context_length: 65536` with a note; swap it in for those two.
 - Tasks with no cap set leave `max_new_tokens` to the backend. What the SGLang Engine then generates has not been checked; confirm it with a short run (`--max-samples 4`).
 - `lcb` runs model-written code on the evaluation machine. Use a sandboxed host.
+
+## Key SGLang Parameters
+
+### Memory Management
+- mem_fraction_static: Fraction of GPU memory to allocate for static tensors (default: 0.8)
+- chunked_prefill_size: Size of chunks for prefill operations (default: 4096)
+- context_length: Maximum context length for the model
+- kv_cache_dtype: Data type for key-value cache
+
+### Parallelism Settings
+- tp_size: Number of GPUs for tensor parallelism
+- dp_size: Number of GPUs for data parallelism
+
+### Model Configuration
+- dtype: Data type for model weights ("auto", "float16", "bfloat16", etc.)
+- device: Device to run the model on ("cuda", "cpu")
+- trust_remote_code: Whether to trust remote code from the model
+- skip_tokenizer_init: Skip tokenizer initialization for faster startup
+
+### Generation Parameters
+- temperature: Controls randomness in generation (0.0 = deterministic, 1.0 = random)
+- top_p: Nucleus sampling parameter
+- top_k: Top-k sampling parameter
+- max_new_tokens: Maximum number of tokens to generate
+- repetition_penalty: Penalty for repeating tokens
+- presence_penalty: Penalty for token presence
+- frequency_penalty: Penalty for token frequency
