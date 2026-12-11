@@ -1,11 +1,11 @@
 # SGLang + Lighteval Evals recipes for 200B–1T models
 
-Thirteen recipes for running and evaluating very large open-weight models. Twelve cover models between 200 billion and 1 trillion parameters (GLM-5, Kimi-K2.6, Qwen3.5-397B and Beam-1.0-501B); R13 goes above that range with DeepSeek-V4-Pro at 1.6 trillion. Each recipe fixes a model, a precision and a parallelism layout. All of them are inference recipes, and none has been run yet.
+Fourteen recipes for running and evaluating very large open-weight models. Thirteen cover models between 200 billion and 1 trillion parameters (GLM-5, Kimi-K2.6, Qwen3.5-397B and Beam-1.0-501B); R13 goes above that range with DeepSeek-V4-Pro at 1.6 trillion. Each recipe fixes a model, a precision and a parallelism layout. All of them are inference recipes, and none has been run yet.
 
 The recipes fall into three groups:
 
 - **R01–R06, in-process:** lighteval loads the model itself through SGLang's offline engine. Simplest route, and the only one that runs log-likelihood tasks.
-- **R07, R11, R12 and R13, SGLang server:** a standalone `sglang serve`. R07 and R11 are multi-node with lighteval as a client; R12 and R13 are single-node serving recipes with no lighteval part: R12 for the scheduler and prefix cache, R13 for DeepSeek-V4-Pro.
+- **R07 and R11 to R14, SGLang server:** a standalone `sglang serve`. R07 and R11 are multi-node with lighteval as a client; R12, R13 and R14 are single-node serving recipes with no lighteval part: R12 for the scheduler and prefix cache, R13 for DeepSeek-V4-Pro, R14 for the KV cache page size.
 - **R08–R10, vLLM server:** Beam layouts from the vLLM recipe, covering expert parallelism, a Mooncake shared KV cache, and two instances behind a cache-aware router.
 
 ## What is in this folder
@@ -36,6 +36,7 @@ In the folder names, `TP<n>` is the tensor-parallel width, `DP<n>` the number of
 | 11 | [Evals_R11_GLM-5_744B_FP8_TP16-AttnDP2-2Node_EAGLE](Evals_R11_GLM-5_744B_FP8_TP16-AttnDP2-2Node_EAGLE/README.md) | GLM-5, FP8 | SGLang server, config file | TP16 over 2 nodes with attention DP 2 and EAGLE speculative decoding | 2 x 8 H100 |
 | 12 | [Evals_R12_Kimi-K2.6_1T_INT4_TP8_Sched-LPM_Radix-Cache](Evals_R12_Kimi-K2.6_1T_INT4_TP8_Sched-LPM_Radix-Cache/README.md) | Kimi-K2.6, INT4 | SGLang server, config file | TP8 with the `lpm` scheduler and the radix prefix cache on | 8x H200 |
 | 13 | [Evals_R13_DeepSeek-V4-Pro_1.6T_FP4_TP8](Evals_R13_DeepSeek-V4-Pro_1.6T_FP4_TP8/README.md) | DeepSeek-V4-Pro, native FP4 experts with FP8 attention | SGLang server, config file | TP8 | 8x B200 or B300 |
+| 14 | [Evals_R14_Kimi-K2.6_1T_INT4_TP8_PageSize-1-vs-64](Evals_R14_Kimi-K2.6_1T_INT4_TP8_PageSize-1-vs-64/README.md) | Kimi-K2.6, INT4 | SGLang server, two config files | TP8, comparing KV cache page size 1 (many short requests) with 64 (long contexts) | 8x H200 |
 
 ## Sections in this README
 

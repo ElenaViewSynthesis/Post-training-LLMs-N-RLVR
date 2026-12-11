@@ -53,6 +53,7 @@ Each recipe has its own folder, named `Evals_R<nn>_<Model>_<Size>_<Precision>_<P
 | 11 | [Evals_R11_GLM-5_744B_FP8_TP16-AttnDP2-2Node_EAGLE](Evals_R11_GLM-5_744B_FP8_TP16-AttnDP2-2Node_EAGLE/README.md) | TP16 over 2 nodes with attention DP 2 and EAGLE speculative decoding (SGLang server config) |
 | 12 | [Evals_R12_Kimi-K2.6_1T_INT4_TP8_Sched-LPM_Radix-Cache](Evals_R12_Kimi-K2.6_1T_INT4_TP8_Sched-LPM_Radix-Cache/README.md) | TP8 with the `lpm` scheduler and the radix prefix cache on (SGLang server config) |
 | 13 | [Evals_R13_DeepSeek-V4-Pro_1.6T_FP4_TP8](Evals_R13_DeepSeek-V4-Pro_1.6T_FP4_TP8/README.md) | TP8 (DeepSeek-V4-Pro, 1.6T, SGLang server config) |
+| 14 | [Evals_R14_Kimi-K2.6_1T_INT4_TP8_PageSize-1-vs-64](Evals_R14_Kimi-K2.6_1T_INT4_TP8_PageSize-1-vs-64/README.md) | TP8, KV cache page size 1 versus 64 (SGLang server configs) |
 
 ### Recipe 1: Basic usage (GLM-5-FP8, 744B, 8x H200)
 
