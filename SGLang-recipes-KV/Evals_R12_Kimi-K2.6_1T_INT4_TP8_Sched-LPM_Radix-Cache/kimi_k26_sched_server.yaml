@@ -1,0 +1,19 @@
+# SGLang server config: moonshotai/Kimi-K2.6 on 8x H200
+model-path: moonshotai/Kimi-K2.6
+served-model-name: kimi-k2.6
+host: 0.0.0.0
+port: 30000
+trust-remote-code: true
+tensor-parallel-size: 8
+
+# Scheduler and prefix cache
+schedule-policy: lpm               # SGLang's default is fcfs
+# Radix prefix cache: ON. It is on by default in SGLang, and this file does not set
+# disable-radix-cache, which is the only switch that turns it off.
+radix-eviction-policy: lru
+enable-cache-report: true          # reports cached prompt tokens per request
+
+# Memory
+context-length: 128000
+mem-fraction-static: 0.8
+chunked-prefill-size: 4096
