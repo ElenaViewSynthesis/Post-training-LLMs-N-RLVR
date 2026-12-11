@@ -51,6 +51,7 @@ Each recipe has its own folder, named `Evals_R<nn>_<Model>_<Size>_<Precision>_<P
 | 9 | [Evals_R09_Beam-1.0_501B_NVFP4_DEP4_MegaMoE-kernel-FlashInfer-CuTe-DSL](Evals_R09_Beam-1.0_501B_NVFP4_DEP4_MegaMoE-kernel-FlashInfer-CuTe-DSL/README.md) | DEP4 (data-parallel attention plus expert parallelism) on the MegaMoE kernel (vLLM server) |
 | 10 | [Evals_R10_Beam-1.0_501B_NVFP4_TEP8-2Inst_Mooncake-KV_CacheAware-Router](Evals_R10_Beam-1.0_501B_NVFP4_TEP8-2Inst_Mooncake-KV_CacheAware-Router/README.md) | Two TEP8 instances sharing a Mooncake KV store behind a cache-aware router (vLLM server) |
 | 11 | [Evals_R11_GLM-5_744B_FP8_TP16-AttnDP2-2Node_EAGLE](Evals_R11_GLM-5_744B_FP8_TP16-AttnDP2-2Node_EAGLE/README.md) | TP16 over 2 nodes with attention DP 2 and EAGLE speculative decoding (SGLang server config) |
+| 12 | [Evals_R12_Kimi-K2.6_1T_INT4_TP8_Sched-LPM_Radix-Cache](Evals_R12_Kimi-K2.6_1T_INT4_TP8_Sched-LPM_Radix-Cache/README.md) | TP8 with the `lpm` scheduler and the radix prefix cache on (SGLang server config) |
 
 ### Recipe 1: Basic usage (GLM-5-FP8, 744B, 8x H200)
 
