@@ -1,0 +1,21 @@
+# SGLang server config: moonshotai/Kimi-K2.6 on 8x H200
+# Profile B: few requests with very long contexts. Page size 64, so each request's
+# cache is tracked in 64-token blocks and the block-based MLA kernel can be used.
+model-path: moonshotai/Kimi-K2.6
+served-model-name: kimi-k2.6
+host: 127.0.0.1                    # local only; set api-key before binding 0.0.0.0
+port: 30000
+trust-remote-code: true
+tensor-parallel-size: 8
+
+# Attention kernel and KV cache pages
+attention-backend: flashmla        # MLA kernel; needs page size 64
+page-size: 64
+
+# Load shape: few long requests (values are starting points, not measured)
+context-length: 262144             # Kimi-K2.6's native window
+max-running-requests: 8
+
+# Memory
+mem-fraction-static: 0.8
+chunked-prefill-size: 4096
