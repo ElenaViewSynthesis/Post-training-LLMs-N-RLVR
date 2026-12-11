@@ -1,0 +1,8 @@
+model_parameters:
+    model_name: "openai/zai-org/GLM-5"
+    base_url: "http://<node0-ip>:30000/v1"
+    api_key: ""
+    generation_parameters:
+      max_new_tokens: 200000
+      temperature: 1.0
+      top_p: 1.0
