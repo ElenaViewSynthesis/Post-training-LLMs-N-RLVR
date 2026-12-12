@@ -59,7 +59,7 @@ GLM-5 writes its reasoning and its tool calls as marked-up text in a single outp
 - **Tool calls:** the benchmarks in these recipes do not use tools, so the tool-call parser only matters if the same server is reused for agent workloads.
 - **The names:** `glm45` and `glm47` are the values given in the source recipe. They look like parsers written for the GLM-4.5 and GLM-4.7 formats and reused for GLM-5, but that reading is an inference from the names.
 
-### KV cache pagination (`page-size`)
+### KV cache paging (`page-size`)
 
 SGLang divides its KV cache pool into fixed-size pages and gives each request whole pages as its sequence grows. `page-size` is the number of tokens per page. This recipe sets `page-size: 64`, so each request's cache grows 64 tokens at a time.
 
