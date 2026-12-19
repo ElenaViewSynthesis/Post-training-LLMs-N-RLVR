@@ -25,7 +25,13 @@ uv run spindle deploy deepseek_v41_flash_lora_128k.py
 
 ## Nodes needed
 
-The recipe sets B300 for both roles but keeps the node counts it inherits:
+The recipe sets only the GPU type (B300), so the node counts come from Spindle's 8K and 32K parent configs.
+
+* Trainer: 2 nodes × 8 B300, so 16 GPUs. The split is TP4 × CP2 × EP16, which leaves data parallel 2.
+* Sampler: each replica is 1 node with 4 B300 (TP4, EP4), and it scales from 1 to 2 replicas.
+* Total: 3 to 4 nodes, which is 20 to 24 B300.
+
+Where each value comes from:
 
 | Role | Nodes | GPUs | Where the value comes from |
 |---|---|---|---|
@@ -40,6 +46,9 @@ data parallel 2 across the 16 GPUs. Each 131,072-token sequence is split across 
 
 Each sampler replica also requests 1 TiB of host memory (`inference_memory_mib = 1_048_576`) and turns on SGLang
 hierarchical cache (`hicache_ratio = 0.75`).
+
+The sampler image is `sglang-v0.5.23-8426953`, the one Spindle v0.2.0 uses for this recipe on 4 × B300.
+The older `sglang-v0.5.23-0c95f1a` image (Spindle 0.1.13) stalled RL after the first weight sync on 4 × B300.
 
 ## Affinity LoRA routing
 
