@@ -1,0 +1,13 @@
+[project]
+name = "deepseek-v41-flash-lora-128k"
+version = "0.1.0"
+description = "DeepSeek-V4.1-Flash LoRA with 128K context on B300, deployed with Spindle (Miles trainer, SGLang sampler)"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    # Spindle is published on GitHub as modal-spindle, not on PyPI.
+    # The "spindle" package on PyPI is an unrelated project.
+    "modal-spindle @ git+https://github.com/modal-projects/spindle.git@v0.2.0",
+]
+
+[tool.uv]
+package = false

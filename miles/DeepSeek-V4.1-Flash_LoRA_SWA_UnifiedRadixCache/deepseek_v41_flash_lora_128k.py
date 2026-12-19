@@ -1,3 +1,4 @@
+# Requires modal-spindle v0.2.0 (see pyproject.toml), which provides spindle.configs.
 from spindle.configs.deepseek_v41_flash_lora_32k import Config as Parent
 
 
