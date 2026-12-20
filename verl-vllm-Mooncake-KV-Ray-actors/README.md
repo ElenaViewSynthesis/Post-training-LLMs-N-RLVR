@@ -1,9 +1,25 @@
-# Running verl on a 20-node Ray cluster
+# verl on Ray: vLLM rollout, Mooncake KV sharing and Slurm
 
 [**start-verl-ray-20.sh**](./start-verl-ray-20.sh) starts a Ray cluster inside a Slurm allocation, checks that all 160 GPUs are visible to Ray, then runs one verl PPO training driver on the head node. Your Hydra recipe controls the model, data, training algorithm, vLLM rollout and optional Mooncake KV sharing.
 
 > **Validation status**  
 > The launcher passed Bash and embedded Python syntax checks. It has not been run on a 20-node cluster. The [GPU integration results](#gpu-integration-results) below cover separate, single-node tests of the rollout implementation.
+
+## Parameter guide
+
+[**Ray, vLLM and KV cache reuse in verl**](./verl-ray-kv-cache-parameters.md) walks through the code from job submission to a single request. It includes a worked eight-GPU prefill/decode example and links to the implementation and tests at revision `3b8fd20f`.
+
+| If you want to understand… | Start here |
+|---|---|
+| When a shared prefix can be reused after an RL weight update | [Local KV, HiCache, Mooncake Store, reset and salt](./verl-ray-kv-cache-parameters.md#1-what-is-being-cached) |
+| Which settings to use for TCP, RDMA, sleep and external storage | [Managed and manual connector configuration](./verl-ray-kv-cache-parameters.md#2-configuration-reference) |
+| How a Ray job starts the master, places GPU workers and routes requests | [Ray jobs, GPUs and actors](./verl-ray-kv-cache-parameters.md#3-how-a-verl-ray-job-uses-gpus-and-actors) |
+| How tensor parallelism determines GPU slices, ports and server names | [Worked PD layout](./verl-ray-kv-cache-parameters.md#4-reading-the-pd-test-helper) and [launch arguments](./verl-ray-kv-cache-parameters.md#5-prefill-launch-argument-by-argument) |
+| What the mocked tests cover and what the GPU results establish | [CPU fixtures](./verl-ray-kv-cache-parameters.md#6-cpu-server-and-replica-fixtures) and [interpreting the results](./verl-ray-kv-cache-parameters.md#7-how-to-interpret-the-results) |
+| How many worker processes can share each GPU bundle | [`max_colocate_count` and WorkerGroups](./verl-ray-kv-cache-parameters.md#8-how-max_colocate_count-relates-to-workergroups) |
+| How to adapt the 20-node launcher to your cluster | [Slurm walkthrough and full script](./verl-ray-kv-cache-parameters.md#9-start-ray-on-20-nodes-and-run-verl-on-the-head) |
+
+**One practical distinction:** A pause with unchanged weights can preserve external KV under a supported salt policy. After a real weight update, the new policy must either use a fresh cache key or clear the old entries. The guide shows both paths across two policy versions.
 
 ## Default allocation
 
