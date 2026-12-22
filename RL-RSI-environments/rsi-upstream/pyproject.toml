@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rsi-upstream"
+version = "0.1.0"
+description = "Synthetic SWE, terminal and RSI research-agent data built from the upstream sources of RSIGym, RSIBench-Data and Godel Forest, with a decontamination gate against their eval sets."
+requires-python = ">=3.11"
+dependencies = []  # the core (schemas, decontam, mutation, forest, export) is stdlib-only
+
+[project.optional-dependencies]
+tok = ["tiktoken>=0.7"]            # exact RSIGym/PostTrainBench 13-gram tokenization (cl100k)
+hf = ["datasets>=2.19"]            # loading SWE-smith / SWE-Gym / full eval sets from the Hub
+modal = ["modal>=1.0"]
+harbor = ["harbor>=0.20,<0.21"]    # validating exported Harbor task dirs
+dev = ["pytest>=8"]
+
+[project.scripts]
+rsi-upstream = "rsi_upstream.cli:main"
+rsi-svc = "rsi_upstream.meta.svc_client:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rsi_upstream = ["data/*.json", "prompts/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
