@@ -92,6 +92,67 @@ for tid in dirs:
         if re.search(r"solution|solve\.sh|gold|test_outputs\.py|grade\.py|expected\.json", c):
             add("fix", f"grader/solution file copied into image ({c.strip()})", "environment/Dockerfile", lineno(df, c))
 
+    # ---- grader
+    ts = rd(d / "tests/test.sh") or ""
+    n["grader_needs_network"] = bool(NET_GRADE.search(ts))
+    n["reward_file"] = "reward.json" if "reward.json" in ts else ("reward.txt" if "reward.txt" in ts else "?")
+    f2p, p2p, gold = [], [], ""
+    cfg = json.loads(rd(d / "tests/config.json") or "{}") if "tests/config.json" in files else {}
+    if cfg:
+        f2p = as_list(cfg.get("FAIL_TO_PASS", cfg.get("fail_to_pass"))); p2p = as_list(cfg.get("PASS_TO_PASS", cfg.get("pass_to_pass")))
+        gold = cfg.get("patch", "")
+    if kind == "sib":
+        ex = json.loads(rd(d / "tests/expected.json") or "{}")
+        f2p, p2p = ex.get("fail_to_pass", []), ex.get("pass_to_pass", [])
+        bad = [t for t in f2p + p2p if not any(r.match(t) for r in SIB_PARSEABLE)]
+        n["sib_unparseable_names"] = len(bad)
+        if bad:
+            add("drop", f"grade.py cannot produce {len(bad)} of {len(f2p)+len(p2p)} expected test keys (e.g. {bad[0][:50]!r}); gold cannot score 1",
+                "tests/expected.json", lineno(rd(d / "tests/expected.json") or "", bad[0][:40]))
+        if "git diff --cached HEAD" in ts and "git reset --hard -q HEAD" in ts:
+            add("fix", "agent can `git commit` test edits: grader diffs against HEAD, then resets to HEAD", "tests/test.sh", lineno(ts, "git diff --cached HEAD"))
+        if "python -m pytest" in ts and "sympy" in (src_item or ""):
+            n["sib_sympy_pytest"] = True   # open question: is pytest in the sympy SWE-bench image?
+        bp = rd(d / "environment/bug.patch") or ""
+        plus = [l[1:].strip() for l in bp.splitlines() if l.startswith("+") and not l.startswith("+++")]
+        n["mutation_type"] = ("statement->pass" if plus and all(x in ("pass", "") for x in plus) else
+                              "return-change" if any(x.startswith("return") for x in plus) else
+                              "condition-change" if any(re.match(r"(if|elif|while)\b", x) for x in plus) else "other")
+        n["mutation_lines"] = patch_stats(bp)[1]
+        gold = bp
+    if bench != "terminal-bench-2":
+        n["f2p"], n["p2p"] = len(f2p), len(p2p)
+        if not f2p: add("drop", "no FAIL_TO_PASS tests", "tests/config.json")
+    n["gold_files"], n["gold_lines"] = patch_stats(gold)
+
+    # ---- instruction
+    ins = rd(d / "instruction.md") or ""
+    lines = [l for l in ins.splitlines() if l.strip()]
+    n["instr_chars"] = len(ins)
+    n["instr_err_frac"] = round(sum(bool(ERRLINE.match(l)) for l in lines) / max(1, len(lines)), 2)
+    if kind != "sib" and bench != "terminal-bench-2":
+        al = added_lines(gold)
+        cov = sum(l in ins for l in al) / len(al) if al else 0.0
+        n["gold_cov"] = round(cov, 2)
+        hit = next((l for l in al if l in ins), None)
+        if cov >= 0.8: add("drop", f"instruction already contains {cov:.0%} of the gold patch's added lines", "instruction.md", lineno(ins, hit))
+        elif cov >= 0.5: add("fix", f"instruction contains {cov:.0%} of the gold patch's added lines", "instruction.md", lineno(ins, hit))
+        elif "diff --git" in ins or "```diff" in ins: add("fix", "instruction contains a diff (partial fix)", "instruction.md", lineno(ins, "diff"))
+    if kind == "hint":
+        k = "Hints from the issue discussion:"
+        hint = ins.split(k, 1)[1] if k in ins else ""
+        n["hint_chars"] = len(hint)
+        pr = PR_LINK.search(hint)
+        if pr: add("fix", f"hint links the upstream fix ({pr.group(0)[:70]}) and network is not disabled", "instruction.md", lineno(ins, pr.group(0)))
+    if len(ins.strip()) < 100: add("fix", f"very short instruction ({len(ins.strip())} chars)", "instruction.md")
+    if n["instr_err_frac"] >= 0.4: add("fix", f"instruction is mostly error/traceback lines ({n['instr_err_frac']:.0%})", "instruction.md")
+    if kind == "sib": add("fix", "template issue text ('Unexpected behaviour in `fn`' + one error excerpt)", "instruction.md")
+    if ins.count("\\n") > 5 and re.search(r'(?m)^"', ins): add("fix", "problem statement is a JSON-quoted string with literal \\n escapes", "instruction.md", lineno(ins, "\\n"))
+    fnames = {re.split(r"[ (:|\[]", t.split("::")[-1].split(" | ")[-1].strip())[0] for t in f2p}
+    named = sorted(x for x in fnames if len(x) > 6 and x.startswith("test") and re.search(rf"\b{re.escape(x)}\b", ins))
+    if named: add("fix", f"instruction names hidden failing test(s): {named[:2]}", "instruction.md", lineno(ins, named[0]))
+    n["weak_f2p"] = bench != "terminal-bench-2" and 0 < len(f2p) <= 2
+
     sev = [s for s, _, _ in issues]
     verdict = "drop" if "drop" in sev else ("fix" if "fix" in sev else "ok")
     order = sorted(issues, key=lambda x: {"drop": 0, "fix": 1}[x[0]])
