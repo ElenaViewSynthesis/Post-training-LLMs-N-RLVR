@@ -166,3 +166,28 @@ for r in rows:
         if k not in keys: keys.append(k)
 with open(OUT / "environments.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=keys); w.writeheader(); w.writerows(rows)
+
+def stats(vals):
+    v = sorted(x for x in vals if isinstance(x, (int, float)) and not isinstance(x, bool))
+    return {} if not v else {"min": v[0], "median": v[len(v) // 2], "p90": v[int(len(v) * .9)], "max": v[-1]}
+
+groups = sorted({r["group"] for r in rows})
+summary = {"n_dirs": len(dirs), "registry_entries": len(reg_names), "registry_vs_dirs_mismatch": sorted(reg_names ^ set(dirs)),
+           "manifest_exported": sum(bool(r["exported"]) for r in manifest.values()),
+           "verdicts": {g: dict(C.Counter(r["verdict"] for r in rows if r["group"] == g)) for g in groups},
+           "issues": {g: C.Counter(re.sub(r"\(.*|\d+%|\d+ of \d+|'.*", "", s.split("] ", 1)[1].split(" @ ")[0]).strip()
+                                   for r in rows if r["group"] == g for s in r["all_issues"].split(" | ") if s).most_common() for g in groups},
+           "per_group": {}}
+for g in groups:
+    rr = [r for r in rows if r["group"] == g]
+    pg = {k: stats([r.get(k) for r in rr]) for k in ("f2p", "p2p", "gold_lines", "gold_files", "gold_cov", "instr_chars", "hint_chars", "mutation_lines")}
+    pg.update({k: dict(C.Counter(str(r.get(k)) for r in rr)) for k in ("network", "image_pin", "reward_file", "grader_needs_network")})
+    pg["timeouts(agent,verifier)"] = dict(C.Counter(f"{r['agent_timeout']},{r['verifier_timeout']}" for r in rr))
+    pg["weak_f2p(<=2)"] = sum(bool(r.get("weak_f2p")) for r in rr)
+    if g.endswith("sibling_bug"):
+        pg["mutation_type"] = dict(C.Counter(r["mutation_type"] for r in rr))
+        pg["source_repos"] = dict(C.Counter(r["source_item"].split("__")[0] for r in rr))
+        pg["sympy_pytest"] = sum(bool(r.get("sib_sympy_pytest")) for r in rr)
+    summary["per_group"][g] = pg
+json.dump(summary, open(OUT / "summary.json", "w", encoding="utf-8"), indent=1, default=str)
+print(json.dumps({k: summary[k] for k in ("n_dirs", "registry_entries", "registry_vs_dirs_mismatch", "manifest_exported", "verdicts", "issues")}, indent=1, default=str))
