@@ -1,0 +1,14 @@
+[generation]
+base_image = "python:3.12-slim"
+apt = ["git", "sqlite3", "jq", "make", "gcc", "procps", "file", "bc"]
+repair_rounds = 2
+gen_temperature = 0.9
+
+[rollout]
+terminal_format = "terminus2_json"    # Harbor terminus-2 serialization (Terminal-Bench 2 harness)
+k = 8                                 # RL soft filtering keeps tasks with 0 < pass@k < 1
+step_limit = 60
+
+[decontam]
+index = "out/decontam_index"
+max_shared_ngrams = 7

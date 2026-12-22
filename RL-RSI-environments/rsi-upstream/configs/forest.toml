@@ -1,0 +1,14 @@
+[forest]
+workers = 3                 # Godel Forest's K=3 cost/performance point
+nodes_per_worker = 6
+wall_clock_hours = 16
+
+[utility]
+# Measured on a held-out synthetic dev split (group-disjoint by repo / domain-skill), never on benchmarks.
+probe_model = "Qwen/Qwen3-8B"
+dev_tasks = 60
+train_records_cap = 2000
+
+[research_policy]
+model = "policy"            # served by modal_app.py::policy (set RSI_POLICY_MODEL to a strong open model)
+temperature = 0.7

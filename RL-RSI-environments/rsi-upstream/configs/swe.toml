@@ -1,0 +1,27 @@
+# rsi-upstream: SWE family defaults (read by your own driver scripts; the CLI flags mirror these keys)
+[decontam]
+index = "out/decontam_index"          # modal run modal_app.py --stage index  (cl100k/13 + HF full sets)
+repo_policy = "exclude"               # SWE-smith profiles include pallets/flask and sympy/sympy (SWE-bench Verified repos)
+max_shared_ngrams = 7                 # calibrated: 0.2% FPR on non-eval code, 98% recall on 10%-edited eval text
+
+[seeds]
+sources = ["mutation", "swe-smith", "swe-gym"]   # swe-factory needs its own env builds; add when you have images
+swe_smith_hf = "SWE-bench/SWE-smith"
+swe_gym_hf = "SWE-Gym/SWE-Gym"
+
+[mutation]
+n_candidates = 40
+max_f2p = 30
+max_f2p_frac = 0.25
+flaky_reruns = 1
+
+[rollout]
+action_format = "xml_tool_call"       # match the harness you evaluate with (mini-swe-agent in RSIBench-Data)
+k = 4
+step_limit = 100
+temperature = 1.0
+
+[export]
+max_per_task = 2
+min_reward = 1.0
+style = "prime-rl"                    # or "messages" for RSIBench-Data / RSIGym / Tinker
