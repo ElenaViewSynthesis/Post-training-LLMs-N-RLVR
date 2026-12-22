@@ -1,0 +1,13 @@
+diff --git a/sqlparse/filters/tokens.py b/sqlparse/filters/tokens.py
+index cc00a84..9aef573 100644
+--- a/sqlparse/filters/tokens.py
++++ b/sqlparse/filters/tokens.py
+@@ -31,7 +31,7 @@ class IdentifierCaseFilter(_CaseFilter):
+ 
+     def process(self, stream):
+         for ttype, value in stream:
+-            if ttype in self.ttype and value.strip()[0] != '"':
++            if ttype in self.ttype and value.strip()[1] != '"':
+                 value = self.convert(value)
+             yield ttype, value
+ 

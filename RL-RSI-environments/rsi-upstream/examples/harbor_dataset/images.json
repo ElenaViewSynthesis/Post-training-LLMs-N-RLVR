@@ -1,0 +1,14 @@
+[
+ {
+  "task_dir": "/home/claude/rsi-upstream/examples/harbor_dataset/mut-andialbrecht__sqlparse-d0271e033c",
+  "image": "ghcr.io/YOUR_ORG/rsi-upstream/mut-andialbrecht__sqlparse-d0271e033c:v1"
+ },
+ {
+  "task_dir": "/home/claude/rsi-upstream/examples/harbor_dataset/mut-andialbrecht__sqlparse-871b686bc9",
+  "image": "ghcr.io/YOUR_ORG/rsi-upstream/mut-andialbrecht__sqlparse-871b686bc9:v1"
+ },
+ {
+  "task_dir": "/home/claude/rsi-upstream/examples/harbor_dataset/mut-andialbrecht__sqlparse-3eec64dada",
+  "image": "ghcr.io/YOUR_ORG/rsi-upstream/mut-andialbrecht__sqlparse-3eec64dada:v1"
+ }
+]

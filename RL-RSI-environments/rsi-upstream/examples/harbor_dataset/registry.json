@@ -1,0 +1,21 @@
+[
+ {
+  "name": "rsi-upstream-sqlparse-sample",
+  "version": "0.1.0",
+  "description": "rsi-upstream synthetic tasks",
+  "tasks": [
+   {
+    "name": "mut-andialbrecht__sqlparse-d0271e033c",
+    "path": "/data/harbor_dataset/mut-andialbrecht__sqlparse-d0271e033c"
+   },
+   {
+    "name": "mut-andialbrecht__sqlparse-871b686bc9",
+    "path": "/data/harbor_dataset/mut-andialbrecht__sqlparse-871b686bc9"
+   },
+   {
+    "name": "mut-andialbrecht__sqlparse-3eec64dada",
+    "path": "/data/harbor_dataset/mut-andialbrecht__sqlparse-3eec64dada"
+   }
+  ]
+ }
+]

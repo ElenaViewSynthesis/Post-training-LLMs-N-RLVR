@@ -1,0 +1,19 @@
+{
+ "record_id": "mut-pallets__flask-demo",
+ "passed": false,
+ "reasons": [
+  "eval_repo_excluded"
+ ],
+ "id_hits": [],
+ "repo_hit": {
+  "repo": "pallets/flask",
+  "benchmarks": [
+   "swe-bench-verified"
+  ]
+ },
+ "file_hits": [],
+ "ngram_hits": {},
+ "flags": [],
+ "generic_ngrams_ignored": 0,
+ "shingler": "words:10"
+}

@@ -1,0 +1,25 @@
+{
+ "shingler": "words:10",
+ "items": 1784,
+ "by_benchmark": {
+  "swe-bench-verified": 500,
+  "terminal-bench-2": 88,
+  "aime-2024-2025": 60,
+  "gpqa-diamond": 198,
+  "skillsbench": 85,
+  "swe-bench-pro": 723,
+  "aime": 30,
+  "swe-bench-multilingual": 100
+ },
+ "aliased_duplicates": 112,
+ "keys": 3057,
+ "repos": 58,
+ "files": 4414,
+ "ngrams": 3071814,
+ "generic_ngrams": 147612,
+ "generic_min_items": 2,
+ "sources": [
+  "/home/claude/evolvent-ai/rsigym",
+  "/home/claude/evolvent-ai/rsibench-data"
+ ]
+}

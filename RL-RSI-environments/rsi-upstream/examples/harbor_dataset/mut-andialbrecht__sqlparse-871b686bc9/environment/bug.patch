@@ -1,0 +1,13 @@
+diff --git a/sqlparse/tokens.py b/sqlparse/tokens.py
+index 143f66b..1c35704 100644
+--- a/sqlparse/tokens.py
++++ b/sqlparse/tokens.py
+@@ -20,8 +20,6 @@ class _TokenType(tuple):
+ 
+     def __getattr__(self, name):
+         # don't mess with dunder
+-        if name.startswith('__'):
+-            return super().__getattr__(self, name)
+         new = _TokenType(self + (name,))
+         setattr(self, name, new)
+         new.parent = self

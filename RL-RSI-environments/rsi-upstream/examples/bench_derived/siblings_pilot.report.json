@@ -1,0 +1,82 @@
+[
+ {
+  "item": "django__django-15098",
+  "siblings": 15,
+  "gold_verified": 15,
+  "kept": 15,
+  "mutators": [
+   "drop_call",
+   "flip_boolop",
+   "flip_compare",
+   "negate_if",
+   "remove_if",
+   "swap_args"
+  ],
+  "overlap_gold_hunk": 0,
+  "minutes": 0.9
+ },
+ {
+  "item": "django__django-13741",
+  "siblings": 17,
+  "gold_verified": 17,
+  "kept": 16,
+  "mutators": [
+   "drop_call",
+   "flip_boolop",
+   "flip_compare",
+   "negate_if",
+   "remove_if"
+  ],
+  "overlap_gold_hunk": 0,
+  "minutes": 0.9
+ },
+ {
+  "item": "sympy__sympy-18211",
+  "siblings": 13,
+  "gold_verified": 13,
+  "kept": 13,
+  "mutators": [
+   "flip_compare",
+   "negate_if",
+   "off_by_one",
+   "remove_if",
+   "swap_args"
+  ],
+  "overlap_gold_hunk": 0,
+  "minutes": 1.5
+ },
+ {
+  "item": "sympy__sympy-13798",
+  "siblings": 18,
+  "gold_verified": 18,
+  "kept": 18,
+  "mutators": [
+   "arith_swap",
+   "drop_call",
+   "flip_compare",
+   "negate_if",
+   "off_by_one",
+   "remove_if",
+   "swap_args"
+  ],
+  "overlap_gold_hunk": 0,
+  "minutes": 1.3
+ },
+ {
+  "item": "pytest-dev__pytest-7432",
+  "siblings": 14,
+  "gold_verified": 14,
+  "kept": 14,
+  "mutators": [
+   "arith_swap",
+   "drop_call",
+   "flip_compare",
+   "negate_if",
+   "off_by_one",
+   "remove_if",
+   "swap_if_else"
+  ],
+  "overlap_gold_hunk": 1,
+  "minutes": 1.7
+ }
+]
