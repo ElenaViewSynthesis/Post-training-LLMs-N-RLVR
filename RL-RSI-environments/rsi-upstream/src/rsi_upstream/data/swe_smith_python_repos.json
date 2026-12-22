@@ -1,0 +1,1204 @@
+{
+ "source": "SWE-bench/SWE-smith swesmith/profiles/python.py",
+ "source_commit": "9b74ac08118a85c39c356802f7961893af73e07f",
+ "license": "MIT",
+ "repos": [
+  {
+   "owner": "mewwts",
+   "repo": "addict",
+   "commit": "75284f9593dfb929cadd900aff9e35e7c7aec54b",
+   "full_name": "mewwts/addict",
+   "mirror": "swesmith/mewwts__addict.75284f95",
+   "image": "swebench/swesmith.x86_64.mewwts_1776_addict.75284f95",
+   "language": "python"
+  },
+  {
+   "owner": "rsalmei",
+   "repo": "alive-progress",
+   "commit": "35853799b84ee682af121f7bc5967bd9b62e34c4",
+   "full_name": "rsalmei/alive-progress",
+   "mirror": "swesmith/rsalmei__alive-progress.35853799",
+   "image": "swebench/swesmith.x86_64.rsalmei_1776_alive-progress.35853799",
+   "language": "python"
+  },
+  {
+   "owner": "marshmallow-code",
+   "repo": "apispec",
+   "commit": "8b421526ea1015046de42599dd93da6a3473fe44",
+   "full_name": "marshmallow-code/apispec",
+   "mirror": "swesmith/marshmallow-code__apispec.8b421526",
+   "image": "swebench/swesmith.x86_64.marshmallow-code_1776_apispec.8b421526",
+   "language": "python"
+  },
+  {
+   "owner": "arrow-py",
+   "repo": "arrow",
+   "commit": "1d70d0091980ea489a64fa95a48e99b45f29f0e7",
+   "full_name": "arrow-py/arrow",
+   "mirror": "swesmith/arrow-py__arrow.1d70d009",
+   "image": "swebench/swesmith.x86_64.arrow-py_1776_arrow.1d70d009",
+   "language": "python"
+  },
+  {
+   "owner": "pylint-dev",
+   "repo": "astroid",
+   "commit": "b114f6b58e749b8ab47f80490dce73ea80d8015f",
+   "full_name": "pylint-dev/astroid",
+   "mirror": "swesmith/pylint-dev__astroid.b114f6b5",
+   "image": "swebench/swesmith.x86_64.pylint-dev_1776_astroid.b114f6b5",
+   "language": "python"
+  },
+  {
+   "owner": "aio-libs",
+   "repo": "async-timeout",
+   "commit": "d0baa9f162b866e91881ae6cfa4d68839de96fb5",
+   "full_name": "aio-libs/async-timeout",
+   "mirror": "swesmith/aio-libs__async-timeout.d0baa9f1",
+   "image": "swebench/swesmith.x86_64.aio-libs_1776_async-timeout.d0baa9f1",
+   "language": "python"
+  },
+  {
+   "owner": "HIPS",
+   "repo": "autograd",
+   "commit": "ac044f0de1185b725955595840135e9ade06aaed",
+   "full_name": "HIPS/autograd",
+   "mirror": "swesmith/HIPS__autograd.ac044f0d",
+   "image": "swebench/swesmith.x86_64.hips_1776_autograd.ac044f0d",
+   "language": "python"
+  },
+  {
+   "owner": "mozilla",
+   "repo": "bleach",
+   "commit": "73871d766de1e33a296eeb4f9faf2451f28bee39",
+   "full_name": "mozilla/bleach",
+   "mirror": "swesmith/mozilla__bleach.73871d76",
+   "image": "swebench/swesmith.x86_64.mozilla_1776_bleach.73871d76",
+   "language": "python"
+  },
+  {
+   "owner": "mahmoud",
+   "repo": "boltons",
+   "commit": "3bfcfdd04395b6cc74a5c0cdc72c8f64cc4ac01f",
+   "full_name": "mahmoud/boltons",
+   "mirror": "swesmith/mahmoud__boltons.3bfcfdd0",
+   "image": "swebench/swesmith.x86_64.mahmoud_1776_boltons.3bfcfdd0",
+   "language": "python"
+  },
+  {
+   "owner": "bottlepy",
+   "repo": "bottle",
+   "commit": "a8dfef301dec35f13e7578306002c40796651629",
+   "full_name": "bottlepy/bottle",
+   "mirror": "swesmith/bottlepy__bottle.a8dfef30",
+   "image": "swebench/swesmith.x86_64.bottlepy_1776_bottle.a8dfef30",
+   "language": "python"
+  },
+  {
+   "owner": "cantools",
+   "repo": "cantools",
+   "commit": "0c6a78711409e4307de34582f795ddb426d58dd8",
+   "full_name": "cantools/cantools",
+   "mirror": "swesmith/cantools__cantools.0c6a7871",
+   "image": "swebench/swesmith.x86_64.cantools_1776_cantools.0c6a7871",
+   "language": "python"
+  },
+  {
+   "owner": "django",
+   "repo": "channels",
+   "commit": "a144b4b8881a93faa567a6bdf2d7f518f4c16cd2",
+   "full_name": "django/channels",
+   "mirror": "swesmith/django__channels.a144b4b8",
+   "image": "swebench/swesmith.x86_64.django_1776_channels.a144b4b8",
+   "language": "python"
+  },
+  {
+   "owner": "chardet",
+   "repo": "chardet",
+   "commit": "9630f2382faa50b81be2f96fd3dfab5f6739a0ef",
+   "full_name": "chardet/chardet",
+   "mirror": "swesmith/chardet__chardet.9630f238",
+   "image": "swebench/swesmith.x86_64.chardet_1776_chardet.9630f238",
+   "language": "python"
+  },
+  {
+   "owner": "jawah",
+   "repo": "charset_normalizer",
+   "commit": "1fdd64633572040ab60e62e8b24f29cb7e17660b",
+   "full_name": "jawah/charset_normalizer",
+   "mirror": "swesmith/jawah__charset_normalizer.1fdd6463",
+   "image": "swebench/swesmith.x86_64.jawah_1776_charset_normalizer.1fdd6463",
+   "language": "python"
+  },
+  {
+   "owner": "pallets",
+   "repo": "click",
+   "commit": "fde47b4b4f978f179b9dff34583cb2b99021f482",
+   "full_name": "pallets/click",
+   "mirror": "swesmith/pallets__click.fde47b4b",
+   "image": "swebench/swesmith.x86_64.pallets_1776_click.fde47b4b",
+   "language": "python"
+  },
+  {
+   "owner": "cloudpipe",
+   "repo": "cloudpickle",
+   "commit": "6220b0ce83ffee5e47e06770a1ee38ca9e47c850",
+   "full_name": "cloudpipe/cloudpickle",
+   "mirror": "swesmith/cloudpipe__cloudpickle.6220b0ce",
+   "image": "swebench/swesmith.x86_64.cloudpipe_1776_cloudpickle.6220b0ce",
+   "language": "python"
+  },
+  {
+   "owner": "borntyping",
+   "repo": "python-colorlog",
+   "commit": "dfa10f59186d3d716aec4165ee79e58f2265c0eb",
+   "full_name": "borntyping/python-colorlog",
+   "mirror": "swesmith/borntyping__python-colorlog.dfa10f59",
+   "image": "swebench/swesmith.x86_64.borntyping_1776_python-colorlog.dfa10f59",
+   "language": "python"
+  },
+  {
+   "owner": "cookiecutter",
+   "repo": "cookiecutter",
+   "commit": "b4451231809fb9e4fc2a1e95d433cb030e4b9e06",
+   "full_name": "cookiecutter/cookiecutter",
+   "mirror": "swesmith/cookiecutter__cookiecutter.b4451231",
+   "image": "swebench/swesmith.x86_64.cookiecutter_1776_cookiecutter.b4451231",
+   "language": "python"
+  },
+  {
+   "owner": "django",
+   "repo": "daphne",
+   "commit": "32ac73e1a0fb87af0e3280c89fe4cc3ff1231b37",
+   "full_name": "django/daphne",
+   "mirror": "swesmith/django__daphne.32ac73e1",
+   "image": "swebench/swesmith.x86_64.django_1776_daphne.32ac73e1",
+   "language": "python"
+  },
+  {
+   "owner": "pudo",
+   "repo": "dataset",
+   "commit": "5c2dc8d3af1e0af0290dcd7ae2cae92589f305a1",
+   "full_name": "pudo/dataset",
+   "mirror": "swesmith/pudo__dataset.5c2dc8d3",
+   "image": "swebench/swesmith.x86_64.pudo_1776_dataset.5c2dc8d3",
+   "language": "python"
+  },
+  {
+   "owner": "seperman",
+   "repo": "deepdiff",
+   "commit": "ed2520229d0369813f6e54cdf9c7e68e8073ef62",
+   "full_name": "seperman/deepdiff",
+   "mirror": "swesmith/seperman__deepdiff.ed252022",
+   "image": "swebench/swesmith.x86_64.seperman_1776_deepdiff.ed252022",
+   "language": "python"
+  },
+  {
+   "owner": "django-money",
+   "repo": "django-money",
+   "commit": "835c1ab867d11137b964b94936692bea67a038ec",
+   "full_name": "django-money/django-money",
+   "mirror": "swesmith/django-money__django-money.835c1ab8",
+   "image": "swebench/swesmith.x86_64.django-money_1776_django-money.835c1ab8",
+   "language": "python"
+  },
+  {
+   "owner": "Knio",
+   "repo": "dominate",
+   "commit": "9082227e93f5a370012bb934286caf7385d3e7ac",
+   "full_name": "Knio/dominate",
+   "mirror": "swesmith/Knio__dominate.9082227e",
+   "image": "swebench/swesmith.x86_64.knio_1776_dominate.9082227e",
+   "language": "python"
+  },
+  {
+   "owner": "theskumar",
+   "repo": "python-dotenv",
+   "commit": "2b8635b79f1aa15cade0950117d4e7d12c298766",
+   "full_name": "theskumar/python-dotenv",
+   "mirror": "swesmith/theskumar__python-dotenv.2b8635b7",
+   "image": "swebench/swesmith.x86_64.theskumar_1776_python-dotenv.2b8635b7",
+   "language": "python"
+  },
+  {
+   "owner": "alanjds",
+   "repo": "drf-nested-routers",
+   "commit": "6144169d5c33a1c5134b2fedac1d6cfa312c174e",
+   "full_name": "alanjds/drf-nested-routers",
+   "mirror": "swesmith/alanjds__drf-nested-routers.6144169d",
+   "image": "swebench/swesmith.x86_64.alanjds_1776_drf-nested-routers.6144169d",
+   "language": "python"
+  },
+  {
+   "owner": "sloria",
+   "repo": "environs",
+   "commit": "73c372df71002312615ad0349ae11274bb3edc69",
+   "full_name": "sloria/environs",
+   "mirror": "swesmith/sloria__environs.73c372df",
+   "image": "swebench/swesmith.x86_64.sloria_1776_environs.73c372df",
+   "language": "python"
+  },
+  {
+   "owner": "agronholm",
+   "repo": "exceptiongroup",
+   "commit": "0b4f49378b585a338ae10abd72ec2006c5057d7b",
+   "full_name": "agronholm/exceptiongroup",
+   "mirror": "swesmith/agronholm__exceptiongroup.0b4f4937",
+   "image": "swebench/swesmith.x86_64.agronholm_1776_exceptiongroup.0b4f4937",
+   "language": "python"
+  },
+  {
+   "owner": "joke2k",
+   "repo": "faker",
+   "commit": "8b401a7d68f5fda1276f36a8fc502ef32050ed72",
+   "full_name": "joke2k/faker",
+   "mirror": "swesmith/joke2k__faker.8b401a7d",
+   "image": "swebench/swesmith.x86_64.joke2k_1776_faker.8b401a7d",
+   "language": "python"
+  },
+  {
+   "owner": "kurtmckee",
+   "repo": "feedparser",
+   "commit": "cad965a3f52c4b077221a2142fb14ef7f68cd576",
+   "full_name": "kurtmckee/feedparser",
+   "mirror": "swesmith/kurtmckee__feedparser.cad965a3",
+   "image": "swebench/swesmith.x86_64.kurtmckee_1776_feedparser.cad965a3",
+   "language": "python"
+  },
+  {
+   "owner": "PyCQA",
+   "repo": "flake8",
+   "commit": "cf1542cefa3e766670b2066dd75c4571d682a649",
+   "full_name": "PyCQA/flake8",
+   "mirror": "swesmith/PyCQA__flake8.cf1542ce",
+   "image": "swebench/swesmith.x86_64.pycqa_1776_flake8.cf1542ce",
+   "language": "python"
+  },
+  {
+   "owner": "vi3k6i5",
+   "repo": "flashtext",
+   "commit": "b316c7e9e54b6b4d078462b302a83db85f884a94",
+   "full_name": "vi3k6i5/flashtext",
+   "mirror": "swesmith/vi3k6i5__flashtext.b316c7e9",
+   "image": "swebench/swesmith.x86_64.vi3k6i5_1776_flashtext.b316c7e9",
+   "language": "python"
+  },
+  {
+   "owner": "pallets",
+   "repo": "flask",
+   "commit": "bc098406af9537aacc436cb2ea777fbc9ff4c5aa",
+   "full_name": "pallets/flask",
+   "mirror": "swesmith/pallets__flask.bc098406",
+   "image": "swebench/swesmith.x86_64.pallets_1776_flask.bc098406",
+   "language": "python"
+  },
+  {
+   "owner": "spulec",
+   "repo": "freezegun",
+   "commit": "5f171db0aaa02c4ade003bbc8885e0bb19efbc81",
+   "full_name": "spulec/freezegun",
+   "mirror": "swesmith/spulec__freezegun.5f171db0",
+   "image": "swebench/swesmith.x86_64.spulec_1776_freezegun.5f171db0",
+   "language": "python"
+  },
+  {
+   "owner": "Suor",
+   "repo": "funcy",
+   "commit": "207a7810c216c7408596d463d3f429686e83b871",
+   "full_name": "Suor/funcy",
+   "mirror": "swesmith/Suor__funcy.207a7810",
+   "image": "swebench/swesmith.x86_64.suor_1776_funcy.207a7810",
+   "language": "python"
+  },
+  {
+   "owner": "gruns",
+   "repo": "furl",
+   "commit": "da386f68b8d077086c25adfd205a4c3d502c3012",
+   "full_name": "gruns/furl",
+   "mirror": "swesmith/gruns__furl.da386f68",
+   "image": "swebench/swesmith.x86_64.gruns_1776_furl.da386f68",
+   "language": "python"
+  },
+  {
+   "owner": "facebookresearch",
+   "repo": "fvcore",
+   "commit": "a491d5b9a06746f387aca2f1f9c7c7f28e20bef9",
+   "full_name": "facebookresearch/fvcore",
+   "mirror": "swesmith/facebookresearch__fvcore.a491d5b9",
+   "image": "swebench/swesmith.x86_64.facebookresearch_1776_fvcore.a491d5b9",
+   "language": "python"
+  },
+  {
+   "owner": "mahmoud",
+   "repo": "glom",
+   "commit": "fb3c4e76f28816aebfd2538980e617742e98a7c2",
+   "full_name": "mahmoud/glom",
+   "mirror": "swesmith/mahmoud__glom.fb3c4e76",
+   "image": "swebench/swesmith.x86_64.mahmoud_1776_glom.fb3c4e76",
+   "language": "python"
+  },
+  {
+   "owner": "tkrajina",
+   "repo": "gpxpy",
+   "commit": "09fc46b3cad16b5bf49edf8e7ae873794a959620",
+   "full_name": "tkrajina/gpxpy",
+   "mirror": "swesmith/tkrajina__gpxpy.09fc46b3",
+   "image": "swebench/swesmith.x86_64.tkrajina_1776_gpxpy.09fc46b3",
+   "language": "python"
+  },
+  {
+   "owner": "weaveworks",
+   "repo": "grafanalib",
+   "commit": "5c3b17edaa437f0bc09b5f1b9275dc8fb91689fb",
+   "full_name": "weaveworks/grafanalib",
+   "mirror": "swesmith/weaveworks__grafanalib.5c3b17ed",
+   "image": "swebench/swesmith.x86_64.weaveworks_1776_grafanalib.5c3b17ed",
+   "language": "python"
+  },
+  {
+   "owner": "graphql-python",
+   "repo": "graphene",
+   "commit": "82903263080b3b7f22c2ad84319584d7a3b1a1f6",
+   "full_name": "graphql-python/graphene",
+   "mirror": "swesmith/graphql-python__graphene.82903263",
+   "image": "swebench/swesmith.x86_64.graphql-python_1776_graphene.82903263",
+   "language": "python"
+  },
+  {
+   "owner": "burnash",
+   "repo": "gspread",
+   "commit": "a8be3b96f9276779ab680d84a0982282fb184000",
+   "full_name": "burnash/gspread",
+   "mirror": "swesmith/burnash__gspread.a8be3b96",
+   "image": "swebench/swesmith.x86_64.burnash_1776_gspread.a8be3b96",
+   "language": "python"
+  },
+  {
+   "owner": "pndurette",
+   "repo": "gTTS",
+   "commit": "dbcda4f396074427172d4a1f798a172686ace6e0",
+   "full_name": "pndurette/gTTS",
+   "mirror": "swesmith/pndurette__gTTS.dbcda4f3",
+   "image": "swebench/swesmith.x86_64.pndurette_1776_gtts.dbcda4f3",
+   "language": "python"
+  },
+  {
+   "owner": "benoitc",
+   "repo": "gunicorn",
+   "commit": "bacbf8aa5152b94e44aa5d2a94aeaf0318a85248",
+   "full_name": "benoitc/gunicorn",
+   "mirror": "swesmith/benoitc__gunicorn.bacbf8aa",
+   "image": "swebench/swesmith.x86_64.benoitc_1776_gunicorn.bacbf8aa",
+   "language": "python"
+  },
+  {
+   "owner": "python-hyper",
+   "repo": "h11",
+   "commit": "bed0dd4ae9774b962b19833941bb9ec4dc403da9",
+   "full_name": "python-hyper/h11",
+   "mirror": "swesmith/python-hyper__h11.bed0dd4a",
+   "image": "swebench/swesmith.x86_64.python-hyper_1776_h11.bed0dd4a",
+   "language": "python"
+  },
+  {
+   "owner": "gruns",
+   "repo": "icecream",
+   "commit": "f76fef56b66b59fd9a89502c60a99fbe28ee36bd",
+   "full_name": "gruns/icecream",
+   "mirror": "swesmith/gruns__icecream.f76fef56",
+   "image": "swebench/swesmith.x86_64.gruns_1776_icecream.f76fef56",
+   "language": "python"
+  },
+  {
+   "owner": "jaraco",
+   "repo": "inflect",
+   "commit": "c079a96a573ece60b54bd5210bb0f414beb74dcd",
+   "full_name": "jaraco/inflect",
+   "mirror": "swesmith/jaraco__inflect.c079a96a",
+   "image": "swebench/swesmith.x86_64.jaraco_1776_inflect.c079a96a",
+   "language": "python"
+  },
+  {
+   "owner": "pytest-dev",
+   "repo": "iniconfig",
+   "commit": "16793eaddac67de0b8d621ae4e42e05b927e8d67",
+   "full_name": "pytest-dev/iniconfig",
+   "mirror": "swesmith/pytest-dev__iniconfig.16793ead",
+   "image": "swebench/swesmith.x86_64.pytest-dev_1776_iniconfig.16793ead",
+   "language": "python"
+  },
+  {
+   "owner": "gweis",
+   "repo": "isodate",
+   "commit": "17cb25eb7bc3556a68f3f7b241313e9bb8b23760",
+   "full_name": "gweis/isodate",
+   "mirror": "swesmith/gweis__isodate.17cb25eb",
+   "image": "swebench/swesmith.x86_64.gweis_1776_isodate.17cb25eb",
+   "language": "python"
+  },
+  {
+   "owner": "pallets",
+   "repo": "jinja",
+   "commit": "ada0a9a6fc265128b46949b5144d2eaa55e6df2c",
+   "full_name": "pallets/jinja",
+   "mirror": "swesmith/pallets__jinja.ada0a9a6",
+   "image": "swebench/swesmith.x86_64.pallets_1776_jinja.ada0a9a6",
+   "language": "python"
+  },
+  {
+   "owner": "python-jsonschema",
+   "repo": "jsonschema",
+   "commit": "93e0caa5752947ec77333da81a634afe41a022ed",
+   "full_name": "python-jsonschema/jsonschema",
+   "mirror": "swesmith/python-jsonschema__jsonschema.93e0caa5",
+   "image": "swebench/swesmith.x86_64.python-jsonschema_1776_jsonschema.93e0caa5",
+   "language": "python"
+  },
+  {
+   "owner": "Mimino666",
+   "repo": "langdetect",
+   "commit": "a1598f1afcbfe9a758cfd06bd688fbc5780177b2",
+   "full_name": "Mimino666/langdetect",
+   "mirror": "swesmith/Mimino666__langdetect.a1598f1a",
+   "image": "swebench/swesmith.x86_64.mimino666_1776_langdetect.a1598f1a",
+   "language": "python"
+  },
+  {
+   "owner": "pyutils",
+   "repo": "line_profiler",
+   "commit": "a646bf0f9ab3d15264a1be14d0d4ee6894966f6a",
+   "full_name": "pyutils/line_profiler",
+   "mirror": "swesmith/pyutils__line_profiler.a646bf0f",
+   "image": "swebench/swesmith.x86_64.pyutils_1776_line_profiler.a646bf0f",
+   "language": "python"
+  },
+  {
+   "owner": "matthewwithanm",
+   "repo": "python-markdownify",
+   "commit": "6258f5c38b97ab443b4ddf03e6676ce29b392d06",
+   "full_name": "matthewwithanm/python-markdownify",
+   "mirror": "swesmith/matthewwithanm__python-markdownify.6258f5c3",
+   "image": "swebench/swesmith.x86_64.matthewwithanm_1776_python-markdownify.6258f5c3",
+   "language": "python"
+  },
+  {
+   "owner": "pallets",
+   "repo": "markupsafe",
+   "commit": "620c06c919c1bd7bb1ce3dbee402e1c0c56e7ac3",
+   "full_name": "pallets/markupsafe",
+   "mirror": "swesmith/pallets__markupsafe.620c06c9",
+   "image": "swebench/swesmith.x86_64.pallets_1776_markupsafe.620c06c9",
+   "language": "python"
+  },
+  {
+   "owner": "marshmallow-code",
+   "repo": "marshmallow",
+   "commit": "9716fc629976c9d3ce30cd15d270d9ac235eb725",
+   "full_name": "marshmallow-code/marshmallow",
+   "mirror": "swesmith/marshmallow-code__marshmallow.9716fc62",
+   "image": "swebench/swesmith.x86_64.marshmallow-code_1776_marshmallow.9716fc62",
+   "language": "python"
+  },
+  {
+   "owner": "mido",
+   "repo": "mido",
+   "commit": "a0158ff95a08f9a4eef628a2e7c793fd3a466640",
+   "full_name": "mido/mido",
+   "mirror": "swesmith/mido__mido.a0158ff9",
+   "image": "swebench/swesmith.x86_64.mido_1776_mido.a0158ff9",
+   "language": "python"
+  },
+  {
+   "owner": "lepture",
+   "repo": "mistune",
+   "commit": "bf54ef67390e02a5cdee7495d4386d7770c1902b",
+   "full_name": "lepture/mistune",
+   "mirror": "swesmith/lepture__mistune.bf54ef67",
+   "image": "swebench/swesmith.x86_64.lepture_1776_mistune.bf54ef67",
+   "language": "python"
+  },
+  {
+   "owner": "getnikola",
+   "repo": "nikola",
+   "commit": "0f4c230e5159e4e937463eb8d6d2ddfcbb09def2",
+   "full_name": "getnikola/nikola",
+   "mirror": "swesmith/getnikola__nikola.0f4c230e",
+   "image": "swebench/swesmith.x86_64.getnikola_1776_nikola.0f4c230e",
+   "language": "python"
+  },
+  {
+   "owner": "oauthlib",
+   "repo": "oauthlib",
+   "commit": "1fd5253630c03e3f12719dd8c13d43111f66a8d2",
+   "full_name": "oauthlib/oauthlib",
+   "mirror": "swesmith/oauthlib__oauthlib.1fd52536",
+   "image": "swebench/swesmith.x86_64.oauthlib_1776_oauthlib.1fd52536",
+   "language": "python"
+  },
+  {
+   "owner": "paramiko",
+   "repo": "paramiko",
+   "commit": "23f92003898b060df0e2b8b1d889455264e63a3e",
+   "full_name": "paramiko/paramiko",
+   "mirror": "swesmith/paramiko__paramiko.23f92003",
+   "image": "swebench/swesmith.x86_64.paramiko_1776_paramiko.23f92003",
+   "language": "python"
+  },
+  {
+   "owner": "r1chardj0n3s",
+   "repo": "parse",
+   "commit": "30da9e4f37fdd979487c9fe2673df35b6b204c72",
+   "full_name": "r1chardj0n3s/parse",
+   "mirror": "swesmith/r1chardj0n3s__parse.30da9e4f",
+   "image": "swebench/swesmith.x86_64.r1chardj0n3s_1776_parse.30da9e4f",
+   "language": "python"
+  },
+  {
+   "owner": "erikrose",
+   "repo": "parsimonious",
+   "commit": "0d3f5f93c98ae55707f0958366900275d1ce094f",
+   "full_name": "erikrose/parsimonious",
+   "mirror": "swesmith/erikrose__parsimonious.0d3f5f93",
+   "image": "swebench/swesmith.x86_64.erikrose_1776_parsimonious.0d3f5f93",
+   "language": "python"
+  },
+  {
+   "owner": "davidhalter",
+   "repo": "parso",
+   "commit": "338a57602740ad0645b2881e8c105ffdc959e90d",
+   "full_name": "davidhalter/parso",
+   "mirror": "swesmith/davidhalter__parso.338a5760",
+   "image": "swebench/swesmith.x86_64.davidhalter_1776_parso.338a5760",
+   "language": "python"
+  },
+  {
+   "owner": "pydata",
+   "repo": "patsy",
+   "commit": "a5d1648401b0ea0649b077f4b98da27db947d2d0",
+   "full_name": "pydata/patsy",
+   "mirror": "swesmith/pydata__patsy.a5d16484",
+   "image": "swebench/swesmith.x86_64.pydata_1776_patsy.a5d16484",
+   "language": "python"
+  },
+  {
+   "owner": "pdfminer",
+   "repo": "pdfminer.six",
+   "commit": "1a8bd2f730295b31d6165e4d95fcb5a03793c978",
+   "full_name": "pdfminer/pdfminer.six",
+   "mirror": "swesmith/pdfminer__pdfminer.six.1a8bd2f7",
+   "image": "swebench/swesmith.x86_64.pdfminer_1776_pdfminer.six.1a8bd2f7",
+   "language": "python"
+  },
+  {
+   "owner": "jsvine",
+   "repo": "pdfplumber",
+   "commit": "02ff4313f846380fefccec9c73fb4c8d8a80d0ee",
+   "full_name": "jsvine/pdfplumber",
+   "mirror": "swesmith/jsvine__pdfplumber.02ff4313",
+   "image": "swebench/swesmith.x86_64.jsvine_1776_pdfplumber.02ff4313",
+   "language": "python"
+  },
+  {
+   "owner": "tox-dev",
+   "repo": "pipdeptree",
+   "commit": "c31b641817f8235df97adf178ffd8e4426585f7a",
+   "full_name": "tox-dev/pipdeptree",
+   "mirror": "swesmith/tox-dev__pipdeptree.c31b6418",
+   "image": "swebench/swesmith.x86_64.tox-dev_1776_pipdeptree.c31b6418",
+   "language": "python"
+  },
+  {
+   "owner": "prettytable",
+   "repo": "prettytable",
+   "commit": "ca90b055f20a6e8a06dcc46c2e3afe8ff1e8d0f1",
+   "full_name": "prettytable/prettytable",
+   "mirror": "swesmith/prettytable__prettytable.ca90b055",
+   "image": "swebench/swesmith.x86_64.prettytable_1776_prettytable.ca90b055",
+   "language": "python"
+  },
+  {
+   "owner": "pexpect",
+   "repo": "ptyprocess",
+   "commit": "1067dbdaf5cc3ab4786ae355aba7b9512a798734",
+   "full_name": "pexpect/ptyprocess",
+   "mirror": "swesmith/pexpect__ptyprocess.1067dbda",
+   "image": "swebench/swesmith.x86_64.pexpect_1776_ptyprocess.1067dbda",
+   "language": "python"
+  },
+  {
+   "owner": "pyasn1",
+   "repo": "pyasn1",
+   "commit": "0f07d7242a78ab4d129b26256d7474f7168cf536",
+   "full_name": "pyasn1/pyasn1",
+   "mirror": "swesmith/pyasn1__pyasn1.0f07d724",
+   "image": "swebench/swesmith.x86_64.pyasn1_1776_pyasn1.0f07d724",
+   "language": "python"
+  },
+  {
+   "owner": "pydicom",
+   "repo": "pydicom",
+   "commit": "7d361b3d764dbbb1f8ad7af015e80ce96f6bf286",
+   "full_name": "pydicom/pydicom",
+   "mirror": "swesmith/pydicom__pydicom.7d361b3d",
+   "image": "swebench/swesmith.x86_64.pydicom_1776_pydicom.7d361b3d",
+   "language": "python"
+  },
+  {
+   "owner": "pwaller",
+   "repo": "pyfiglet",
+   "commit": "f8c5f35be70a4bbf93ac032334311b326bc61688",
+   "full_name": "pwaller/pyfiglet",
+   "mirror": "swesmith/pwaller__pyfiglet.f8c5f35b",
+   "image": "swebench/swesmith.x86_64.pwaller_1776_pyfiglet.f8c5f35b",
+   "language": "python"
+  },
+  {
+   "owner": "pygments",
+   "repo": "pygments",
+   "commit": "27649ebbf5a2519725036b48ec99ef7745f100af",
+   "full_name": "pygments/pygments",
+   "mirror": "swesmith/pygments__pygments.27649ebb",
+   "image": "swebench/swesmith.x86_64.pygments_1776_pygments.27649ebb",
+   "language": "python"
+  },
+  {
+   "owner": "pyca",
+   "repo": "pyopenssl",
+   "commit": "04766a496eb11f69f6226a5a0dfca4db90a5cbd1",
+   "full_name": "pyca/pyopenssl",
+   "mirror": "swesmith/pyca__pyopenssl.04766a49",
+   "image": "swebench/swesmith.x86_64.pyca_1776_pyopenssl.04766a49",
+   "language": "python"
+  },
+  {
+   "owner": "pyparsing",
+   "repo": "pyparsing",
+   "commit": "533adf471f85b570006871e60a2e585fcda5b085",
+   "full_name": "pyparsing/pyparsing",
+   "mirror": "swesmith/pyparsing__pyparsing.533adf47",
+   "image": "swebench/swesmith.x86_64.pyparsing_1776_pyparsing.533adf47",
+   "language": "python"
+  },
+  {
+   "owner": "kayak",
+   "repo": "pypika",
+   "commit": "1c9646f0a019a167c32b649b6f5e6423c5ba2c9b",
+   "full_name": "kayak/pypika",
+   "mirror": "swesmith/kayak__pypika.1c9646f0",
+   "image": "swebench/swesmith.x86_64.kayak_1776_pypika.1c9646f0",
+   "language": "python"
+  },
+  {
+   "owner": "gawel",
+   "repo": "pyquery",
+   "commit": "811cd048ffbe4e69fdc512863671131f98d691fb",
+   "full_name": "gawel/pyquery",
+   "mirror": "swesmith/gawel__pyquery.811cd048",
+   "image": "swebench/swesmith.x86_64.gawel_1776_pyquery.811cd048",
+   "language": "python"
+  },
+  {
+   "owner": "cool-RR",
+   "repo": "PySnooper",
+   "commit": "57472b4677b6c041647950f28f2d5750c38326c6",
+   "full_name": "cool-RR/PySnooper",
+   "mirror": "swesmith/cool-RR__PySnooper.57472b46",
+   "image": "swebench/swesmith.x86_64.cool-rr_1776_pysnooper.57472b46",
+   "language": "python"
+  },
+  {
+   "owner": "python-openxml",
+   "repo": "python-docx",
+   "commit": "0cf6d71fb47ede07ecd5de2a8655f9f46c5f083d",
+   "full_name": "python-openxml/python-docx",
+   "mirror": "swesmith/python-openxml__python-docx.0cf6d71f",
+   "image": "swebench/swesmith.x86_64.python-openxml_1776_python-docx.0cf6d71f",
+   "language": "python"
+  },
+  {
+   "owner": "madzak",
+   "repo": "python-json-logger",
+   "commit": "5f85723f4693c7289724fdcda84cfc0b62da74d4",
+   "full_name": "madzak/python-json-logger",
+   "mirror": "swesmith/madzak__python-json-logger.5f85723f",
+   "image": "swebench/swesmith.x86_64.madzak_1776_python-json-logger.5f85723f",
+   "language": "python"
+  },
+  {
+   "owner": "mozillazg",
+   "repo": "python-pinyin",
+   "commit": "e42dede51abbc40e225da9a8ec8e5bd0043eed21",
+   "full_name": "mozillazg/python-pinyin",
+   "mirror": "swesmith/mozillazg__python-pinyin.e42dede5",
+   "image": "swebench/swesmith.x86_64.mozillazg_1776_python-pinyin.e42dede5",
+   "language": "python"
+  },
+  {
+   "owner": "scanny",
+   "repo": "python-pptx",
+   "commit": "278b47b1dedd5b46ee84c286e77cdfb0bf4594be",
+   "full_name": "scanny/python-pptx",
+   "mirror": "swesmith/scanny__python-pptx.278b47b1",
+   "image": "swebench/swesmith.x86_64.scanny_1776_python-pptx.278b47b1",
+   "language": "python"
+  },
+  {
+   "owner": "lincolnloop",
+   "repo": "python-qrcode",
+   "commit": "456b01d41f16e0cfb0f70c687848e276b78c3e8a",
+   "full_name": "lincolnloop/python-qrcode",
+   "mirror": "swesmith/lincolnloop__python-qrcode.456b01d4",
+   "image": "swebench/swesmith.x86_64.lincolnloop_1776_python-qrcode.456b01d4",
+   "language": "python"
+  },
+  {
+   "owner": "buriy",
+   "repo": "python-readability",
+   "commit": "40256f40389c1f97be5e83d7838547581653c6aa",
+   "full_name": "buriy/python-readability",
+   "mirror": "swesmith/buriy__python-readability.40256f40",
+   "image": "swebench/swesmith.x86_64.buriy_1776_python-readability.40256f40",
+   "language": "python"
+  },
+  {
+   "owner": "un33k",
+   "repo": "python-slugify",
+   "commit": "872b37509399a7f02e53f46ad9881f63f66d334b",
+   "full_name": "un33k/python-slugify",
+   "mirror": "swesmith/un33k__python-slugify.872b3750",
+   "image": "swebench/swesmith.x86_64.un33k_1776_python-slugify.872b3750",
+   "language": "python"
+  },
+  {
+   "owner": "rubik",
+   "repo": "radon",
+   "commit": "54b88e5878b2724bf4d77f97349588b811abdff2",
+   "full_name": "rubik/radon",
+   "mirror": "swesmith/rubik__radon.54b88e58",
+   "image": "swebench/swesmith.x86_64.rubik_1776_radon.54b88e58",
+   "language": "python"
+  },
+  {
+   "owner": "kennethreitz",
+   "repo": "records",
+   "commit": "5941ab2798cb91455b6424a9564c9cd680475fbe",
+   "full_name": "kennethreitz/records",
+   "mirror": "swesmith/kennethreitz__records.5941ab27",
+   "image": "swebench/swesmith.x86_64.kennethreitz_1776_records.5941ab27",
+   "language": "python"
+  },
+  {
+   "owner": "Cog-Creators",
+   "repo": "Red-DiscordBot",
+   "commit": "33e0eac741955ce5b7e89d9b8f2f2712727af770",
+   "full_name": "Cog-Creators/Red-DiscordBot",
+   "mirror": "swesmith/Cog-Creators__Red-DiscordBot.33e0eac7",
+   "image": "swebench/swesmith.x86_64.cog-creators_1776_red-discordbot.33e0eac7",
+   "language": "python"
+  },
+  {
+   "owner": "rustedpy",
+   "repo": "result",
+   "commit": "0b855e1e38a08d6f0a4b0138b10c127c01e54ab4",
+   "full_name": "rustedpy/result",
+   "mirror": "swesmith/rustedpy__result.0b855e1e",
+   "image": "swebench/swesmith.x86_64.rustedpy_1776_result.0b855e1e",
+   "language": "python"
+  },
+  {
+   "owner": "pyupio",
+   "repo": "safety",
+   "commit": "7654596be933f8310b294dbc85a7af6066d06e4f",
+   "full_name": "pyupio/safety",
+   "mirror": "swesmith/pyupio__safety.7654596b",
+   "image": "swebench/swesmith.x86_64.pyupio_1776_safety.7654596b",
+   "language": "python"
+  },
+  {
+   "owner": "scrapy",
+   "repo": "scrapy",
+   "commit": "35212ec5b05a3af14c9f87a6193ab24e33d62f9f",
+   "full_name": "scrapy/scrapy",
+   "mirror": "swesmith/scrapy__scrapy.35212ec5",
+   "image": "swebench/swesmith.x86_64.scrapy_1776_scrapy.35212ec5",
+   "language": "python"
+  },
+  {
+   "owner": "dbader",
+   "repo": "schedule",
+   "commit": "82a43db1b938d8fdf60103bd41f329e06c8d3651",
+   "full_name": "dbader/schedule",
+   "mirror": "swesmith/dbader__schedule.82a43db1",
+   "image": "swebench/swesmith.x86_64.dbader_1776_schedule.82a43db1",
+   "language": "python"
+  },
+  {
+   "owner": "keleshev",
+   "repo": "schema",
+   "commit": "24a3045773eac497c659f24b32f24a281be9f286",
+   "full_name": "keleshev/schema",
+   "mirror": "swesmith/keleshev__schema.24a30457",
+   "image": "swebench/swesmith.x86_64.keleshev_1776_schema.24a30457",
+   "language": "python"
+  },
+  {
+   "owner": "facelessuser",
+   "repo": "soupsieve",
+   "commit": "a8080d97a0355e316981cb0c5c887a861c4244e3",
+   "full_name": "facelessuser/soupsieve",
+   "mirror": "swesmith/facelessuser__soupsieve.a8080d97",
+   "image": "swebench/swesmith.x86_64.facelessuser_1776_soupsieve.a8080d97",
+   "language": "python"
+  },
+  {
+   "owner": "sqlfluff",
+   "repo": "sqlfluff",
+   "commit": "50a1c4b6ff171188b6b70b39afe82a707b4919ac",
+   "full_name": "sqlfluff/sqlfluff",
+   "mirror": "swesmith/sqlfluff__sqlfluff.50a1c4b6",
+   "image": "swebench/swesmith.x86_64.sqlfluff_1776_sqlfluff.50a1c4b6",
+   "language": "python"
+  },
+  {
+   "owner": "tobymao",
+   "repo": "sqlglot",
+   "commit": "036601ba9cbe4d175d6a9d38bc27587eab858968",
+   "full_name": "tobymao/sqlglot",
+   "mirror": "swesmith/tobymao__sqlglot.036601ba",
+   "image": "swebench/swesmith.x86_64.tobymao_1776_sqlglot.036601ba",
+   "language": "python"
+  },
+  {
+   "owner": "andialbrecht",
+   "repo": "sqlparse",
+   "commit": "e57923b3aa823c524c807953cecc48cf6eec2cb2",
+   "full_name": "andialbrecht/sqlparse",
+   "mirror": "swesmith/andialbrecht__sqlparse.e57923b3",
+   "image": "swebench/swesmith.x86_64.andialbrecht_1776_sqlparse.e57923b3",
+   "language": "python"
+  },
+  {
+   "owner": "cknd",
+   "repo": "stackprinter",
+   "commit": "219fcc522fa5fd6e440703358f6eb408f3ffc007",
+   "full_name": "cknd/stackprinter",
+   "mirror": "swesmith/cknd__stackprinter.219fcc52",
+   "image": "swebench/swesmith.x86_64.cknd_1776_stackprinter.219fcc52",
+   "language": "python"
+  },
+  {
+   "owner": "encode",
+   "repo": "starlette",
+   "commit": "db5063c26030e019f7ee62aef9a1b564eca9f1d6",
+   "full_name": "encode/starlette",
+   "mirror": "swesmith/encode__starlette.db5063c2",
+   "image": "swebench/swesmith.x86_64.encode_1776_starlette.db5063c2",
+   "language": "python"
+  },
+  {
+   "owner": "luozhouyang",
+   "repo": "python-string-similarity",
+   "commit": "115acaacf926b41a15664bd34e763d074682bda3",
+   "full_name": "luozhouyang/python-string-similarity",
+   "mirror": "swesmith/luozhouyang__python-string-similarity.115acaac",
+   "image": "swebench/swesmith.x86_64.luozhouyang_1776_python-string-similarity.115acaac",
+   "language": "python"
+  },
+  {
+   "owner": "sunpy",
+   "repo": "sunpy",
+   "commit": "f8edfd5c4be873fbd28dec4583e7f737a045f546",
+   "full_name": "sunpy/sunpy",
+   "mirror": "swesmith/sunpy__sunpy.f8edfd5c",
+   "image": "swebench/swesmith.x86_64.sunpy_1776_sunpy.f8edfd5c",
+   "language": "python"
+  },
+  {
+   "owner": "stanfordnlp",
+   "repo": "dspy",
+   "commit": "651a4c715ecc6c5e68b68d22172768f0b20f2eea",
+   "full_name": "stanfordnlp/dspy",
+   "mirror": "swesmith/stanfordnlp__dspy.651a4c71",
+   "image": "swebench/swesmith.x86_64.stanfordnlp_1776_dspy.651a4c71",
+   "language": "python"
+  },
+  {
+   "owner": "sympy",
+   "repo": "sympy",
+   "commit": "2ab64612efb287f09822419f4127878a4b664f71",
+   "full_name": "sympy/sympy",
+   "mirror": "swesmith/sympy__sympy.2ab64612",
+   "image": "swebench/swesmith.x86_64.sympy_1776_sympy.2ab64612",
+   "language": "python"
+  },
+  {
+   "owner": "jd",
+   "repo": "tenacity",
+   "commit": "0d40e76f7d06d631fb127e1ec58c8bd776e70d49",
+   "full_name": "jd/tenacity",
+   "mirror": "swesmith/jd__tenacity.0d40e76f",
+   "image": "swebench/swesmith.x86_64.jd_1776_tenacity.0d40e76f",
+   "language": "python"
+  },
+  {
+   "owner": "termcolor",
+   "repo": "termcolor",
+   "commit": "3a42086feb35647bc5aa5f1065b0327200da6b9b",
+   "full_name": "termcolor/termcolor",
+   "mirror": "swesmith/termcolor__termcolor.3a42086f",
+   "image": "swebench/swesmith.x86_64.termcolor_1776_termcolor.3a42086f",
+   "language": "python"
+  },
+  {
+   "owner": "life4",
+   "repo": "textdistance",
+   "commit": "c3aca916bd756a8cb71114688b469ec90ef5b232",
+   "full_name": "life4/textdistance",
+   "mirror": "swesmith/life4__textdistance.c3aca916",
+   "image": "swebench/swesmith.x86_64.life4_1776_textdistance.c3aca916",
+   "language": "python"
+  },
+  {
+   "owner": "google",
+   "repo": "textfsm",
+   "commit": "c31b600743895f018e7583f93405a3738a9f4d55",
+   "full_name": "google/textfsm",
+   "mirror": "swesmith/google__textfsm.c31b6007",
+   "image": "swebench/swesmith.x86_64.google_1776_textfsm.c31b6007",
+   "language": "python"
+  },
+  {
+   "owner": "seatgeek",
+   "repo": "thefuzz",
+   "commit": "8a05a3ee38cbd00a2d2f4bb31db34693b37a1fdd",
+   "full_name": "seatgeek/thefuzz",
+   "mirror": "swesmith/seatgeek__thefuzz.8a05a3ee",
+   "image": "swebench/swesmith.x86_64.seatgeek_1776_thefuzz.8a05a3ee",
+   "language": "python"
+  },
+  {
+   "owner": "msiemens",
+   "repo": "tinydb",
+   "commit": "10644a0e07ad180c5b756aba272ee6b0dbd12df8",
+   "full_name": "msiemens/tinydb",
+   "mirror": "swesmith/msiemens__tinydb.10644a0e",
+   "image": "swebench/swesmith.x86_64.msiemens_1776_tinydb.10644a0e",
+   "language": "python"
+  },
+  {
+   "owner": "john-kurkowski",
+   "repo": "tldextract",
+   "commit": "3d1bf184d4f20fbdbadd6274560ccd438939160e",
+   "full_name": "john-kurkowski/tldextract",
+   "mirror": "swesmith/john-kurkowski__tldextract.3d1bf184",
+   "image": "swebench/swesmith.x86_64.john-kurkowski_1776_tldextract.3d1bf184",
+   "language": "python"
+  },
+  {
+   "owner": "hukkin",
+   "repo": "tomli",
+   "commit": "443a0c1bc5da39b7ed84306912ee1900e6b72e2f",
+   "full_name": "hukkin/tomli",
+   "mirror": "swesmith/hukkin__tomli.443a0c1b",
+   "image": "swebench/swesmith.x86_64.hukkin_1776_tomli.443a0c1b",
+   "language": "python"
+  },
+  {
+   "owner": "tornadoweb",
+   "repo": "tornado",
+   "commit": "d5ac65c1f1453c2aeddd089d8e68c159645c13e1",
+   "full_name": "tornadoweb/tornado",
+   "mirror": "swesmith/tornadoweb__tornado.d5ac65c1",
+   "image": "swebench/swesmith.x86_64.tornadoweb_1776_tornado.d5ac65c1",
+   "language": "python"
+  },
+  {
+   "owner": "python-trio",
+   "repo": "trio",
+   "commit": "cfbbe2c1f96e93b19bc2577d2cab3f4fe2e81153",
+   "full_name": "python-trio/trio",
+   "mirror": "swesmith/python-trio__trio.cfbbe2c1",
+   "image": "swebench/swesmith.x86_64.python-trio_1776_trio.cfbbe2c1",
+   "language": "python"
+  },
+  {
+   "owner": "tweepy",
+   "repo": "tweepy",
+   "commit": "91a41c6e1c955d278c370d51d5cf43b05f7cd979",
+   "full_name": "tweepy/tweepy",
+   "mirror": "swesmith/tweepy__tweepy.91a41c6e",
+   "image": "swebench/swesmith.x86_64.tweepy_1776_tweepy.91a41c6e",
+   "language": "python"
+  },
+  {
+   "owner": "agronholm",
+   "repo": "typeguard",
+   "commit": "b6a7e4387c30a9f7d635712157c889eb073c1ea3",
+   "full_name": "agronholm/typeguard",
+   "mirror": "swesmith/agronholm__typeguard.b6a7e438",
+   "image": "swebench/swesmith.x86_64.agronholm_1776_typeguard.b6a7e438",
+   "language": "python"
+  },
+  {
+   "owner": "datamade",
+   "repo": "usaddress",
+   "commit": "a42a8f0c14bd2e273939fd51c604f10826301e73",
+   "full_name": "datamade/usaddress",
+   "mirror": "swesmith/datamade__usaddress.a42a8f0c",
+   "image": "swebench/swesmith.x86_64.datamade_1776_usaddress.a42a8f0c",
+   "language": "python"
+  },
+  {
+   "owner": "alecthomas",
+   "repo": "voluptuous",
+   "commit": "a7a55f83b9fa7ba68b0669b3d78a61de703e0a16",
+   "full_name": "alecthomas/voluptuous",
+   "mirror": "swesmith/alecthomas__voluptuous.a7a55f83",
+   "image": "swebench/swesmith.x86_64.alecthomas_1776_voluptuous.a7a55f83",
+   "language": "python"
+  },
+  {
+   "owner": "marshmallow-code",
+   "repo": "webargs",
+   "commit": "dbde72fe5db8a999acd1716d5ef855ab7cc1a274",
+   "full_name": "marshmallow-code/webargs",
+   "mirror": "swesmith/marshmallow-code__webargs.dbde72fe",
+   "image": "swebench/swesmith.x86_64.marshmallow-code_1776_webargs.dbde72fe",
+   "language": "python"
+  },
+  {
+   "owner": "amueller",
+   "repo": "word_cloud",
+   "commit": "ec24191c64570d287032c5a4179c38237cd94043",
+   "full_name": "amueller/word_cloud",
+   "mirror": "swesmith/amueller__word_cloud.ec24191c",
+   "image": "swebench/swesmith.x86_64.amueller_1776_word_cloud.ec24191c",
+   "language": "python"
+  },
+  {
+   "owner": "martinblech",
+   "repo": "xmltodict",
+   "commit": "0952f382c2340bc8b86a5503ba765a35a49cf7c4",
+   "full_name": "martinblech/xmltodict",
+   "mirror": "swesmith/martinblech__xmltodict.0952f382",
+   "image": "swebench/swesmith.x86_64.martinblech_1776_xmltodict.0952f382",
+   "language": "python"
+  },
+  {
+   "owner": "adrienverge",
+   "repo": "yamllint",
+   "commit": "8513d9b97da3b32453b3fccb221f4ab134a028d7",
+   "full_name": "adrienverge/yamllint",
+   "mirror": "swesmith/adrienverge__yamllint.8513d9b9",
+   "image": "swebench/swesmith.x86_64.adrienverge_1776_yamllint.8513d9b9",
+   "language": "python"
+  },
+  {
+   "owner": "getmoto",
+   "repo": "moto",
+   "commit": "694ce1f4880c784fed0553bc19b2ace6691bc109",
+   "full_name": "getmoto/moto",
+   "mirror": "swesmith/getmoto__moto.694ce1f4",
+   "image": "swebench/swesmith.x86_64.getmoto_1776_moto.694ce1f4",
+   "language": "python"
+  },
+  {
+   "owner": "python",
+   "repo": "mypy",
+   "commit": "e93f06ceab81d8ff1f777c7587d04c339cfd5a16",
+   "full_name": "python/mypy",
+   "mirror": "swesmith/python__mypy.e93f06ce",
+   "image": "swebench/swesmith.x86_64.python_1776_mypy.e93f06ce",
+   "language": "python"
+  },
+  {
+   "owner": "Project-MONAI",
+   "repo": "MONAI",
+   "commit": "a09c1f08461cec3d2131fde3939ef38c3c4ad5fc",
+   "full_name": "Project-MONAI/MONAI",
+   "mirror": "swesmith/Project-MONAI__MONAI.a09c1f08",
+   "image": "swebench/swesmith.x86_64.project-monai_1776_monai.a09c1f08",
+   "language": "python"
+  },
+  {
+   "owner": "iterative",
+   "repo": "dvc",
+   "commit": "1d6ea68133289ceab2637ce7095772678af792c6",
+   "full_name": "iterative/dvc",
+   "mirror": "swesmith/iterative__dvc.1d6ea681",
+   "image": "swebench/swesmith.x86_64.iterative_1776_dvc.1d6ea681",
+   "language": "python"
+  },
+  {
+   "owner": "facebookresearch",
+   "repo": "hydra",
+   "commit": "0f03eb60c2ecd1fbdb25ede9a2c4faeac81de491",
+   "full_name": "facebookresearch/hydra",
+   "mirror": "swesmith/facebookresearch__hydra.0f03eb60",
+   "image": "swebench/swesmith.x86_64.facebookresearch_1776_hydra.0f03eb60",
+   "language": "python"
+  },
+  {
+   "owner": "dask",
+   "repo": "dask",
+   "commit": "5f61e42324c3a6cd4da17b5d5ebe4663aa4b8783",
+   "full_name": "dask/dask",
+   "mirror": "swesmith/dask__dask.5f61e423",
+   "image": "swebench/swesmith.x86_64.dask_1776_dask.5f61e423",
+   "language": "python"
+  },
+  {
+   "owner": "modin-project",
+   "repo": "modin",
+   "commit": "8c7799fdbbc2fb0543224160dd928215852b7757",
+   "full_name": "modin-project/modin",
+   "mirror": "swesmith/modin-project__modin.8c7799fd",
+   "image": "swebench/swesmith.x86_64.modin-project_1776_modin.8c7799fd",
+   "language": "python"
+  },
+  {
+   "owner": "pydantic",
+   "repo": "pydantic",
+   "commit": "acb0f10fda1c78441e052c57b4288bc91431f852",
+   "full_name": "pydantic/pydantic",
+   "mirror": "swesmith/pydantic__pydantic.acb0f10f",
+   "image": "swebench/swesmith.x86_64.pydantic_1776_pydantic.acb0f10f",
+   "language": "python"
+  },
+  {
+   "owner": "conan-io",
+   "repo": "conan",
+   "commit": "86f29e137a10bb6ed140c1a8c05c3099987b13c5",
+   "full_name": "conan-io/conan",
+   "mirror": "swesmith/conan-io__conan.86f29e13",
+   "image": "swebench/swesmith.x86_64.conan-io_1776_conan.86f29e13",
+   "language": "python"
+  },
+  {
+   "owner": "pandas-dev",
+   "repo": "pandas",
+   "commit": "95280573e15be59036f98d82a8792599c10c6603",
+   "full_name": "pandas-dev/pandas",
+   "mirror": "swesmith/pandas-dev__pandas.95280573",
+   "image": "swebench/swesmith.x86_64.pandas-dev_1776_pandas.95280573",
+   "language": "python"
+  },
+  {
+   "owner": "Instagram",
+   "repo": "MonkeyType",
+   "commit": "70c3acf62950be5dfb28743c7a719bfdecebcd84",
+   "full_name": "Instagram/MonkeyType",
+   "mirror": "swesmith/Instagram__MonkeyType.70c3acf6",
+   "image": "swebench/swesmith.x86_64.instagram_1776_monkeytype.70c3acf6",
+   "language": "python"
+  },
+  {
+   "owner": "stanfordnlp",
+   "repo": "string2string",
+   "commit": "c4a72f59aafe8db42c4015709078064535dc4191",
+   "full_name": "stanfordnlp/string2string",
+   "mirror": "swesmith/stanfordnlp__string2string.c4a72f59",
+   "image": "swebench/swesmith.x86_64.stanfordnlp_1776_string2string.c4a72f59",
+   "language": "python"
+  }
+ ]
+}

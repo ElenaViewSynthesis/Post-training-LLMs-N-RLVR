@@ -1,0 +1,11 @@
+{task}
+
+You are in a Linux terminal; your home directory is {workdir}. Each reply must contain a short
+explanation of your reasoning followed by exactly one bash command in this format:
+
+{format_hint}
+
+Your working directory persists between commands. Verify the required end state before finishing.
+
+When you are done, run exactly this command on its own:
+{submit}

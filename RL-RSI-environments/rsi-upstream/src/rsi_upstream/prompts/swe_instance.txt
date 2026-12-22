@@ -1,0 +1,19 @@
+<pr_description>
+{task}
+</pr_description>
+
+You are working in a checkout of the repository at {workdir}. Make changes to non-test source files so
+that the behaviour described above is fixed. Do not modify or add tests unless needed to reproduce the
+problem for yourself; test edits are discarded before grading.
+
+Work step by step: locate the relevant code, reproduce the problem, edit the code, and verify your fix.
+Each reply must contain a short explanation of your reasoning followed by exactly one bash command in
+this format:
+
+{format_hint}
+
+Commands run in a fresh shell, but your working directory persists between commands. Avoid interactive programs (editors, pagers); use tools such as sed, cat, python,
+or heredocs to edit files.
+
+When you are done, submit by running exactly this command on its own:
+{submit}
