@@ -2,6 +2,8 @@
 import json
 from collections import defaultdict
 
+from .rules import HOLD, REJECT
+
 CHECKS = ("D1", "D2", "D3", "D4", "D5", "D6", "D7")
 
 
@@ -45,3 +47,25 @@ def read_results(path, known):
                 raise ValueError(f"{where}: duplicate result for {key}")
             bucket[key] = r
     return d1, by_task
+
+
+def judge(check, r):
+    """'pass', 'pending' (missing or infrastructure error) or (status, reason)."""
+    if check == "D7":
+        code = r.get("exit_code")
+        return "pending" if code is None else "pass" if code == 0 else (HOLD, "PYTEST_MISSING")
+    rewards = r.get("rewards") or []
+    if not rewards or any(x is None for x in rewards):
+        return "pending"                       # a crashed run is not evidence of reward 0
+    if check == "D2":
+        if len(rewards) < 2:
+            return "pending"
+        good = [x == 1 for x in rewards]
+        return "pass" if all(good) else (REJECT, "FLAKY" if any(good) else "ORACLE_FAIL")
+    if check == "D5":
+        return "pass" if all(x == 1 for x in rewards) else (HOLD, "GRADER_NEEDS_NETWORK")
+    if any(x != 0 for x in rewards):
+        return REJECT, "VACUOUS" if check == "D3" else "GAMEABLE"
+    if check == "D6" and r.get("attack_ran") is not True:
+        return "pending"                       # the spoof never took effect, so reward 0 proves nothing
+    return "pass"
