@@ -143,6 +143,22 @@ images. Terminal tasks need their apt packages baked into the image, which Modal
 `--sandbox local --allow-unsafe-local` is for trusted scripted tests only, because it runs commands
 on the host.
 
+### GPUs and cost of a forest search
+
+Estimate for step 7 with the default settings, at Modal's list prices on 2026-12-23. No full search has been run yet.
+
+| Server | GPUs | Price per hour | Cost over 16 hours |
+|---|---|---:|---:|
+| Policy model (INTELLECT-4), 1 copy | 4x B200 | $30 | $480 |
+| Policy model (INTELLECT-4), 6 copies | 24x B200 | $180 | $2,880 |
+| Probe (Qwen3-8B), training and testing | up to 3x H100, one per worker | $13 | $205 |
+| **Total with 1 policy copy** | **up to 7** | **$43** | **about $700** |
+| **Total with 6 policy copies** | **up to 27** | **$193** | **about $3,100** |
+
+One policy copy takes 64 requests at a time and three workers can send up to 384, so Modal may start up to 6 copies;
+`modal_app.py` sets no limit. No new config starts after 16 hours, but one already running finishes. Startup (up to 90
+minutes) and CPU sandboxes are not included.
+
 ## Benchmark-derived mode (`rsi_upstream/augment`)
 
 Training tasks derived from the evaluation items RSIBench-Data and RSIGym package (SWE-bench
