@@ -203,7 +203,7 @@ def issue_rewrite_bundle(item: BenchItem, client: Any, release_canary: str, *, a
     gold_lines = [ln for ln in changed_lines(item.config.get("patch", "")) if len(ln) >= 20]
     msgs = [{"role": "system", "content": ISSUE_REWRITE_SYSTEM}, {"role": "user", "content": item.instruction[-12000:]}]
     for i in range(attempts):
-        text = re.sub(r"<think>.*?</think>", "", client.chat(msgs, **(sampling or {"temperature": 0.8, "max_tokens": 1500})).text,
+        text = re.sub(r"<think>.*?</think>", "", client.chat(msgs, **(sampling or {"temperature": 0.8, "max_tokens": 8192})).text,
                       flags=re.S).strip()
         norm = normalize(text)
         leaks = [ln for ln in gold_lines if ln in norm]

@@ -87,7 +87,7 @@ def write_issue(bundle: TaskBundle, client: ChatClient | None, *, attempts: int 
                                                           entity=bundle.payload.get("entity"),
                                                           fail_log=bundle.payload.get("failing_test_log", "")[-4000:])}]
     for i in range(attempts):
-        text = client.chat(msgs, **(sampling or {"temperature": 0.7, "max_tokens": 700})).text.strip()
+        text = client.chat(msgs, **(sampling or {"temperature": 0.7, "max_tokens": 8192})).text.strip()
         text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
         problems = leak_check(text, bundle)
         if not problems and len(text.split()) >= 40:

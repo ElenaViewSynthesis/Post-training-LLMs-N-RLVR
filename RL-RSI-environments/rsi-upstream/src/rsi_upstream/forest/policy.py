@@ -125,7 +125,7 @@ class LLMResearchPolicy:
         self.client, self.space = client, space
         self.trace_path = Path(trace_path)
         self.trace_path.parent.mkdir(parents=True, exist_ok=True)
-        self.sampling = sampling or {"temperature": 0.7, "max_tokens": 1500}
+        self.sampling = sampling or {"temperature": 0.7, "max_tokens": 8192}
         self.fallback = HeuristicPolicy(space, fallback_seed)
         self.messages: list[dict[str, Any]] = [{"role": "system", "content": RESEARCH_SYSTEM}]
 
