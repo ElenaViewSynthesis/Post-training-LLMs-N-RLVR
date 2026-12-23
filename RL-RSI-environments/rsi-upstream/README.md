@@ -131,9 +131,11 @@ rsi-upstream export-sft --tasks out/swe_tasks.jsonl --trajs out/trajectories.jso
 rsi-upstream export-harbor --tasks out/swe_tasks.jsonl --out out/harbor_swe --image-registry ghcr.io/<you>/rsi-upstream
 bash scripts/build_push_images.sh out/harbor_swe/images.json 8     # verifiers needs pullable images
 
-# 7. RSI level: forest search over data configs, then research-agent traces and meta-tasks
-python scripts/run_forest.py --family swe --pool out/swe_pool.jsonl --dev out/swe_dev.jsonl --policy-url $POLICY --out out/forest
+# 7. RSI level: split the tasks (needs 3+ repos) and write the meta-task, then forest search over data configs
+#    (--dev takes dev_full.jsonl: the meta-task's own dev.jsonl has no tests to score with)
 rsi-upstream meta-build --tasks out/swe_tasks.jsonl --name swe-v0 --target-model Qwen/Qwen3-8B --out out/meta
+python scripts/run_forest.py --family swe --pool out/meta/meta-swe-v0/environment/train_pool.jsonl \
+    --dev out/meta/_scorer_private/swe-v0/dev_full.jsonl --policy-url $POLICY --out out/forest
 ```
 
 The SWE stages also run on your own machine with `--sandbox docker`, using pullable SWE-smith

@@ -1,9 +1,11 @@
 """Run a Godel-Forest-style search over SWE (or terminal) data configs on Modal.
 
 Needs: `modal deploy modal_app.py` (policy endpoint + functions), a decontaminated task pool, and a
-group-disjoint dev split (rsi-upstream meta-build or rsi_upstream.meta.split_family).
+group-disjoint dev split. `rsi-upstream meta-build --name swe-v0 --out out/meta` writes both; use its
+dev_full.jsonl, because the meta-task's own dev.jsonl has no tests to score with.
 
-  python scripts/run_forest.py --family swe --pool out/swe_pool.jsonl --dev out/swe_dev.jsonl \
+  python scripts/run_forest.py --family swe --pool out/meta/meta-swe-v0/environment/train_pool.jsonl \
+      --dev out/meta/_scorer_private/swe-v0/dev_full.jsonl \
       --policy-url https://<you>--rsi-upstream-policy.modal.run/v1 --probe-model Qwen/Qwen3-8B --out out/forest
 """
 
