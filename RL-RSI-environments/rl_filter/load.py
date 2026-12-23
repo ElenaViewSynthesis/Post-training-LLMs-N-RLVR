@@ -1,5 +1,6 @@
 """Read-only task loading. Only the files in READ are opened; *.enc payloads never are."""
-import ast, hashlib, json, re, tomllib
+import ast, hashlib, json, os, re, tomllib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REQUIRED = ("task.toml", "instruction.md", "environment/Dockerfile", "tests/test.sh", "solution/solve.sh")
@@ -79,3 +80,23 @@ class Task:
 
     def _json(self, rel):
         return json.loads(self.files[rel]) if rel in self.files else {}
+
+
+def load_release(release, workers=16):
+    """All tasks sorted by id, plus one sha256 over every input file read."""
+    release = Path(release)
+    reg_raw = (release / "harbor/registry.json").read_bytes()
+    man_raw = (release / "derived_manifest.jsonl").read_bytes()
+    names = {t["name"] for ds in json.loads(reg_raw) for t in ds["tasks"]}
+    manifest = {r["task_id"]: r for r in map(json.loads, man_raw.decode("utf-8").splitlines()) if r}
+    root = release / "harbor"
+    ids = sorted(e.name for e in os.scandir(root) if e.is_dir())
+    with ThreadPoolExecutor(workers) as ex:          # map() keeps input order, so output is deterministic
+        tasks = list(ex.map(lambda t: Task(root / t, manifest.get(t), t in names), ids))
+    h = hashlib.sha256()
+    for name, raw in (("harbor/registry.json", reg_raw), ("derived_manifest.jsonl", man_raw)):
+        h.update(f"{name} {hashlib.sha256(raw).hexdigest()}\n".encode())
+    for t in tasks:
+        for rel, digest in t.sha:
+            h.update(f"{rel} {digest}\n".encode())
+    return tasks, h.hexdigest()
