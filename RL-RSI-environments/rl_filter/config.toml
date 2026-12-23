@@ -1,0 +1,19 @@
+# Thresholds, scope and rule switches. Changing this file changes the config sha256 in SUMMARY.md.
+[scope]
+excluded_benchmarks = ["swe-bench-multilingual"]
+release_canary = "0f7a6a07-a881-4409-a38a-a741fdbc5489"
+
+[thresholds]
+gold_leak_reject = 0.80     # share of gold added lines found verbatim in the instruction
+gold_leak_hold = 0.50
+min_added_line_chars = 12
+error_line_fraction = 0.40
+min_f2p = 3
+report_f2p = [1, 2, 3]
+
+[plan]
+first_batch = 30
+first_batch_groups = ["swe-bench-pro/original"]   # [] = take turns over every group
+
+[rules]
+disabled = []               # rule ids to switch off
