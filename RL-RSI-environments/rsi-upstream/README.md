@@ -37,20 +37,63 @@ authors and for training a model whose scores are then reported on a held-out sp
 
 ## Pipeline
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/pipeline-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/pipeline.svg">
+  <img src="assets/pipeline.svg" width="830" alt="Pipeline diagram, top to bottom. 1 Tasks: imported seeds, mutated repos, terminal tasks (up to 2 repair rounds) and benchmark-derived tasks become JSONL task bundles. 2 Decontamination: a task gate checks them against an index of benchmark eval sets and drops failures. 3 Rollouts: the policy model tries each task 4 times, a verifier runs the tests for a 0 or 1 reward, and a second gate tags each trajectory. 4 Exports: task bundles become train, dev and sealed splits with a meta-task, and Harbor RL environments; solved trajectories become SFT data. 5 Data search loop: propose a config, screen it, roll out, train a Qwen3-8B probe, score it on dev, and feed the result back through shared memory. 6 Research-agent level: meta-task scoring on the sealed split, and research traces from the search logs.">
+</picture>
+
+<details>
+<summary>Mermaid version (simplified, easy to edit)</summary>
+
+```mermaid
+flowchart TB
+  subgraph P1["1 Tasks"]
+    seeds["Import seeds<br/>swe-seeds"]
+    mutate["Mutate repos<br/>--stage mutate"]
+    term["Terminal tasks<br/>--stage terminal"]
+    bench["Benchmark-derived<br/>bench-derive"]
+  end
+  subgraph P2["2 Decontamination"]
+    index["Eval-set index<br/>--stage index"]
+    gate{"Task gate"}
+  end
+  subgraph P3["3 Rollouts and rewards"]
+    roll["Rollouts<br/>policy model, k = 4"] -->|patch or state| verify["Verifier<br/>runs tests"]
+    verify -->|reward 0 or 1| tgate{"Trajectory gate"}
+  end
+  subgraph P4["4 Exports"]
+    meta["Split and meta-task<br/>meta-build"]
+    harbor["RL environments<br/>export-harbor"]
+    sft["SFT data<br/>export-sft"]
+  end
+  subgraph P5["5 Data search loop (run_forest.py)"]
+    propose["Propose config<br/>policy model"] -->|config| screen{"Screen<br/>24 tasks"}
+    screen -->|pass| froll["Roll out<br/>keep solved"]
+    froll -->|SFT rows| train["Train probe<br/>Qwen3-8B LoRA"]
+    train -->|LoRA| score["Score on dev"]
+    score -.->|utility and lesson| memory[("Shared memory")]
+    screen -.->|fail: pruned| memory
+    memory -.->|what worked| propose
+  end
+  subgraph P6["6 Research-agent level"]
+    scoring["Meta-task scoring<br/>modal_app.py services"]
+    traces["Research traces<br/>build_research_traces"]
+  end
+  term -.->|up to 2 repairs| term
+  seeds & mutate & term & bench -->|bundles| gate
+  index --> gate
+  gate -->|fail| dropped(["dropped"])
+  gate -->|clean bundles| roll
+  gate -->|same bundles| meta
+  gate -->|same bundles| harbor
+  tgate -->|trajectories.jsonl| sft
+  meta -->|train pool and dev split| propose
+  meta -->|meta-task and sealed split| scoring
+  memory -->|forest logs| traces
 ```
-seed factories ──► task bundles ──► DECONTAM GATE ──► rollouts (open model, Modal sandboxes)
- SWE-smith/SWE-Gym      │                                  │ real observations only
- AST mutation on        │                                  ▼
- SWE-smith images       │                        execution verifier (fresh sandbox)
- terminal axes ─────────┘                                  │
-                                                           ▼
-                        DECONTAM GATE ◄── verified trajectories
-                              │
-            ┌─────────────────┼──────────────────────────┐
-            ▼                 ▼                          ▼
-   SFT JSONL (messages /   Harbor dataset (+registry)  RSI meta-tasks + research-agent traces
-   prime-rl columns)       → verifiers HarborTaskset    (forest logs, labelled on a sealed split)
-```
+
+</details>
 
 ## Quickstart (Modal)
 
