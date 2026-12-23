@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from rsi_upstream.agent.llm import ScriptedClient
 from rsi_upstream.forest import SPACES, Forest, ForestConfig, HeuristicPolicy, LLMResearchPolicy, SharedMemory
 from rsi_upstream.forest.evaluators import PoolEvaluator
@@ -69,6 +71,18 @@ def test_split_is_group_disjoint_and_meta_task_hides_sealed(tmp_path):
     assert "sealed" not in (d / "environment" / "dev.jsonl").read_text()
     assert (tmp_path / "_scorer_private" / "swe-v0" / "sealed.jsonl").exists()
     assert abs(gap_closed(0.6, 0.2) - 0.5) < 1e-9
+
+
+@pytest.mark.parametrize("sizes", [[60, 30, 5], [31, 31, 14], [50, 40, 5, 5], [1, 1, 1], [97, 1, 1, 1]])
+def test_every_split_gets_a_group_when_repo_sizes_are_uneven(sizes):
+    bundles = [TaskBundle(task_id=f"r{r}-{i}", family="swe", instruction="x", environment={}, verifier={},
+                          provenance=Provenance(source="mutation"), payload={"repo": f"o/r{r}"})
+               for r, n in enumerate(sizes) for i in range(n)]
+    for seed in range(50):
+        splits = split_family(bundles, seed=seed)
+        repos = [{b.payload["repo"] for b in v} for v in splits.values()]
+        assert all(repos), (seed, {k: len(v) for k, v in splits.items()})
+        assert sum(map(len, repos)) == len(sizes) and sum(map(len, splits.values())) == len(bundles)
 
 
 def test_pool_evaluator_selects_by_config_and_trains_on_verified_data():

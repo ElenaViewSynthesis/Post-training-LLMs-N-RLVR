@@ -41,7 +41,8 @@ def _group(b: TaskBundle) -> str:
 
 def split_family(bundles: list[TaskBundle], dev_frac: float = 0.15, sealed_frac: float = 0.2,
                  seed: int = 0) -> dict[str, list[TaskBundle]]:
-    """Group-disjoint split: no repo (SWE) or domain/skill (terminal) appears in two splits."""
+    """Group-disjoint split: no repo (SWE) or domain/skill (terminal) appears in two splits, and
+    every split gets at least one group."""
     groups: dict[str, list[TaskBundle]] = {}
     for b in bundles:
         groups.setdefault(_group(b), []).append(b)
@@ -52,9 +53,13 @@ def split_family(bundles: list[TaskBundle], dev_frac: float = 0.15, sealed_frac:
     random.Random(seed).shuffle(names)
     total = len(bundles)
     out: dict[str, list[TaskBundle]] = {"sealed": [], "dev": [], "train": []}
-    for g in names:
-        target = "sealed" if len(out["sealed"]) < sealed_frac * total else \
-                 "dev" if len(out["dev"]) < dev_frac * total else "train"
+    for i, g in enumerate(names):
+        empty = [s for s in out if not out[s]]
+        if len(names) - i == len(empty):      # just enough groups left to fill the empty splits
+            target = empty[0]
+        else:
+            target = "sealed" if len(out["sealed"]) < sealed_frac * total else \
+                     "dev" if len(out["dev"]) < dev_frac * total else "train"
         for b in groups[g]:
             b.split = target
             out[target].append(b)
