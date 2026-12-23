@@ -58,8 +58,10 @@ seed factories ──► task bundles ──► DECONTAM GATE ──► rollouts
 pip install -e '.[modal,hf,tok,dev]'
 modal secret create rsi-upstream RSI_LLM_API_KEY=... HF_TOKEN=... RSI_SERVICES_KEY=... RSI_SCORER_VERIFIER_KEY=...
 
-# 0. serve an open model (default Qwen/Qwen3-Coder-30B-A3B-Instruct on 2xH100; override with env vars)
-RSI_POLICY_MODEL=Qwen/Qwen3-Coder-30B-A3B-Instruct RSI_POLICY_GPU=H100:2 RSI_POLICY_TP=2 modal deploy modal_app.py
+# 0. serve the policy model (default PrimeIntellect/INTELLECT-4 on 4xB200; POLICY_PRESETS sets image, GPUs and flags)
+modal deploy modal_app.py
+#    alternatives: RSI_POLICY_MODEL=reflection/Beam-1.0-501B-A23B-NVFP4 (4xB200)
+#                  RSI_POLICY_MODEL=Qwen/Qwen3-Coder-30B-A3B-Instruct   (2xH100, much cheaper)
 POLICY=https://<workspace>--rsi-upstream-policy.modal.run/v1
 
 # 1. decontam index: cl100k/13 (RSIGym-identical) + SWE-bench Multilingual full set from the Hub

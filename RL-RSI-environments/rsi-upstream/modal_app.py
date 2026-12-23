@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import subprocess
 import time
 from pathlib import Path
@@ -31,9 +32,26 @@ data_vol = modal.Volume.from_name("rsi-upstream-data", create_if_missing=True)
 hf_vol = modal.Volume.from_name("hf-cache", create_if_missing=True)
 secret = modal.Secret.from_name("rsi-upstream")
 
-POLICY_MODEL = os.environ.get("RSI_POLICY_MODEL", "Qwen/Qwen3-Coder-30B-A3B-Instruct")
-POLICY_GPU = os.environ.get("RSI_POLICY_GPU", "H100:2")
-POLICY_TP = int(os.environ.get("RSI_POLICY_TP", "2"))
+# Serving settings per policy model, from recipes.vllm.ai (4x Blackwell). Reasoning effort is a server default, so every
+# caller gets it: at the models' own default (max) the reasoning can use up max_tokens and leave the answer empty.
+# RSI_POLICY_ARGS replaces a preset's args, e.g. to drop the Blackwell-only --moe-backend on H100/H200.
+POLICY_PRESETS = {
+    "PrimeIntellect/INTELLECT-4": {          # needs vLLM >= 0.37 (unreleased): nightly of 2026-12-22, pinned by digest
+        "image": "vllm/vllm-openai@sha256:5b98bd1ff3a05d6769438a24fdf2b700a6a97fd34a2981379d49f8b28c65e903",
+        "gpu": "B200:4", "tp": 4,
+        "args": "--tokenizer-mode intellect4 --reasoning-parser intellect4 --tool-call-parser intellect4 "
+                "--enable-auto-tool-choice --kv-cache-dtype fp8 --block-size 256 --moe-backend flashinfer_trtllm "
+                "--attention_config.indexer_kv_dtype mxfp4 --default-chat-template-kwargs '{\"depth\": \"low\"}'"},
+    "reflection/Beam-1.0-501B-A23B-NVFP4": {  # the 294 GB build of reflection/Beam-1.0-501B-A23B (1,003 GB)
+        "image": "vllm/vllm-openai:reflection-project-iris", "gpu": "B200:4", "tp": 4,
+        "args": "--reasoning-parser beam --tool-call-parser beam --enable-auto-tool-choice --kv-cache-dtype fp8 "
+                "--default-chat-template-kwargs '{\"reasoning_effort\": \"low\"}'"},
+}
+POLICY_MODEL = os.environ.get("RSI_POLICY_MODEL", "PrimeIntellect/INTELLECT-4")
+_preset = POLICY_PRESETS.get(POLICY_MODEL, {"image": None, "gpu": "H100:2", "tp": 2, "args": ""})
+POLICY_GPU = os.environ.get("RSI_POLICY_GPU", _preset["gpu"])
+POLICY_TP = int(os.environ.get("RSI_POLICY_TP", _preset["tp"]))
+POLICY_ARGS = os.environ.get("RSI_POLICY_ARGS", _preset["args"])
 MAX_LEN = int(os.environ.get("RSI_MAX_MODEL_LEN", "65536"))
 PROBE_GPU = os.environ.get("RSI_PROBE_GPU", "H100")
 
@@ -48,6 +66,10 @@ vllm_image = (
     .pip_install("vllm", "hf_transfer")              # pin the vLLM version you validate against
     .env({"HF_HUB_ENABLE_HF_TRANSFER": "1"})
 )
+# The container re-imports this module without the deployer's shell variables, so pass the resolved values along.
+policy_env = {"RSI_POLICY_MODEL": POLICY_MODEL, "RSI_POLICY_TP": str(POLICY_TP), "RSI_POLICY_ARGS": POLICY_ARGS,
+              "RSI_MAX_MODEL_LEN": str(MAX_LEN), "VLLM_ENGINE_READY_TIMEOUT_S": "3600"}
+policy_image = (modal.Image.from_registry(_preset["image"]).entrypoint([]) if _preset["image"] else vllm_image).env(policy_env)
 train_image = (
     vllm_image.pip_install("peft>=0.13", "transformers>=4.50", "accelerate", "datasets>=2.19", "tiktoken>=0.7",
                            "fastapi[standard]>=0.115")
@@ -59,18 +81,18 @@ train_image = (
 # ----------------------------------------------------------------------------- policy servers
 
 
-@app.function(image=vllm_image, gpu=POLICY_GPU, volumes={"/root/.cache/huggingface": hf_vol}, secrets=[secret],
+@app.function(image=policy_image, gpu=POLICY_GPU, volumes={"/root/.cache/huggingface": hf_vol}, secrets=[secret],
               timeout=24 * 3600, scaledown_window=15 * 60)
 @modal.concurrent(max_inputs=64)
-@modal.web_server(port=8000, startup_timeout=45 * 60)
+@modal.web_server(port=8000, startup_timeout=90 * 60)     # ~300 GB of weights, then up to 20 min of kernel autotuning
 def policy():
     """OpenAI-compatible endpoint at <url>/v1, served-model-name `policy`."""
     subprocess.Popen(["vllm", "serve", POLICY_MODEL, "--served-model-name", "policy", "--host", "0.0.0.0",
                       "--port", "8000", "--tensor-parallel-size", str(POLICY_TP), "--max-model-len", str(MAX_LEN),
-                      "--enable-prefix-caching", "--api-key", os.environ["RSI_LLM_API_KEY"]])
+                      "--enable-prefix-caching", "--api-key", os.environ["RSI_LLM_API_KEY"], *shlex.split(POLICY_ARGS)])
 
 
-sglang_image = modal.Image.from_registry("lmsysorg/sglang:latest").env({"HF_HUB_ENABLE_HF_TRANSFER": "1"})
+sglang_image = modal.Image.from_registry("lmsysorg/sglang:latest").env({"HF_HUB_ENABLE_HF_TRANSFER": "1", **policy_env})
 
 
 @app.function(image=sglang_image, gpu=POLICY_GPU, volumes={"/root/.cache/huggingface": hf_vol}, secrets=[secret],
@@ -78,6 +100,7 @@ sglang_image = modal.Image.from_registry("lmsysorg/sglang:latest").env({"HF_HUB_
 @modal.concurrent(max_inputs=64)
 @modal.web_server(port=8000, startup_timeout=45 * 60)
 def policy_sglang():
+    """For models without a vLLM preset; POLICY_PRESETS args are vLLM flags and are not used here."""
     subprocess.Popen(["python3", "-m", "sglang.launch_server", "--model-path", POLICY_MODEL, "--served-model-name",
                       "policy", "--host", "0.0.0.0", "--port", "8000", "--tp", str(POLICY_TP),
                       "--context-length", str(MAX_LEN), "--api-key", os.environ["RSI_LLM_API_KEY"]])
@@ -155,7 +178,7 @@ def rollout_shard(bundles: list[dict], base_url: str, k: int = 4, fmt: str = "xm
     gate = DecontamGate(DecontamIndex.load(f"{DATA}/{index}"), repo_policy=repo_policy)
     cfg = RolloutConfig(k=k, action_format=fmt, terminal_format=terminal_fmt, max_workers=16,
                         loop=LoopConfig(step_limit=step_limit, sampling={"temperature": temperature, "top_p": 0.95,
-                                                                        "max_tokens": 4096}))
+                                                                        "max_tokens": 16384}))
     tasks = [TaskBundle.from_dict(b) for b in bundles]
     if task_root:
         tasks = [resolve_task_paths(b, task_root) for b in tasks]

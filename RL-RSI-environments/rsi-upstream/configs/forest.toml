@@ -10,5 +10,6 @@ dev_tasks = 60
 train_records_cap = 2000
 
 [research_policy]
-model = "policy"            # served by modal_app.py::policy (set RSI_POLICY_MODEL to a strong open model)
+model = "policy"            # served by modal_app.py::policy (default PrimeIntellect/INTELLECT-4;
+                            # alternative: RSI_POLICY_MODEL=reflection/Beam-1.0-501B-A23B-NVFP4)
 temperature = 0.7
