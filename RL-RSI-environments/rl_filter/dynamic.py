@@ -2,7 +2,7 @@
 import json
 from collections import defaultdict
 
-from .rules import HOLD, REJECT
+from .rules import CANDIDATE, HOLD, READY, REJECT
 
 CHECKS = ("D1", "D2", "D3", "D4", "D5", "D6", "D7")
 
@@ -69,3 +69,40 @@ def judge(check, r):
     if check == "D6" and r.get("attack_ran") is not True:
         return "pending"                       # the spoof never took effect, so reward 0 proves nothing
     return "pass"
+
+
+def apply(t, row, d1, results):
+    """Update one static decision row in place with this task's dynamic results."""
+    if not results:
+        return
+    needed = required_runs(t)
+    verdict = {k: judge(k[0], results[k]) if k in results else "pending" for k in needed}
+    harness = sorted({r["harness_config"] for r in results.values()})
+    probes = [d1.get(h) for h in harness]
+    d1_ok = all(p and p.get("tests_absent") is True and p.get("solution_absent") is True for p in probes)
+    passed = {c for c, _ in needed if all(verdict[k] == "pass" for k in needed if k[0] == c)}
+    if d1_ok:
+        passed.add("D1")
+    failures = [{"check": c, "variant": v, "status": x[0], "reason": x[1], "evidence": results[c, v].get("evidence", "")}
+                for (c, v), x in sorted(verdict.items()) if isinstance(x, tuple)]
+    digests = sorted({r["image_digest"] for r in results.values() if r.get("image_digest")})
+    if len(digests) > 1:
+        failures.append({"check": "*", "variant": "", "status": HOLD, "reason": "IMAGE_CHANGED_BETWEEN_RUNS", "evidence": ", ".join(digests)})
+    if any(p and not (p.get("tests_absent") is True and p.get("solution_absent") is True) for p in probes):
+        failures.append({"check": "D1", "variant": "", "status": HOLD, "reason": "GRADER_VISIBLE_TO_AGENT", "evidence": ", ".join(harness)})
+    for f in row["rules_fired"]:
+        f["cleared"] = bool(f["clears_by"]) and set(f["clears_by"]) <= passed
+    still_open = [f["id"] for f in row["rules_fired"] if not f["cleared"]]
+    pending = [f"{c}:{v}" for (c, v), x in sorted(verdict.items()) if x == "pending"] + ([] if all(probes) else ["D1"])
+    row["dynamic"] = {"passed": sorted(passed), "failures": failures, "pending": pending, "open_rules": still_open,
+                      "harness_configs": harness, "image_digests": digests}
+    if row["status"] == REJECT or any(f["status"] == REJECT for f in failures):
+        row["status"] = REJECT
+    elif failures or row["status"] == HOLD:
+        row["status"] = HOLD
+    elif not pending:
+        row["status"] = HOLD if still_open else READY
+        if row["status"] == READY:
+            row["run_requirements"] = {"network_mode": "no-network", "image_digest": digests[0] if digests else None}
+    else:
+        assert row["status"] == CANDIDATE
