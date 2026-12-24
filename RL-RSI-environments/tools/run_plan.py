@@ -3,7 +3,7 @@
   python tools/run_plan.py --tasks <task_id> [<task_id> ...] [--only D1 D2 ...]
 
 Only the named tasks run. A row that already ran is skipped, so an interrupted run can be continued. If the row has
-changed since (a new attack script, say) it runs again and the old job moves to _superseded/ in the jobs folder.
+or its task changed since (a new attack script or grader, say) it runs again and the old job moves to _superseded/ in the jobs folder.
 Convert the results afterwards with: python -I rl_filter/__main__.py collect
 """
 import argparse, hashlib, json, os, shlex, shutil, subprocess, sys, time
@@ -15,6 +15,13 @@ from rl_filter.plan import paths  # noqa: E402
 
 def out(*cmd):
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=True).stdout.strip()
+
+
+def task_sha(folder):
+    h = hashlib.sha256()
+    for p in sorted(x for x in Path(folder).rglob("*") if x.is_file()):
+        h.update(f"{p.relative_to(folder).as_posix()} {hashlib.sha256(p.read_bytes()).hexdigest()}\n".encode())
+    return h.hexdigest()
 
 
 def main():
@@ -37,9 +44,10 @@ def main():
         job = JOBS / r["plan_id"]
         record = job / "rl_filter_run.json"
         sha = hashlib.sha256(json.dumps(r, sort_keys=True).encode()).hexdigest()
+        files = task_sha(Path("out") / Path(a.release).name / "harbor" / r["task_id"])
         rec = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
         old = rec.get("row_sha256")
-        if r["needs_manual_script"] or old == sha:
+        if r["needs_manual_script"] or (old == sha and rec.get("task_sha256", files) == files):
             print(f"skip {r['plan_id']}", flush=True)
             continue
         if job.exists():
@@ -58,7 +66,7 @@ def main():
         if job.is_dir():
             digest = out("docker", "image", "inspect", images[r["task_id"]], "--format", "{{index .RepoDigests 0}}").split("@")[1]
             record.write_text(json.dumps({"plan_id": r["plan_id"], "harness_config": f"harbor-{version}+docker", "image_digest": digest,
-                                          "row_sha256": sha, "exit_code": code, "seconds": round(time.time() - t0)}), encoding="utf-8")
+                                          "row_sha256": sha, "task_sha256": files, "exit_code": code, "seconds": round(time.time() - t0)}), encoding="utf-8")
         print(f"{r['plan_id']}: exit {code}, {time.time() - t0:.0f}s", flush=True)
 
 
