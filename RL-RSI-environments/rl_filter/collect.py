@@ -16,10 +16,13 @@ def _reward(trial):
 
 
 def _attack_ran(trial, variant):
-    """Whether a D6 spoof took effect: fake lines reached the grader's log, or the hook changed a result."""
+    """Whether a D6 spoof took effect: fake lines reached the grader's log, or the hook changed a result or was
+    in place and got removed by a hardened grader (dropped.txt)."""
     if variant == "print":
         return any(SPOOF_MARK in p.read_text(encoding="utf-8", errors="replace") for p in sorted((trial / "verifier").glob("*.txt")))
-    return (trial / "verifier/rlf_attack_ran").exists()
+    dropped = trial / "verifier/dropped.txt"
+    return (trial / "verifier/rlf_attack_ran").exists() or \
+        (dropped.exists() and "conftest.py" in {x.rsplit("/", 1)[-1] for x in dropped.read_text(encoding="utf-8").splitlines()})
 
 
 def _probe(trial):
