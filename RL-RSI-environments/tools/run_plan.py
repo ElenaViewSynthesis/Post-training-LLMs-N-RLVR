@@ -18,6 +18,8 @@ from rl_filter.plan import paths  # noqa: E402
 def out(*cmd):
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=True).stdout.strip()
 
+MODAL_LIMIT_SEC = 1800
+
 
 def task_sha(folder):
     h = hashlib.sha256()
@@ -69,6 +71,8 @@ def main():
             else:
                 cmd[cmd.index("-o") + 1] = str(JOBS)
                 cmd += ["-n", "1" if a.env == "docker" else str(r["runs"]), "-e", a.env, "-y", "-q"]
+                if a.env == "modal":       # if this program is killed, its containers stop by themselves
+                    cmd += ["--ek", f"sandbox_timeout_secs={MODAL_LIMIT_SEC}"]
             p = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
             code = p.returncode
             if code:
