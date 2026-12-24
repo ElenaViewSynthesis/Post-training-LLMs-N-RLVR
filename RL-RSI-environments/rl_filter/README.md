@@ -80,6 +80,16 @@ Set in `config.toml`.
 
 `run_plan.jsonl` has one row per run, with commands, expected rewards and the attack script. Batch 1 is 30 SWE-bench Pro candidates (`first_batch_groups` in `config.toml`), the group whose graders need no network. Tasks with a complete set of attack scripts go first. D1 uses `probe_agent.py`, since Harbor's oracle agent uploads `/solution` itself.
 
+Run the plan on local Docker, or on Modal for hardened copies (paid, but nothing runs on your machine):
+
+```bash
+python tools/run_plan.py --release out/hardened --tasks <task_id> ... --parallel 2                 # about 4 GB of memory per run
+python tools/run_plan.py --release out/hardened --tasks <task_id> ... --env modal --parallel 8     # results in out/hardened_jobs_modal/
+python -I rl_filter/__main__.py collect --release out/hardened --jobs out/hardened_jobs_modal
+```
+
+Modal needs `harbor[modal]` and a Modal login. On 2026-12-24 one task's 9 runs gave the same results there as on local Docker, for about $0.02.
+
 Results are JSON lines. Every row needs `check` and `harness_config`, a name for one Harbor version plus provider:
 
 ```json
