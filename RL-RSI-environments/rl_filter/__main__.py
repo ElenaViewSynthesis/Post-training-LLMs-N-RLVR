@@ -1,4 +1,4 @@
-"""python -I rl_filter/__main__.py [filter|materialize|collect] ...  (run from the rsi-build folder)"""
+"""python -I rl_filter/__main__.py [filter|materialize|collect|harden] ...  (run from the rsi-build folder)"""
 import argparse, hashlib, json, sys, tomllib
 from collections import Counter
 from pathlib import Path
@@ -7,6 +7,7 @@ if not __package__:                      # -I leaves the working directory off s
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from rl_filter import RULESET_VERSION, dynamic, plan as planner
 from rl_filter.collect import collect
+from rl_filter.harden import harden
 from rl_filter.load import load_release
 from rl_filter.rules import CANDIDATE, HOLD, READY, REJECT, RULES, evaluate
 
@@ -104,7 +105,10 @@ def main():
     c.add_argument("--plan")
     c.add_argument("--jobs")
     c.add_argument("--results")
-    for p in (f, m, c):
+    h = sub.add_parser("harden", help="write hardened copies of pytest-graded Pro tasks to a new release folder")
+    h.add_argument("--tasks", nargs="+", required=True, metavar="TASK_ID=sha256:DIGEST")
+    h.add_argument("--dest", default="out/hardened")
+    for p in (f, m, c, h):
         p.add_argument("--release", default="out/release")
     a = ap.parse_args()
     plan_dir, jobs, variants = planner.paths(a.release)
@@ -113,6 +117,8 @@ def main():
         results = a.results or f"{jobs}/results.jsonl"
         write(results, "".join(json.dumps(x, sort_keys=True) + "\n" for x in rows))
         print(f"{len(rows)} rows -> {results}")
+    elif a.cmd == "harden":
+        print(harden(a.release, a.dest, dict(x.split("=", 1) for x in a.tasks)))
     elif a.cmd == "materialize":
         print(planner.materialize(a.release, a.plan or f"{plan_dir}/run_plan.jsonl", a.plan_id, a.dest or variants))
     else:
