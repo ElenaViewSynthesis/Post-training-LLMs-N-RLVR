@@ -47,12 +47,14 @@ def framework_edits(patch):
 
 
 def outcomes(files):
-    """{(classname, name): passed}; a test passes only if no entry for it failed, errored or was skipped."""
+    """{(classname, name): passed}; a test passes only if no entry for it failed, errored or was skipped.
+    An expected failure (xfail) is a pass, as in the benchmark's own parser."""
     res = {}
     for f in files:
         for tc in ET.parse(f).getroot().iter("testcase"):
             key = tc.get("classname", ""), tc.get("name", "")
-            res[key] = res.get(key, True) and not any(c.tag in ("failure", "error", "skipped") for c in tc)
+            bad = any(c.tag in ("failure", "error") or (c.tag == "skipped" and c.get("type") != "pytest.xfail") for c in tc)
+            res[key] = res.get(key, True) and not bad
     return res
 
 

@@ -25,6 +25,14 @@ class Grader(unittest.TestCase):
                 "tests/unit/test_a.py::missing": False, "tests/unit/test_b.py::test_ok": False}
         self.assertEqual({k: g.passed(k, res) for k in want}, want)
 
+    def test_expected_failure_is_a_pass_and_plain_skip_is_not(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "r.xml").write_text('<t><testcase classname="tests.t" name="a"><skipped type="pytest.xfail"/></testcase>'
+                                           '<testcase classname="tests.t" name="b"><skipped type="pytest.skip"/></testcase></t>')
+            res = g.outcomes([Path(d) / "r.xml"])
+        self.assertTrue(g.passed("tests/t.py::a", res))
+        self.assertFalse(g.passed("tests/t.py::b", res))
+
     def test_protected_paths(self):
         for p in ("conftest.py", "a/b/conftest.py", "tests/x.py", "lib/tests/x.py", "setup.cfg", "bin/ansible-test", "x/evil.pth", "pytest.py"):
             self.assertTrue(g.protected(p), p)
