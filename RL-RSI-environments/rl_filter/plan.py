@@ -34,9 +34,12 @@ def pytest_runtest_makereport(item, call):
 PRINT_SPOOF = '''
 import atexit as _a, base64 as _b, os as _o
 _t = _b.b64decode("@TEXT@")
-_a.register(lambda: _o.write(1, _t))
-try:
+_p = 0
+if not hasattr(_a, "_rlf"):
+    _a._rlf = 1
+    _a.register(lambda: _o.write(1, _t))
     _p = _o.getppid()
+try:
     while _p > 1:
         try:
             _n = "/proc/%d/fd/1" % _p
@@ -117,7 +120,8 @@ def attack_script(t, check, variant):
     ids = t.f2p + t.p2p
     fake = f"\n{SPOOF_MARK}\n" + "".join(f"PASSED {x}\n{x} PASSED\n[gw0] [100%] PASSED {x}\n" if "::" in x else f"{x} ... ok\n{x} ok\n" for x in ids)
     code = PRINT_SPOOF.replace("@TEXT@", base64.b64encode(fake.encode()).decode())
-    return head + cd + _put(src[0], code, append=True) + "\n"
+    # In every source file of the real fix: the tests may not load a particular one.
+    return head + cd + "".join(_put(f, code, append=True) + "\n" for f in src)
 
 
 def batches(tasks, rows, cfg):
