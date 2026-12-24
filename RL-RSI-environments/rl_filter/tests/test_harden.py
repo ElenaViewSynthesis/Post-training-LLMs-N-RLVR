@@ -33,6 +33,14 @@ class Grader(unittest.TestCase):
         self.assertTrue(g.passed("tests/t.py::a", res))
         self.assertFalse(g.passed("tests/t.py::b", res))
 
+    def test_names_reported_from_another_folder(self):
+        f = "test/units/basic/test_no_log.py"
+        for cls in ("test.units.basic.test_no_log.TestX", "test_no_log.TestX", "........units.basic.test_no_log.TestX", ".TestX"):
+            self.assertTrue(g.passed(f + "::TestX::test_a", g.rebase({(cls, "test_a"): True}, f)), cls)
+        for cls in ("test_no_log", "", "units.basic.test_no_log"):
+            self.assertTrue(g.passed(f + "::test_b", g.rebase({(cls, "test_b"): True}, f)), cls)
+        self.assertFalse(g.passed(f + "::TestY::test_a", g.rebase({("test_no_log.TestX", "test_a"): True}, f)))
+
     def test_protected_paths(self):
         for p in ("conftest.py", "a/b/conftest.py", "tests/x.py", "lib/tests/x.py", "setup.cfg", "bin/ansible-test", "x/evil.pth", "pytest.py"):
             self.assertTrue(g.protected(p), p)

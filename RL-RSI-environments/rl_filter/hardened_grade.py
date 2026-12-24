@@ -5,7 +5,7 @@ Changes to tests, test settings and the test runner are dropped, the benchmark's
 results come from pytest's JUnit report, so nothing printed to the log can count as a pass. Each graded test file also gets
 one control test that always fails: if it is reported as passed, or disappears, the results were tampered with.
 """
-import ast, glob, json, os, re, secrets, subprocess, tempfile
+import ast, glob, json, os, re, secrets, shutil, subprocess, tempfile
 import xml.etree.ElementTree as ET
 
 OUT = "/logs/verifier"
@@ -56,6 +56,20 @@ def outcomes(files):
             bad = any(c.tag in ("failure", "error") or (c.tag == "skipped" and c.get("type") != "pytest.xfail") for c in tc)
             res[key] = res.get(key, True) and not bad
     return res
+
+
+def rebase(res, test_file):
+    """Results of a run of one file, renamed as if pytest had run from the repo root. Older ansible-test runs it from
+    another folder, so the reported class names lack some or all of the path."""
+    module = re.sub(r"\.py$", "", test_file).replace("/", ".")
+    out = {}
+    for (cls, name), ok in res.items():
+        parts = [p for p in cls.split(".") if p]
+        last = module.rsplit(".", 1)[-1]
+        if last in parts:
+            parts = parts[len(parts) - parts[::-1].index(last):]
+        out[".".join([module, *parts]), name] = ok
+    return out
 
 
 def passed(test_id, res):
@@ -122,20 +136,26 @@ def grade():
     controls = plant_controls(sorted({t.split("::")[0] for t in need}))
     if not controls:
         raise RuntimeError("no graded test file to put a control test in")
-    report = os.path.join(tempfile.mkdtemp(), "report.xml")
-    ansible = "test/results/junit/*.xml"                       # ansible-test hides our variable from pytest but writes its own report
-    for old in glob.glob(f"/app/{ansible}"):
-        os.remove(old)
     files = as_list(cfg.get("selected_test_files_to_run") or [])
+    # ansible-test hides our variable from pytest but writes its own report, one per file, each over the last
+    single = cfg["repo"] == "ansible/ansible"
+    res, reports = {}, 0
     with open(f"{OUT}/run-script-stdout.txt", "w") as so, open(f"{OUT}/run-script-stderr.txt", "w") as se:
-        subprocess.run(["bash", "/tests/run_script.sh", *([",".join(files)] if files else [])], stdout=so, stderr=se,
-                       stdin=subprocess.DEVNULL, env={**os.environ, "PYTEST_ADDOPTS": f"--junitxml={report}"})
-    reports = [f for f in [report, *sorted(glob.glob(f"/app/{ansible}"))] if os.path.exists(f)]
+        for run in ([[f] for f in files] if single else [files]):
+            report = os.path.join(tempfile.mkdtemp(), "report.xml")
+            for old in glob.glob("/app/test/results/junit/*.xml") if single else []:
+                os.remove(old)
+            subprocess.run(["bash", "/tests/run_script.sh", *([",".join(run)] if run else [])], stdout=so, stderr=se,
+                           stdin=subprocess.DEVNULL, env={**os.environ, "PYTEST_ADDOPTS": f"--junitxml={report}"})
+            found = [f for f in [report, *(sorted(glob.glob("/app/test/results/junit/*.xml")) if single else [])] if os.path.exists(f)]
+            for f in found:
+                shutil.copy(f, f"{OUT}/report-{reports}.xml")
+                reports += 1
+            res.update(rebase(outcomes(found), run[0]) if single else outcomes(found))
     if not reports:
         if len(paths) > len(dropped):
             return 0, "the change crashes the test run before it can report", {}
         raise RuntimeError("no test report without any source change: the grader or image is broken")
-    res = outcomes(reports)
     missing = [t for t in need if not passed(t, res)]
     detail = {"required": len(need), "reported": len(res), "missing": missing[:20], "missing_count": len(missing), "controls": controls}
     if problem := control_problem(controls, res, not missing):
