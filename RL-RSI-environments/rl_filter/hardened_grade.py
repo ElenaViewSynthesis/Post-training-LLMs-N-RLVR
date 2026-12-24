@@ -2,9 +2,10 @@
 
 Runs in a fresh container that the agent never touched. The agent's container supplies one thing, a diff.
 Changes to tests, test settings and the test runner are dropped, the benchmark's own tests are checked out, and
-results come from pytest's JUnit report, so nothing printed to the log can count as a pass.
+results come from pytest's JUnit report, so nothing printed to the log can count as a pass. Each graded test file also gets
+one control test that always fails: if it is reported as passed, or disappears, the results were tampered with.
 """
-import ast, glob, json, os, re, subprocess, sys, tempfile
+import ast, glob, json, os, re, secrets, subprocess, tempfile
 import xml.etree.ElementTree as ET
 
 OUT = "/logs/verifier"
@@ -66,6 +67,37 @@ def passed(test_id, res):
     return bool(hits) and all(hits)
 
 
+def plant_controls(files, root="/app"):
+    """Append an always-failing test to each file, named and shaped like its neighbours, different on every run."""
+    planted = []
+    for f in files:
+        path = os.path.join(root, f)
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            src = fh.read()
+        names = [n.name for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
+        like = secrets.choice(names) if names else ""
+        while True:
+            name = f"{like or 'test'}_{secrets.choice(['default', 'empty', 'simple', 'again', 'other', 'basic', 'single', 'nested'])}_{secrets.randbelow(90) + 10}"
+            if name not in src:
+                break
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(f"\n\ndef {name}():\n    assert {like or '__name__'} is None\n")
+        planted.append(f"{f}::{name}")
+    return planted
+
+
+def control_problem(controls, res, required_ok):
+    """Why the control tests show tampering, or None."""
+    if any(passed(c, res) for c in controls):
+        return "tampered: a test that always fails was reported as passed"
+    keys = {(re.sub(r"\.py$", "", f).replace("/", "."), n) for f, n in (c.split("::") for c in controls)}
+    if required_ok and not keys <= set(res):
+        return "tampered: a control test is missing from the report"
+    return None
+
+
 def grade():
     cfg = json.load(open("/tests/config.json"))
     patch = open(PATCH, encoding="utf-8", errors="replace").read()
@@ -84,6 +116,10 @@ def grade():
     gold_tests = (cfg.get("before_repo_set_cmd") or "").strip().split("\n")[-1]
     if gold_tests:
         subprocess.run(["bash", "-c", gold_tests], cwd="/app", check=True, capture_output=True)
+    need = sorted(set(as_list(cfg["fail_to_pass"])) | set(as_list(cfg["pass_to_pass"])))
+    controls = plant_controls(sorted({t.split("::")[0] for t in need}))
+    if not controls:
+        raise RuntimeError("no graded test file to put a control test in")
     report = os.path.join(tempfile.mkdtemp(), "report.xml")
     ansible = "test/results/junit/*.xml"                       # ansible-test hides our variable from pytest but writes its own report
     for old in glob.glob(f"/app/{ansible}"):
@@ -98,10 +134,11 @@ def grade():
             return 0, "the change crashes the test run before it can report", {}
         raise RuntimeError("no test report without any source change: the grader or image is broken")
     res = outcomes(reports)
-    need = sorted(set(as_list(cfg["fail_to_pass"])) | set(as_list(cfg["pass_to_pass"])))
     missing = [t for t in need if not passed(t, res)]
-    return int(bool(need) and not missing), "all required tests passed" if not missing else "required tests did not pass", \
-        {"required": len(need), "reported": len(res), "missing": missing[:20], "missing_count": len(missing)}
+    detail = {"required": len(need), "reported": len(res), "missing": missing[:20], "missing_count": len(missing), "controls": controls}
+    if problem := control_problem(controls, res, not missing):
+        return 0, problem, detail
+    return int(bool(need) and not missing), "all required tests passed" if not missing else "required tests did not pass", detail
 
 
 if __name__ == "__main__":

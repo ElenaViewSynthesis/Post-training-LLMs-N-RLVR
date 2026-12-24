@@ -3,7 +3,7 @@ import json, re, shutil
 from pathlib import Path
 
 REPOS = ("ansible/ansible", "qutebrowser/qutebrowser", "internetarchive/openlibrary")     # graded by pytest
-VERSION = 1
+VERSION = 2          # 2: always-failing control tests
 COLLECT = ("mkdir -p /logs/artifacts; cd /app; rm -f .git/index.lock; git add -A >/dev/null 2>&1; "
            "git diff --cached --binary --no-renames --no-ext-diff --no-textconv --ignore-submodules=all {base} "
            "> /logs/artifacts/agent.patch || : > /logs/artifacts/agent.patch")
@@ -55,7 +55,7 @@ def harden_task(src, dst, digest):
     shutil.copyfile(Path(__file__).with_name("hardened_grade.py"), dst / "tests/grade.py")
     meta = json.loads((dst / "rsi_derived.json").read_text(encoding="utf-8"))
     meta["hardened"] = {"version": VERSION, "changes": ["separate grading container", "test and settings changes dropped",
-                                                        "results from the JUnit report", "network off", "image pinned by digest", "Unix line endings"]}
+                                                        "results from the JUnit report", "always-failing control tests", "network off", "image pinned by digest", "Unix line endings"]}
     _write(dst / "rsi_derived.json", json.dumps(meta, indent=1) + "\n")
 
 
