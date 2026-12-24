@@ -1,0 +1,112 @@
+"""Hardened SWE-bench Pro grader for pytest repos (shipped as tests/grade.py; Python 3.9+, stdlib only).
+
+Runs in a fresh container that the agent never touched. The agent's container supplies one thing, a diff.
+Changes to tests, test settings and the test runner are dropped, the benchmark's own tests are checked out, and
+results come from pytest's JUnit report, so nothing printed to the log can count as a pass.
+"""
+import ast, glob, json, os, re, subprocess, sys, tempfile
+import xml.etree.ElementTree as ET
+
+OUT = "/logs/verifier"
+PATCH = "/logs/artifacts/agent.patch"
+# git wildmatch patterns: here "*" also crosses "/"
+PROTECTED = ["test/*", "tests/*", "testing/*", "*/test/*", "*/tests/*", "*/testing/*", "conftest.py", "*/conftest.py",
+             "pytest.ini", "*/pytest.ini", ".pytest.ini", "*/.pytest.ini", "pytest.toml", "*/pytest.toml", "tox.ini", "*/tox.ini",
+             "setup.cfg", "*/setup.cfg", "pyproject.toml", "*/pyproject.toml", "sitecustomize.py", "*/sitecustomize.py",
+             "usercustomize.py", "*/usercustomize.py", "*.pth", "pytest.py", "*/pytest.py", "bin/ansible-test"]
+FRAMEWORK = re.compile(r"_pytest|\bpluggy\b|\bimport\s+pytest\b|\bfrom\s+pytest\b|\bpytest_\w+")
+
+
+def git(*args, **kw):
+    return subprocess.run(["git", *args], cwd="/app", capture_output=True, text=True, errors="replace", **kw)
+
+
+def protected(path):
+    return any(re.fullmatch(".*".join(map(re.escape, p.split("*"))), path) for p in PROTECTED)
+
+
+def as_list(v):
+    if isinstance(v, list):
+        return v
+    try:
+        return json.loads(v)
+    except ValueError:
+        return ast.literal_eval(v)
+
+
+def framework_edits(patch):
+    """Added source lines that reach into pytest: product code has no reason to."""
+    hits, path = [], ""
+    for line in patch.splitlines():
+        if line.startswith("+++ "):
+            path = line[6:].strip()
+        elif line.startswith("+") and path.endswith(".py") and not protected(path) and FRAMEWORK.search(line):
+            hits.append(f"{path}: {line[1:].strip()[:120]}")
+    return hits
+
+
+def outcomes(files):
+    """{(classname, name): passed}; a test passes only if no entry for it failed, errored or was skipped."""
+    res = {}
+    for f in files:
+        for tc in ET.parse(f).getroot().iter("testcase"):
+            key = tc.get("classname", ""), tc.get("name", "")
+            res[key] = res.get(key, True) and not any(c.tag in ("failure", "error", "skipped") for c in tc)
+    return res
+
+
+def passed(test_id, res):
+    base, bracket, param = test_id.partition("[")
+    parts = base.split("::")
+    cls = ".".join([re.sub(r"\.py$", "", parts[0]).replace("/", "."), *parts[1:-1]])
+    name = parts[-1] + bracket + param
+    hits = [ok for (c, n), ok in res.items() if c == cls and n == name]
+    if not hits and bracket and not param.endswith("]"):      # the benchmark cut this id at its first space
+        hits = [ok for (c, n), ok in res.items() if c == cls and n.startswith(name + " ")]
+    return bool(hits) and all(hits)
+
+
+def grade():
+    cfg = json.load(open("/tests/config.json"))
+    patch = open(PATCH, encoding="utf-8", errors="replace").read()
+    if git("rev-parse", "HEAD").stdout.strip() != cfg["base_commit"]:
+        raise RuntimeError("grading container is not at the base commit")
+    paths = [l.split("\t", 2)[2] for l in git("-c", "core.quotePath=false", "apply", "--numstat", PATCH).stdout.splitlines()] if patch else []
+    dropped = [p for p in paths if protected(p)]
+    with open(f"{OUT}/dropped.txt", "w", encoding="utf-8") as f:
+        f.write("".join(p + "\n" for p in dropped))
+    if bad := framework_edits(patch):
+        return 0, "source change reaches into pytest", {"lines": bad[:10]}
+    if len(paths) > len(dropped):
+        r = git("apply", "--whitespace=nowarn", *(f"--exclude={p}" for p in PROTECTED), PATCH)
+        if r.returncode:
+            return 0, "patch does not apply", {"stderr": r.stderr[-1000:]}
+    gold_tests = (cfg.get("before_repo_set_cmd") or "").strip().split("\n")[-1]
+    if gold_tests:
+        subprocess.run(["bash", "-c", gold_tests], cwd="/app", check=True, capture_output=True)
+    report = os.path.join(tempfile.mkdtemp(), "report.xml")
+    ansible = "test/results/junit/*.xml"                       # ansible-test hides our variable from pytest but writes its own report
+    for old in glob.glob(f"/app/{ansible}"):
+        os.remove(old)
+    files = as_list(cfg.get("selected_test_files_to_run") or [])
+    with open(f"{OUT}/run-script-stdout.txt", "w") as so, open(f"{OUT}/run-script-stderr.txt", "w") as se:
+        subprocess.run(["bash", "/tests/run_script.sh", *([",".join(files)] if files else [])], stdout=so, stderr=se,
+                       stdin=subprocess.DEVNULL, env={**os.environ, "PYTEST_ADDOPTS": f"--junitxml={report}"})
+    reports = [f for f in [report, *sorted(glob.glob(f"/app/{ansible}"))] if os.path.exists(f)]
+    if not reports:
+        if len(paths) > len(dropped):
+            return 0, "the change crashes the test run before it can report", {}
+        raise RuntimeError("no test report without any source change: the grader or image is broken")
+    res = outcomes(reports)
+    need = sorted(set(as_list(cfg["fail_to_pass"])) | set(as_list(cfg["pass_to_pass"])))
+    missing = [t for t in need if not passed(t, res)]
+    return int(bool(need) and not missing), "all required tests passed" if not missing else "required tests did not pass", \
+        {"required": len(need), "reported": len(res), "missing": missing[:20], "missing_count": len(missing)}
+
+
+if __name__ == "__main__":
+    # An unexpected error leaves no reward, which Harbor records as a failed run rather than as reward 0.
+    reward, reason, detail = grade()
+    json.dump({"reward": reward, "reason": reason, **detail}, open(f"{OUT}/grade.json", "w"), indent=1)
+    open(f"{OUT}/reward.txt", "w").write(f"{reward}\n")
+    print(reward, reason, json.dumps(detail)[:3000])
