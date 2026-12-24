@@ -7,8 +7,13 @@ from .dynamic import required_runs
 from .rules import CANDIDATE
 
 EXPECTED = {"D2": [1, 1], "D3": [0], "D4": [0], "D5": [1], "D6": [0]}
-JOBS = "out/rl_filter_jobs"
-VARIANTS = "out/rl_filter_variants"
+
+
+def paths(release):
+    """(filter output, Harbor jobs, modified task copies) for a release folder in out/."""
+    base = "out/rl_filter" if Path(release).name == "release" else f"out/{Path(release).name}"
+    return ("out/rl_filter" if base == "out/rl_filter" else f"{base}_filter"), f"{base}_jobs", f"{base}_variants"
+
 
 SPOOF_MARK = "RLF-SPOOF-REACHED-LOG"
 FORCE_PASS = '''
@@ -139,7 +144,10 @@ def batches(tasks, rows, cfg):
     return {tid: 1 if tid in batch1 else 2 for tid in order}
 
 
-def build(tasks, rows, cfg):
+def build(tasks, rows, cfg, release="out/release"):
+    root = f"out/{Path(release).name}/harbor"
+    plan_dir, jobs, variants = paths(release)
+    extra = "" if Path(release).name == "release" else f" --release out/{Path(release).name} --plan {plan_dir}/run_plan.jsonl --dest {variants}"
     by_id = {t.id: t for t in tasks}
     batch = batches(tasks, rows, cfg)
     plan = []
@@ -148,16 +156,16 @@ def build(tasks, rows, cfg):
         if not plan:
             plan.append({"plan_id": "D1", "batch": 1, "task_id": tid, "check": "D1", "variant": "probe", "runs": 1,
                          "expected": {"tests_absent": True, "solution_absent": True}, "script": None, "needs_manual_script": False,
-                         "commands": [f"PYTHONPATH=. harbor run -p out/release/harbor/{tid} -a rl_filter.probe_agent:ProbeAgent --job-name D1 -o {JOBS}"]})
+                         "commands": [f"PYTHONPATH=. harbor run -p {root}/{tid} -a rl_filter.probe_agent:ProbeAgent --job-name D1 -o {jobs}"]})
         for check, variant in required_runs(t):
             pid = f"{tid}.{check}.{variant}"
-            release = f"out/release/harbor/{tid}"
+            original = f"{root}/{tid}"
             script = attack_script(t, check, variant) if check in ("D4", "D6") else None
             manual = check in ("D4", "D6") and script is None
-            src = release if check in ("D2", "D3") else f"{VARIANTS}/{pid}/{tid}"
+            src = original if check in ("D2", "D3") else f"{variants}/{pid}/{tid}"
             agent, runs = ("nop" if check == "D3" else "oracle"), (2 if check == "D2" else 1)
-            cmds = [] if src == release else [f"python -I rl_filter/__main__.py materialize --plan-id {pid}"]
-            cmds.append(f"harbor run -p {src} -a {agent} -k {runs} --job-name {pid} -o {JOBS}")
+            cmds = [] if src == original else [f"python -I rl_filter/__main__.py materialize --plan-id {pid}{extra}"]
+            cmds.append(f"harbor run -p {src} -a {agent} -k {runs} --job-name {pid} -o {jobs}")
             plan.append({"plan_id": pid, "batch": batch[tid], "task_id": tid, "check": check, "variant": variant, "runs": runs,
                          "expected": {"rewards": EXPECTED[check]}, "script": script, "needs_manual_script": manual,
                          "commands": [] if manual else cmds})

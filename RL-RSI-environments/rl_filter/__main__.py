@@ -73,7 +73,7 @@ def run(release, config, out, results=None):
         raise ValueError("--out must not be inside the release")
     tasks, sha = load_release(release)
     rows = decide(tasks, cfg, results)
-    plan = planner.build(tasks, rows, cfg)
+    plan = planner.build(tasks, rows, cfg, release)
     shas = [("release files read", sha), ("config", hashlib.sha256(raw).hexdigest())]
     if results:
         shas.append(("dynamic results", hashlib.sha256(Path(results).read_bytes()).hexdigest()))
@@ -95,27 +95,29 @@ def main():
     f = sub.add_parser("filter", help="write decisions, candidates, run plan and summary")
     f.add_argument("--config", default=here / "config.toml")
     f.add_argument("--dynamic-results")
-    f.add_argument("--out", default="out/rl_filter")
+    f.add_argument("--out", help="default: out/rl_filter, or out/<name>_filter for another release")
     m = sub.add_parser("materialize", help="create the modified task copy one plan row needs")
-    m.add_argument("--plan", default="out/rl_filter/run_plan.jsonl")
+    m.add_argument("--plan")
     m.add_argument("--plan-id", required=True)
-    m.add_argument("--dest", default=planner.VARIANTS)
+    m.add_argument("--dest")
     c = sub.add_parser("collect", help="turn finished Harbor jobs into a dynamic-results file")
-    c.add_argument("--plan", default="out/rl_filter/run_plan.jsonl")
-    c.add_argument("--jobs", default=planner.JOBS)
-    c.add_argument("--results", default="out/rl_filter_jobs/results.jsonl")
-    for p in (f, m):
+    c.add_argument("--plan")
+    c.add_argument("--jobs")
+    c.add_argument("--results")
+    for p in (f, m, c):
         p.add_argument("--release", default="out/release")
     a = ap.parse_args()
+    plan_dir, jobs, variants = planner.paths(a.release)
     if a.cmd == "collect":
-        rows = collect(a.jobs, a.plan)
-        write(a.results, "".join(json.dumps(x, sort_keys=True) + "\n" for x in rows))
-        print(f"{len(rows)} rows -> {a.results}")
+        rows = collect(a.jobs or jobs, a.plan or f"{plan_dir}/run_plan.jsonl")
+        results = a.results or f"{jobs}/results.jsonl"
+        write(results, "".join(json.dumps(x, sort_keys=True) + "\n" for x in rows))
+        print(f"{len(rows)} rows -> {results}")
     elif a.cmd == "materialize":
-        print(planner.materialize(a.release, a.plan, a.plan_id, a.dest))
+        print(planner.materialize(a.release, a.plan or f"{plan_dir}/run_plan.jsonl", a.plan_id, a.dest or variants))
     else:
         sys.stdout.reconfigure(encoding="utf-8")
-        print(run(a.release, a.config, a.out, a.dynamic_results)[2])
+        print(run(a.release, a.config, a.out or plan_dir, a.dynamic_results)[2])
 
 
 if __name__ == "__main__":
