@@ -28,6 +28,12 @@ def task_sha(folder):
     return h.hexdigest()
 
 
+def finished(job, runs):
+    """Every run got a result; a run cut off half way is done again."""
+    results = [json.loads(p.read_text(encoding="utf-8")) for p in job.glob("*/result.json")]
+    return sum(r.get("finished_at") is not None and not r.get("exception_info") for r in results) >= runs
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tasks", nargs="+", required=True)
@@ -56,7 +62,7 @@ def main():
         files = task_sha(Path("out") / Path(a.release).name / "harbor" / r["task_id"])
         rec = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
         old = rec.get("row_sha256")
-        if r["needs_manual_script"] or (old == sha and rec.get("task_sha256", files) == files):
+        if r["needs_manual_script"] or (old == sha and rec.get("task_sha256", files) == files and finished(job, r["runs"])):
             print(f"skip {r['plan_id']}", flush=True)
             return 0
         if job.exists():
