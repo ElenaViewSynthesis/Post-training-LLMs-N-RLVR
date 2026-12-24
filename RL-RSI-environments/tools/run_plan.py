@@ -3,13 +3,14 @@
   python tools/run_plan.py --tasks <task_id> [<task_id> ...] [--only D1 D2 ...]
 
 Only the named tasks run. A row that already ran is skipped, so an interrupted run can be continued. If the row has
-changed since (a new attack script, say) it runs again and the old job moves to out/rl_filter_jobs/_superseded/.
+changed since (a new attack script, say) it runs again and the old job moves to _superseded/ in the jobs folder.
 Convert the results afterwards with: python -I rl_filter/__main__.py collect
 """
 import argparse, hashlib, json, os, shlex, shutil, subprocess, sys, time
 from pathlib import Path
 
-JOBS = Path("out/rl_filter_jobs")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from rl_filter.plan import paths  # noqa: E402
 
 
 def out(*cmd):
@@ -20,28 +21,31 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tasks", nargs="+", required=True)
     ap.add_argument("--only", nargs="*", help="checks to run, e.g. D1 D2")
-    ap.add_argument("--plan", default="out/rl_filter/run_plan.jsonl")
+    ap.add_argument("--release", default="out/release", help="release folder the plan was made for")
     a = ap.parse_args()
-    rows = [json.loads(l) for l in open(a.plan, encoding="utf-8")]
+    plan_dir, jobs, variants = paths(a.release)
+    JOBS = Path(jobs)
+    rows = [json.loads(l) for l in open(f"{plan_dir}/run_plan.jsonl", encoding="utf-8")]
     rows = [r for r in rows if r["task_id"] in a.tasks and (not a.only or r["check"] in a.only)]
     missing = set(a.tasks) - {r["task_id"] for r in rows}
     if missing:
         sys.exit(f"not in the plan: {sorted(missing)}")
-    images = {d["task_id"]: d["metrics"]["image"] for d in map(json.loads, open("out/rl_filter/decisions.jsonl", encoding="utf-8")) if d["task_id"] in a.tasks}
+    images = {d["task_id"]: d["metrics"]["image"] for d in map(json.loads, open(f"{plan_dir}/decisions.jsonl", encoding="utf-8")) if d["task_id"] in a.tasks}
     version = out("harbor", "--version")
     env = {**os.environ, "PYTHONPATH": ".", "PYTHONUTF8": "1"}
     for r in rows:
         job = JOBS / r["plan_id"]
         record = job / "rl_filter_run.json"
         sha = hashlib.sha256(json.dumps(r, sort_keys=True).encode()).hexdigest()
-        old = json.loads(record.read_text(encoding="utf-8")).get("row_sha256", "unknown") if record.exists() else None
+        rec = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
+        old = rec.get("row_sha256")
         if r["needs_manual_script"] or old == sha:
             print(f"skip {r['plan_id']}", flush=True)
             continue
         if job.exists():
             (JOBS / "_superseded").mkdir(exist_ok=True)
             job.rename(JOBS / "_superseded" / f"{r['plan_id']}.{(old or 'unfinished')[:12]}.{int(time.time())}")
-        shutil.rmtree(Path("out/rl_filter_variants") / r["plan_id"], ignore_errors=True)     # generated copy, remade below
+        shutil.rmtree(Path(variants) / r["plan_id"], ignore_errors=True)     # generated copy, remade below
         t0, code = time.time(), 0
         for c in r["commands"]:
             cmd = shlex.split(c.removeprefix("PYTHONPATH=. "))
