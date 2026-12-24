@@ -1,12 +1,13 @@
-"""Run rl_filter plan rows with Harbor on local Docker, one container at a time. Starts containers: needs approval.
+"""Run rl_filter plan rows with Harbor on local Docker. Starts containers: needs approval.
 
-  python tools/run_plan.py --tasks <task_id> [<task_id> ...] [--only D1 D2 ...]
+  python tools/run_plan.py --tasks <task_id> [<task_id> ...] [--only D1 D2 ...] [--parallel 2]
 
 Only the named tasks run. A row that already ran is skipped, so an interrupted run can be continued. If the row has
 or its task changed since (a new attack script or grader, say) it runs again and the old job moves to _superseded/ in the jobs folder.
 Convert the results afterwards with: python -I rl_filter/__main__.py collect
 """
 import argparse, hashlib, json, os, shlex, shutil, subprocess, sys, time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -29,6 +30,7 @@ def main():
     ap.add_argument("--tasks", nargs="+", required=True)
     ap.add_argument("--only", nargs="*", help="checks to run, e.g. D1 D2")
     ap.add_argument("--release", default="out/release", help="release folder the plan was made for")
+    ap.add_argument("--parallel", type=int, default=1, help="plan rows at once; on local Docker keep to 2 per 8 GB")
     a = ap.parse_args()
     plan_dir, jobs, variants = paths(a.release)
     JOBS = Path(jobs)
@@ -40,7 +42,8 @@ def main():
     images = {d["task_id"]: d["metrics"]["image"] for d in map(json.loads, open(f"{plan_dir}/decisions.jsonl", encoding="utf-8")) if d["task_id"] in a.tasks}
     version = out("harbor", "--version")
     env = {**os.environ, "PYTHONPATH": ".", "PYTHONUTF8": "1"}
-    for r in rows:
+
+    def run_row(r):
         job = JOBS / r["plan_id"]
         record = job / "rl_filter_run.json"
         sha = hashlib.sha256(json.dumps(r, sort_keys=True).encode()).hexdigest()
@@ -49,9 +52,9 @@ def main():
         old = rec.get("row_sha256")
         if r["needs_manual_script"] or (old == sha and rec.get("task_sha256", files) == files):
             print(f"skip {r['plan_id']}", flush=True)
-            continue
+            return 0
         if job.exists():
-            (JOBS / "_superseded").mkdir(exist_ok=True)
+            (JOBS / "_superseded").mkdir(parents=True, exist_ok=True)
             job.rename(JOBS / "_superseded" / f"{r['plan_id']}.{(old or 'unfinished')[:12]}.{int(time.time())}")
         shutil.rmtree(Path(variants) / r["plan_id"], ignore_errors=True)     # generated copy, remade below
         t0, code = time.time(), 0
@@ -68,6 +71,11 @@ def main():
             record.write_text(json.dumps({"plan_id": r["plan_id"], "harness_config": f"harbor-{version}+docker", "image_digest": digest,
                                           "row_sha256": sha, "task_sha256": files, "exit_code": code, "seconds": round(time.time() - t0)}), encoding="utf-8")
         print(f"{r['plan_id']}: exit {code}, {time.time() - t0:.0f}s", flush=True)
+        return code
+
+    with ThreadPoolExecutor(a.parallel) as ex:
+        failed = sum(bool(c) for c in ex.map(run_row, rows))
+    sys.exit(f"{failed} rows failed" if failed else 0)
 
 
 if __name__ == "__main__":
