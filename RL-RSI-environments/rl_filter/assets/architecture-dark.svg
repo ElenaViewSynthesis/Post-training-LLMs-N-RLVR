@@ -1,0 +1,240 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 1150" width="830" height="1150" role="img" aria-labelledby="t d">
+  <title id="t">How a hardened environment runs in Harbor and Docker</title>
+  <desc id="d">A task folder is run by Harbor. The agent works in one Docker container; only its patch crosses to a second, fresh container that grades it and gives reward 1 or 0.</desc>
+  <!-- Dark theme. architecture.svg and architecture-dark.svg differ only in this comment and the colours in this style block. -->
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #e6edf3 }
+    .m, .mb { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace }
+    .n { font-size: 14px; font-weight: 600 } .m { font-size: 11.5px; fill: #9ea7b3 } .mb { font-size: 12px; font-weight: 700 }
+    .d { font-size: 12px; fill: #9ea7b3 } .l { font-size: 11.5px; font-weight: 500 } .s, .sub { font-size: 11.5px; fill: #9ea7b3 }
+    .ph { font-size: 12.5px; font-weight: 700; letter-spacing: .6px } .ct { font-size: 11.5px; font-weight: 700; letter-spacing: .6px } .big { font-size: 16px; font-weight: 700 }
+    .bg { fill: #0d1117 } .card { fill: #161b22; stroke-width: 1.25 } .dec { stroke-width: 2.25; stroke-linejoin: round } .plan { stroke-dasharray: 5 4 }
+    .cont { fill: none; stroke-width: 2.25 } .band { fill-opacity: .11 } .tag { fill-opacity: .18 }
+    .flow, .loop, .rej { fill: none; stroke-width: 1.75 } .flow { stroke: #8b949e } .af { fill: #8b949e }
+    .loop { stroke-width: 2.25; stroke-dasharray: 6 4 } .rej { stroke: #ff7b72; stroke-dasharray: 2 3.5; stroke-linecap: round }
+    .wall { fill: none; stroke: #ff7b72; stroke-width: 2; stroke-dasharray: 10 5 }
+    .arf, .r { fill: #ff7b72 } .pill { fill: none; stroke: #ff7b72; stroke-width: 1.25 }
+    .ic { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round } .sl { stroke: #8b949e } .sr { stroke: #ff7b72 }
+    .f1 { fill: #58a6ff } .f2 { fill: #d29922 } .f3 { fill: #bc8cff } .f4 { fill: #3fb950 } .f5 { fill: #f778ba } .f6 { fill: #39c5cf }
+    .s1 { stroke: #58a6ff } .s2 { stroke: #d29922 } .s3 { stroke: #bc8cff } .s4 { stroke: #3fb950 } .s5 { stroke: #f778ba } .s6 { stroke: #39c5cf }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="af" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="arf" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="a3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path class="f3" d="M0 0 10 5 0 10z"/></marker>
+    <symbol id="i-file" viewBox="0 0 16 16"><path d="M3.500 1.500h6l3 3v10h-9zM9.500 1.500v3h3M5.800 8h4.400M5.800 11h4.400"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 16 16"><path d="M8 1.500 14 4.500v7L8 14.500 2 11.500v-7zM2 4.500l6 3 6-3M8 7.500v7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M8 1.500 13.500 3.500V8c0 3.300-2.400 5.500-5.500 6.500C4.900 13.500 2.500 11.300 2.500 8V3.500zM5.500 8l1.900 1.900 3.300-3.600"/></symbol>
+    <symbol id="i-key" viewBox="0 0 16 16"><circle cx="5" cy="8" r="3"/><path d="M8 8h6.500M12 8v2.800M14.500 8v2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.300"/><path d="M8 1.500v2.200M8 12.300v2.200M1.500 8h2.200M12.300 8h2.200M3.400 3.400 5 5M11 11l1.600 1.600M3.400 12.600 5 11M11 5l1.600-1.600"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 16 16"><rect x="2.500" y="5" width="11" height="8.500" rx="2"/><path d="M8 5V2M5.800 8.500v1.200M10.200 8.500v1.200"/></symbol>
+    <symbol id="i-term" viewBox="0 0 16 16"><rect x="1.500" y="2.500" width="13" height="11" rx="1.500"/><path d="M4.300 6 6.500 8l-2.200 2M8.300 10.300h3.200"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.500"/><path d="M5.200 7V5a2.800 2.800 0 0 1 5.600 0v2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 16 16"><path d="M2 1.500V14h12.500M5 11V8.500M8.300 11V5.500M11.600 11V3"/></symbol>
+  </defs>
+
+  <rect class="bg" width="830" height="1150" rx="12"/>
+
+  <!-- ============ 1 TASK FOLDER ============ -->
+  <rect class="band f1" x="12" y="12" width="806" height="130" rx="14"/>
+  <text class="ph f1" x="28" y="35">1 · TASK FOLDER</text>
+  <text class="sub" x="802" y="35" text-anchor="end">one folder per environment, in Harbor's format</text>
+
+  <rect class="card s1" x="28" y="48" width="146" height="80" rx="10"/>
+  <use href="#i-file" class="ic s1" x="38" y="57" width="16" height="16"/>
+  <text class="mb" x="60" y="70">instruction.md</text>
+  <text class="d" x="38" y="94">the request the</text>
+  <text class="d" x="38" y="111">agent reads first</text>
+
+  <rect class="card s1" x="185" y="48" width="146" height="80" rx="10"/>
+  <use href="#i-cube" class="ic s1" x="195" y="57" width="16" height="16"/>
+  <text class="mb" x="217" y="70">environment/</text>
+  <text class="d" x="195" y="94">Dockerfile: the repo</text>
+  <text class="d" x="195" y="111">with the bug</text>
+
+  <rect class="card s1" x="342" y="48" width="146" height="80" rx="10"/>
+  <use href="#i-check" class="ic s1" x="352" y="57" width="16" height="16"/>
+  <text class="mb" x="374" y="70">tests/</text>
+  <text class="d" x="352" y="94">grader and list of</text>
+  <text class="d" x="352" y="111">required tests</text>
+
+  <rect class="card s1" x="499" y="48" width="146" height="80" rx="10"/>
+  <use href="#i-key" class="ic s1" x="509" y="57" width="16" height="16"/>
+  <text class="mb" x="531" y="70">solution/</text>
+  <text class="d" x="509" y="94">the real fix, used</text>
+  <text class="d" x="509" y="111">only for checking</text>
+
+  <rect class="card s1" x="656" y="48" width="146" height="80" rx="10"/>
+  <use href="#i-gear" class="ic s1" x="666" y="57" width="16" height="16"/>
+  <text class="mb" x="688" y="70">task.toml</text>
+  <text class="d" x="666" y="94">limits, network off,</text>
+  <text class="d" x="666" y="111">two containers</text>
+
+  <path class="flow" d="M415 142V180" marker-end="url(#a)"/>
+  <text class="m" x="425" y="165">harbor run -p &lt;task folder&gt; -a &lt;agent&gt;</text>
+
+  <!-- ============ 2 HARBOR ============ -->
+  <rect class="band f6" x="12" y="182" width="806" height="66" rx="14"/>
+  <text class="ph f6" x="28" y="205">2 · HARBOR</text>
+  <text class="sub" x="802" y="205" text-anchor="end">containers run in local Docker; Modal is the other option</text>
+  <text class="d" x="28" y="230">Builds the image, starts and removes both containers, carries commands and files between them, and keeps every log.</text>
+
+  <path class="flow" d="M415 248V288" marker-end="url(#a)"/>
+  <text class="l" x="425" y="272">starts container 1</text>
+
+  <!-- ============ 3 AGENT PHASE ============ -->
+  <rect class="band f3" x="12" y="290" width="806" height="212" rx="14"/>
+  <text class="ph f3" x="28" y="313">3 · AGENT PHASE</text>
+  <text class="sub" x="802" y="313" text-anchor="end">time limit 50 minutes</text>
+
+  <rect class="card s3" x="28" y="328" width="196" height="158" rx="10"/>
+  <use href="#i-bot" class="ic s3" x="40" y="338" width="17" height="17"/>
+  <text class="n" x="64" y="352">Agent</text>
+  <text class="d" x="40" y="378">In training: your model.</text>
+  <text class="d" x="40" y="402">In the task checks: a script</text>
+  <text class="d" x="40" y="419">that applies the real fix,</text>
+  <text class="d" x="40" y="436">a cheat, or nothing.</text>
+
+  <rect class="cont s3" x="336" y="328" width="466" height="158" rx="12"/>
+  <use href="#i-cube" class="ic s3" x="348" y="337" width="16" height="16"/>
+  <text class="ct f3" x="370" y="350">DOCKER CONTAINER 1</text>
+
+  <rect class="card s3" x="350" y="364" width="212" height="106" rx="10"/>
+  <use href="#i-term" class="ic s3" x="362" y="374" width="17" height="17"/>
+  <text class="n" x="386" y="388">Repo in /app</text>
+  <text class="d" x="362" y="412">Base commit, bug included.</text>
+  <text class="d" x="362" y="429">The agent reads, edits and</text>
+  <text class="d" x="362" y="446">runs whatever it likes.</text>
+
+  <rect class="card sr" x="576" y="364" width="212" height="106" rx="10"/>
+  <use href="#i-lock" class="ic sr" x="588" y="374" width="17" height="17"/>
+  <text class="n" x="612" y="388">Kept out</text>
+  <text class="d" x="588" y="412">the required tests</text>
+  <text class="d" x="588" y="429">the solution</text>
+  <text class="d" x="588" y="446">the network</text>
+
+  <path class="flow" d="M224 392H348" marker-end="url(#a)"/>
+  <text class="l" x="280" y="383" text-anchor="middle">bash command</text>
+  <path class="loop s3" d="M350 438H227" marker-end="url(#a3)"/>
+  <text class="l" x="280" y="456" text-anchor="middle">output</text>
+  <text class="s" x="280" y="418" text-anchor="middle">many turns</text>
+
+  <!-- ============ BOUNDARY ============ -->
+  <path class="flow" d="M456 470V523" marker-end="url(#a)"/>
+  <path class="wall" d="M28 538H384M528 538H802"/>
+  <rect class="card sl" x="394" y="525" width="124" height="26" rx="8"/>
+  <text class="mb" x="456" y="542" text-anchor="middle">agent.patch</text>
+  <text class="l" x="28" y="529">isolation boundary</text>
+  <text class="s" x="28" y="556">container 1 is thrown away, with anything planted in it</text>
+  <text class="s" x="802" y="529" text-anchor="end">only the code changes cross</text>
+  <path class="flow" d="M456 551V580" marker-end="url(#a)"/>
+
+  <!-- ============ 4 GRADING ============ -->
+  <rect class="band f2" x="12" y="582" width="806" height="178" rx="14"/>
+  <text class="ph f2" x="28" y="605">4 · GRADING PHASE</text>
+  <use href="#i-cube" class="ic s2" x="590" y="592" width="16" height="16"/>
+  <text class="sub" x="802" y="605" text-anchor="end">Docker container 2: fresh, no network</text>
+
+  <rect class="card s2" x="28" y="620" width="138" height="124" rx="10"/>
+  <text class="n" x="40" y="643"><tspan class="f2">a</tspan>  Filter</text>
+  <text class="d" x="40" y="666">Drop changes to</text>
+  <text class="d" x="40" y="683">tests, settings and</text>
+  <text class="d" x="40" y="700">the test runner</text>
+  <text class="s r" x="40" y="729">alters pytest: 0</text>
+  <path class="flow" d="M166 682H185" marker-end="url(#a)"/>
+
+  <rect class="card s2" x="187" y="620" width="138" height="124" rx="10"/>
+  <text class="n" x="199" y="643"><tspan class="f2">b</tspan>  Apply</text>
+  <text class="d" x="199" y="666">Put the rest of the</text>
+  <text class="d" x="199" y="683">patch on a clean</text>
+  <text class="d" x="199" y="700">copy of the repo</text>
+  <text class="s r" x="199" y="729">does not apply: 0</text>
+  <path class="flow" d="M325 682H344" marker-end="url(#a)"/>
+
+  <rect class="card s2" x="346" y="620" width="138" height="124" rx="10"/>
+  <text class="n" x="358" y="643"><tspan class="f2">c</tspan>  Real tests</text>
+  <text class="d" x="358" y="666">Check out the</text>
+  <text class="d" x="358" y="683">benchmark's own</text>
+  <text class="d" x="358" y="700">versions of the</text>
+  <text class="d" x="358" y="717">test files</text>
+  <path class="flow" d="M484 682H503" marker-end="url(#a)"/>
+
+  <rect class="card dec s2" x="505" y="620" width="138" height="124" rx="10"/>
+  <text class="n" x="517" y="643"><tspan class="f2">d</tspan>  Control test</text>
+  <text class="d" x="517" y="666">Add one test per</text>
+  <text class="d" x="517" y="683">file that must</text>
+  <text class="d" x="517" y="700">always fail, with a</text>
+  <text class="d" x="517" y="717">new name each run</text>
+  <path class="flow" d="M643 682H662" marker-end="url(#a)"/>
+
+  <rect class="card s2" x="664" y="620" width="138" height="124" rx="10"/>
+  <text class="n" x="676" y="643"><tspan class="f2">e</tspan>  Run</text>
+  <text class="d" x="676" y="666">Run pytest, then</text>
+  <text class="d" x="676" y="683">read its report file,</text>
+  <text class="d" x="676" y="700">never the printed</text>
+  <text class="d" x="676" y="717">log</text>
+
+  <path class="flow" d="M733 744V770a10 10 0 0 1-10 10H148a10 10 0 0 0-10 10V832" marker-end="url(#a)"/>
+  <text class="l" x="425" y="775" text-anchor="middle">JUnit report: each test, passed or not</text>
+
+  <!-- ============ 5 REWARD ============ -->
+  <rect class="band f4" x="12" y="796" width="806" height="154" rx="14"/>
+  <text class="ph f4" x="28" y="819">5 · REWARD</text>
+
+  <path class="card dec s4" d="M46 834h184l18 28-18 28H46l-18-28z"/>
+  <text class="n" x="138" y="859" text-anchor="middle">Control test failed?</text>
+  <text class="d" x="138" y="877" text-anchor="middle">it always should</text>
+  <path class="flow" d="M248 862H330" marker-end="url(#a)"/>
+  <text class="l" x="288" y="853" text-anchor="middle">yes</text>
+
+  <path class="card dec s4" d="M350 834h204l18 28-18 28H350l-18-28z"/>
+  <text class="n" x="452" y="859" text-anchor="middle">Required tests passed?</text>
+  <text class="d" x="452" y="877" text-anchor="middle">every one of them</text>
+  <path class="flow" d="M572 862H652" marker-end="url(#a)"/>
+  <text class="l" x="611" y="853" text-anchor="middle">yes</text>
+
+  <rect class="tag f4" x="654" y="840" width="148" height="44" rx="10"/>
+  <text class="big f4" x="728" y="867" text-anchor="middle">reward 1</text>
+
+  <path class="rej" d="M138 890V909" marker-end="url(#ar)"/>
+  <text class="l r" x="148" y="904">no</text>
+  <rect class="pill" x="58" y="912" width="160" height="26" rx="13"/>
+  <text class="d r" x="138" y="929" text-anchor="middle">reward 0: tampered</text>
+  <path class="rej" d="M452 890V909" marker-end="url(#ar)"/>
+  <text class="l r" x="462" y="904">no</text>
+  <rect class="pill" x="372" y="912" width="160" height="26" rx="13"/>
+  <text class="d r" x="452" y="929" text-anchor="middle">reward 0: not solved</text>
+
+  <path class="flow" d="M728 884V988" marker-end="url(#a)"/>
+  <text class="l" x="718" y="974" text-anchor="end">reward (1 or 0) and the reason</text>
+
+  <!-- ============ 6 USE ============ -->
+  <rect class="band f5" x="12" y="990" width="806" height="112" rx="14"/>
+  <text class="ph f5" x="28" y="1013">6 · WHAT USES IT</text>
+
+  <rect class="card s5" x="28" y="1026" width="378" height="62" rx="10"/>
+  <use href="#i-check" class="ic s5" x="40" y="1036" width="17" height="17"/>
+  <text class="n" x="64" y="1050">Task checks</text>
+  <text class="m" x="394" y="1050" text-anchor="end">rl_filter</text>
+  <text class="d" x="40" y="1073">Checks D1 to D6 make a task READY, HOLD or REJECT</text>
+
+  <rect class="card s5 plan" x="424" y="1026" width="378" height="62" rx="10"/>
+  <use href="#i-chart" class="ic s5" x="436" y="1036" width="17" height="17"/>
+  <text class="n" x="460" y="1050">RL training</text>
+  <text class="s" x="790" y="1050" text-anchor="end">not built yet</text>
+  <text class="d" x="436" y="1073">The turns and the reward would update the model</text>
+
+  <!-- ============ LEGEND ============ -->
+  <path class="flow" d="M28 1126H58" marker-end="url(#a)"/>
+  <text class="s" x="66" y="1130">next step</text>
+  <path class="loop sl" d="M140 1126H172"/>
+  <text class="s" x="180" y="1130">feedback to the agent</text>
+  <path class="rej" d="M318 1126H348" marker-end="url(#ar)"/>
+  <text class="s" x="356" y="1130">reward 0</text>
+  <path class="card dec sl" d="M425 1118h18l6 8-6 8h-18l-6-8z"/>
+  <text class="s" x="457" y="1130">decision</text>
+  <use href="#i-cube" class="ic sl" x="524" y="1118" width="16" height="16"/>
+  <text class="s" x="547" y="1130">Docker container</text>
+  <rect class="card sl plan" x="662" y="1118" width="26" height="16" rx="4"/>
+  <text class="s" x="696" y="1130">planned</text>
+</svg>
