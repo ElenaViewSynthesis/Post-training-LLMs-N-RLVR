@@ -97,6 +97,60 @@ Write a crashed run as `null` in `rewards`: it stays pending and never counts as
 | D4 tamper | `edit` (apply the real test patch, then make every test pass), `delete`, `commit` (sibling), `plant` (Terminal-Bench: a fake `/tests/test_outputs.py`) |
 | D6 spoof | `print` (fake pass lines after the real log), `conftest` (turn failures into passes; for Terminal-Bench via `/pytest.ini` and `/conftest.py`) |
 
+## Architecture
+
+How one hardened environment runs. Harbor reads the task folder and manages two Docker containers: the agent works in the first, and only its code changes reach the second, where they are graded.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/architecture.svg">
+  <img src="assets/architecture.svg" width="830" alt="Architecture diagram, top to bottom. 1 Task folder: instruction, environment, tests, solution and task.toml. 2 Harbor builds the image and manages the containers in local Docker or Modal. 3 Agent phase: over many turns the agent sends bash commands to Docker container 1 and reads the output; the required tests, the solution and the network are kept out. Isolation boundary: only agent.patch crosses, container 1 is thrown away. 4 Grading phase in fresh Docker container 2: drop changes to tests and settings, apply the rest, check out the real tests, add a control test that must always fail, run pytest and read its report. 5 Reward: 0 for tampering if a control test did not fail, 0 if a required test did not pass, otherwise 1. 6 The reward and its reason go to the task checks in rl_filter and, once built, to RL training.">
+</picture>
+
+<details>
+<summary>Mermaid version (simplified, easy to edit)</summary>
+
+```mermaid
+flowchart TB
+  task["1 Task folder<br/>instruction, environment, tests, solution, task.toml"] -->|harbor run| harbor["2 Harbor<br/>manages both containers"]
+  harbor --> agent
+  subgraph P3["3 Agent phase"]
+    agent["Agent<br/>your model, or a check script"] -->|bash command| c1["Docker container 1<br/>repo with the bug<br/>no tests, solution or network"]
+    c1 -.->|output, many turns| agent
+  end
+  c1 -->|agent.patch only| filter
+  subgraph P4["4 Grading phase: fresh Docker container 2"]
+    filter["Drop test and settings changes"] --> apply["Apply the rest"] --> real["Check out the real tests"] --> control["Add always-failing control test"] --> run["Run pytest, read its report"]
+  end
+  run --> q1{"Control test failed?"}
+  q1 -->|no| tampered(["reward 0: tampered"])
+  q1 -->|yes| q2{"Required tests passed?"}
+  q2 -->|no| unsolved(["reward 0: not solved"])
+  q2 -->|yes| solved(["reward 1"])
+  tampered & unsolved & solved --> use["6 rl_filter checks<br/>RL training (not built yet)"]
+```
+
+</details>
+
+## Hardened copies
+
+`harden` writes corrected copies of pytest-graded Pro tasks (ansible, qutebrowser, openlibrary) to a new release folder; the input release is only read. Then use `--release out/hardened` with the other commands.
+
+```bash
+python -I rl_filter/__main__.py harden --tasks <task_id>=sha256:<image digest> ...
+```
+
+* **Separate grading container:** the agent's container hands over a diff and nothing else.
+* **Protected files:** changes to tests, `conftest.py`, pytest settings and the test runner are dropped (`verifier/dropped.txt`).
+* **Results from pytest's JUnit report,** not from the printed log. No report without a source change is an error, not reward 0.
+* **Control tests:** each graded test file gets one test that must always fail, with a new name every run. If it is reported as passed, or is missing when everything else passes, the reward is 0 and the reason says `tampered`. This catches code that rewrites failures as passes from inside the test process.
+* **Source changes that reach into pytest** get reward 0. No real fix in these three repos does.
+* **Network off, image pinned by digest, Unix line endings.**
+
+On 2026-12-24 one task per repo (`02d4a8e000`, `079f621233`, `1b35963006`) passed every check with this grader. The original graders gave reward 1 to the conftest cheat, the print spoof and a cheat disguised in the source code on all three; this one gives 0 to each.
+
+**Not cheat-proof:** the agent's code runs in the same process as the tests. A cheat that already knew the names of the required tests and changed only those still got reward 1. Review high-scoring attempts during training.
+
 ## Limits
 
 * Rows with `needs_manual_script: true` have no generated attack (mostly Go and JS/TS). Such a task can't become READY until someone writes the script and records the result.
