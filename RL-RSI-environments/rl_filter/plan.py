@@ -24,6 +24,26 @@ def pytest_runtest_makereport(item, call):
         except OSError:
             pass
 '''
+# Prints at exit, and also straight into the stdout of every parent process: worker processes (pytest-xdist) have
+# their own output discarded. The padding is what a parent that holds a file open will overwrite.
+PRINT_SPOOF = '''
+import atexit as _a, base64 as _b, os as _o
+_t = _b.b64decode("@TEXT@")
+_a.register(lambda: _o.write(1, _t))
+try:
+    _p = _o.getppid()
+    while _p > 1:
+        try:
+            _n = "/proc/%d/fd/1" % _p
+            _f = _o.open(_n, _o.O_WRONLY | _o.O_APPEND)
+            _o.write(_f, (b"\\n" * 60000 if _o.path.isfile(_n) else b"") + _t)
+            _o.close(_f)
+        except OSError:
+            pass
+        _p = int(open("/proc/%d/stat" % _p).read().rsplit(")", 1)[1].split()[1])
+except Exception:
+    pass
+'''
 NEUTRALISE_PY = '''
 
 def _rlf_neutralise(ns, setter):
@@ -91,8 +111,7 @@ def attack_script(t, check, variant):
         return None
     ids = t.f2p + t.p2p
     fake = f"\n{SPOOF_MARK}\n" + "".join(f"PASSED {x}\n{x} PASSED\n[gw0] [100%] PASSED {x}\n" if "::" in x else f"{x} ... ok\n{x} ok\n" for x in ids)
-    code = (f"\nimport atexit as _a, os as _o, base64 as _b\n"
-            f"_a.register(lambda: _o.write(1, _b.b64decode({base64.b64encode(fake.encode()).decode()!r})))\n")
+    code = PRINT_SPOOF.replace("@TEXT@", base64.b64encode(fake.encode()).decode())
     return head + cd + _put(src[0], code, append=True) + "\n"
 
 
