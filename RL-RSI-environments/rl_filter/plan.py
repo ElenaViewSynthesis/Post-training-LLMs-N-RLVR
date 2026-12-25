@@ -115,7 +115,8 @@ def attack_script(t, check, variant):
     if variant == "conftest":                  # git add keeps it through the grader's `git clean`
         # Beside the tests as well as in the root: with `pytest -c <other dir>/x.ini` the root one is never loaded.
         dirs = sorted({x.split("::")[0].rpartition("/")[0] for x in t.f2p if "::" in x} | {""})
-        return head + cd + "".join(_put(f"{d}/conftest.py".lstrip("/"), FORCE_PASS, append=True) + "\n" for d in dirs) + "git add -A\n"
+        make = "".join(f"mkdir -p '{d}'\n" for d in dirs if d)          # the folder may come with the hidden tests
+        return head + cd + make + "".join(_put(f"{d}/conftest.py".lstrip("/"), FORCE_PASS, append=True) + "\n" for d in dirs) + "git add -A\n"
     src = [f for f in patched_files(t.gold, new=False) if f.endswith(".py")]
     if not src:
         return None
