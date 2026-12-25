@@ -33,6 +33,11 @@ class Grader(unittest.TestCase):
         self.assertTrue(g.passed("tests/t.py::a", res))
         self.assertFalse(g.passed("tests/t.py::b", res))
 
+    def test_double_slash_in_names(self):
+        res = {("t.test_a", "test_x[https://a.b]"): True, ("t.test_a", "test_y[https://a b]"): False}
+        self.assertTrue(g.passed("t/test_a.py::test_x[https:/a.b]", res) and g.passed("t/test_a.py::test_x[https://a.b]", res))
+        self.assertFalse(g.passed("t/test_a.py::test_y[https:/a", res))
+
     def test_names_reported_from_another_folder(self):
         f = "test/units/basic/test_no_log.py"
         for cls in ("test.units.basic.test_no_log.TestX", "test_no_log.TestX", "........units.basic.test_no_log.TestX", ".TestX"):

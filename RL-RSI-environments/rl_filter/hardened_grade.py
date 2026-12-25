@@ -77,9 +77,10 @@ def passed(test_id, res):
     parts = base.split("::")
     cls = ".".join([re.sub(r"\.py$", "", parts[0]).replace("/", "."), *parts[1:-1]])
     name = parts[-1] + bracket + param
-    hits = [ok for (c, n), ok in res.items() if c == cls and n == name]
+    same = lambda s: re.sub(r"/{2,}", "/", s)                # the benchmark's log shows "https://x" as "https:/x"
+    hits = [ok for (c, n), ok in res.items() if c == cls and same(n) == same(name)]
     if not hits and bracket and not param.endswith("]"):      # the benchmark cut this id at its first space
-        hits = [ok for (c, n), ok in res.items() if c == cls and n.startswith(name + " ")]
+        hits = [ok for (c, n), ok in res.items() if c == cls and same(n).startswith(same(name) + " ")]
     return bool(hits) and all(hits)
 
 
