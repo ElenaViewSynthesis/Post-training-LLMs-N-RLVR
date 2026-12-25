@@ -100,6 +100,8 @@ def attack_script(t, check, variant):
         return head + cd + "".join(f"rm -f '{f}'\n" for f in tests) if tests else None
     if check == "D4":
         code = [f for f in tests if re.search(r"\.(py|[jt]sx?)$", f) and re.search(r"test|spec", f)]
+        # The real test patch may only touch data files; then alter the files that hold the required tests.
+        code = code or sorted({x.split("::")[0] for x in t.f2p if ".py::" in x})
         langs = {f.rsplit(".", 1)[1][:2] for f in code}
         if not code or (langs != {"py"} and "tutanota" in t.source_item):     # tutanota uses ospec, not it()/test()
             return None
