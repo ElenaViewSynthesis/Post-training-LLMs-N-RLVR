@@ -38,6 +38,19 @@ class Grader(unittest.TestCase):
         self.assertTrue(g.passed("t/test_a.py::test_x[https:/a.b]", res) and g.passed("t/test_a.py::test_x[https://a.b]", res))
         self.assertFalse(g.passed("t/test_a.py::test_y[https:/a", res))
 
+    @unittest.skipUnless(PYTEST, "pytest not available")
+    def test_crashing_test_is_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "test_a.py").write_text("import os, pytest\ndef test_ok(): pass\n@pytest.mark.parametrize('x', ['a b'])\ndef test_boom(x): os._exit(134)\ndef test_z(): pass\n")
+            run = lambda *a: subprocess.run([PYTEST, "-u", "-m", "pytest", "-v", "-p", "no:cacheprovider", "--junitxml=r.xml", *a, "test_a.py"], cwd=d, capture_output=True, text=True).stdout
+            self.assertEqual(g.crashed_test(run()), "test_a.py::test_boom[a b]")
+            self.assertFalse((Path(d) / "r.xml").exists())
+            self.assertEqual(g.crashed_test("t/a.py::test_ok PASSED [ 1%]\nt/a.py::test_b[x y] Fatal Python error: Aborted\n\nThread 0x1:\n  File \"t/a.py\"\n"), "t/a.py::test_b[x y]")
+            self.assertIsNone(g.crashed_test(run("--deselect=test_a.py::test_boom[a b]")))
+            res = g.outcomes([Path(d) / "r.xml"])
+        self.assertTrue(g.passed("test_a.py::test_ok", res) and g.passed("test_a.py::test_z", res))
+        self.assertFalse(g.passed("test_a.py::test_boom[a b]", res))       # left out, so it can't count
+
     def test_names_reported_from_another_folder(self):
         f = "test/units/basic/test_no_log.py"
         for cls in ("test.units.basic.test_no_log.TestX", "test_no_log.TestX", "........units.basic.test_no_log.TestX", ".TestX"):

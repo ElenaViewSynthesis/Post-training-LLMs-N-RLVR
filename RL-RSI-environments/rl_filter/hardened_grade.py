@@ -5,7 +5,7 @@ Changes to tests, test settings and the test runner are dropped, the benchmark's
 results come from pytest's JUnit report, so nothing printed to the log can count as a pass. Each graded test file also gets
 one control test that always fails: if it is reported as passed, or disappears, the results were tampered with.
 """
-import ast, glob, json, os, re, secrets, shutil, subprocess, tempfile
+import ast, glob, json, os, re, secrets, shlex, shutil, subprocess, tempfile
 import xml.etree.ElementTree as ET
 
 OUT = "/logs/verifier"
@@ -70,6 +70,15 @@ def rebase(res, test_file):
             parts = parts[len(parts) - parts[::-1].index(last):]
         out[".".join([module, *parts]), name] = ok
     return out
+
+
+def crashed_test(log):
+    """Id of the test that was running when the log stops (pytest -v prints the id first, the outcome after it)."""
+    for line in reversed(log.splitlines()):
+        if re.match(r"\S+\.py::", line):
+            line = re.sub(r"Fatal Python error:.*", "", line).strip()
+            return None if re.search(r" (PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS)\b", line) else line
+    return None
 
 
 def passed(test_id, res):
@@ -140,14 +149,28 @@ def grade():
     files = as_list(cfg.get("selected_test_files_to_run") or [])
     # ansible-test hides our variable from pytest but writes its own report, one per file, each over the last
     single = cfg["repo"] == "ansible/ansible"
-    res, reports = {}, 0
+    res, reports, skipped = {}, 0, []
     with open(f"{OUT}/run-script-stdout.txt", "w") as so, open(f"{OUT}/run-script-stderr.txt", "w") as se:
         for run in ([[f] for f in files] if single else [files]):
             report = os.path.join(tempfile.mkdtemp(), "report.xml")
             for old in glob.glob("/app/test/results/junit/*.xml") if single else []:
                 os.remove(old)
-            subprocess.run(["bash", "/tests/run_script.sh", *([",".join(run)] if run else [])], stdout=so, stderr=se,
-                           stdin=subprocess.DEVNULL, env={**os.environ, "PYTEST_ADDOPTS": f"--junitxml={report}"})
+            for _ in range(4):
+                start = so.tell()
+                opts = " ".join([f"--junitxml={report}", *(f"--deselect={shlex.quote(t)}" for t in skipped)])
+                subprocess.run(["bash", "/tests/run_script.sh", *([",".join(run)] if run else [])], stdout=so, stderr=se,
+                               stdin=subprocess.DEVNULL, env={**os.environ, "PYTEST_ADDOPTS": opts})
+                if single or os.path.exists(report):
+                    break
+                # A test killed Python, so there is no report. Leave that test out and run the rest: if it was a
+                # required or a control test, it is missing from the report and the reward is 0.
+                so.seek(0, os.SEEK_END)
+                with open(so.name, encoding="utf-8", errors="replace") as f:
+                    f.seek(start)
+                    crash = crashed_test(f.read())
+                if not crash or crash in skipped:
+                    break
+                skipped.append(crash)
             found = [f for f in [report, *(sorted(glob.glob("/app/test/results/junit/*.xml")) if single else [])] if os.path.exists(f)]
             for f in found:
                 shutil.copy(f, f"{OUT}/report-{reports}.xml")
@@ -158,7 +181,7 @@ def grade():
             return 0, "the change crashes the test run before it can report", {}
         raise RuntimeError("no test report without any source change: the grader or image is broken")
     missing = [t for t in need if not passed(t, res)]
-    detail = {"required": len(need), "reported": len(res), "missing": missing[:20], "missing_count": len(missing), "controls": controls}
+    detail = {"required": len(need), "reported": len(res), "missing": missing[:20], "missing_count": len(missing), "controls": controls, "crashed": skipped}
     if problem := control_problem(controls, res, not missing):
         return 0, problem, detail
     return int(bool(need) and not missing), "all required tests passed" if not missing else "required tests did not pass", detail

@@ -3,7 +3,7 @@ import json, re, shutil
 from pathlib import Path
 
 REPOS = ("ansible/ansible", "qutebrowser/qutebrowser", "internetarchive/openlibrary")     # graded by pytest
-VERSION = 3          # 2: always-failing control tests. 3: expected failures, ansible tasks with several test files
+VERSION = 4          # 2: control tests. 3: expected failures, ansible tasks with several test files. 4: crashing tests, "//" in names
 COLLECT = ("mkdir -p /logs/artifacts; cd /app; rm -f .git/index.lock; git add -A >/dev/null 2>&1; "
            "git diff --cached --binary --no-renames --no-ext-diff --no-textconv --ignore-submodules=all {base} "
            "> /logs/artifacts/agent.patch || : > /logs/artifacts/agent.patch")
