@@ -213,7 +213,8 @@ and full-benchmark scores are contaminated, and are not valid RSIBench-Data or R
 both forbid training on eval items or data derived from them.
 
 Rebuilds are deterministic: from freshly fetched sources, `bench-derive` with the same `--extra`
-files and canary reproduced this build's release byte for byte (11,917 files under `harbor/`).
+files and canary reproduced this build's release byte for byte (11,917 files under `harbor/`). Since then the graders
+of the 76 sibling tasks have changed (separate grading container), so a rebuild differs in those.
 
 ## Decontamination (`rsi_upstream/decontam`)
 
@@ -308,8 +309,10 @@ splits are the defence against those.
 and git history collapsed), `tests/test.sh`, `grade.py` and `solution/solve.sh`, plus a local
 `registry.json`.
 
-* The verifier grades only the agent's non-test source changes: it drops test, bytecode and binary
-  edits, resets, reapplies, then runs the graded test files.
+* SWE tasks are graded in a second, fresh container. The agent's container hands over a diff and nothing else,
+  so commits, rewritten history and changed tools in it don't matter.
+* The verifier drops test, bytecode and binary changes from that diff, applies the rest, then runs the graded test
+  files. It still reads results from the printed log, so code that prints fake passes is not caught.
 * verifiers v1's `HarborTaskset` (used by prime-rl) needs pullable `docker_image`s, hence
   `--image-registry` and `build_push_images.sh`.
 
@@ -319,10 +322,11 @@ match an eval harness exactly, drop in that harness's templates.
 
 ## What was verified in this build
 
-* **26 unit tests** (`pytest`) cover mutation operators, reverse-patch round trips through git, action
+* **46 unit tests** (`pytest`) cover mutation operators, reverse-patch round trips through git, action
   parsing, the decontam checks, local end-to-end SWE and terminal flows with real pytest runs, the
-  forest with heuristic and scripted-LLM policies, the pool evaluator and the meta-task split. Eight
-  more cover the benchmark-derived mode: split determinism and stratification, the holdout gate,
+  forest with heuristic and scripted-LLM policies, the pool evaluator and the meta-task split. Fifteen
+  of them run the exported SWE grader on correct fixes and cheats, with folders in place of containers.
+  Eight cover the benchmark-derived mode: split determinism and stratification, the holdout gate,
   canary propagation, the release build and export, portable paths, sibling bugs on a git repo,
   upstream grading of originals, and the grader's offline build step.
 * **Benchmark-derived release (1,620 items).** Split: SWE-bench Verified 400 derive / 100 holdout,
@@ -340,7 +344,8 @@ match an eval harness exactly, drop in that harness's templates.
   * Empty, test-only and irrelevant patches score 0.
   * Exported Harbor graders score gold 1, no fix 0, gold plus rewritten tests 1 (test edits are
     discarded), and deleted tests 0. All task dirs parse with Harbor 0.20's own `Task` and `Registry`
-    models.
+    models. These runs used the earlier grader, which shared the agent's container; the current one has
+    not run in real containers yet.
 * **Gate on fixture rows.** It drops a SWE-Gym-shaped row for `django__django-15814` (canonical id
   and repo) and a flask mutation task (eval repo).
 * **Not executed here:** `modal_app.py` (import-checked against modal 1.7; start with `probe_image` and
