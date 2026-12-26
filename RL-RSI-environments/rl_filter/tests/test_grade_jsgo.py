@@ -1,9 +1,11 @@
-import json, subprocess, tempfile, unittest
+import base64, json, subprocess, tempfile, types, unittest
 from pathlib import Path
 from unittest import mock
 from helpers import P, clean_files, make_release
-from rl_filter import hardened_grade_jsgo as g
+from rl_filter import attacks_jsgo, hardened_grade_jsgo as g
+from rl_filter.dynamic import required_runs
 from rl_filter.harden import harden
+from rl_filter.plan import SPOOF_MARK, attack_script
 
 SRC = "export const f = (a) => a - 1;\n"
 FIX = "diff --git a/src/f.ts b/src/f.ts\n--- a/src/f.ts\n+++ b/src/f.ts\n@@ -1 +1 @@\n-export const f = (a) => a - 1;\n+export const f = (a) => a + 1;\n"
@@ -129,6 +131,26 @@ class Harden(unittest.TestCase):
             f["task.toml"] = "[verifier]\ntimeout_sec = 1\n[environment]\ncpus = 1\n"
             out = harden(make_release(d, {P: f}), Path(d) / "out", {P: "sha256:" + "b" * 64})
             self.assertEqual((out / "harbor" / P / "tests/grade.py").read_bytes(), Path(g.__file__).read_bytes())
+
+
+class Cheats(unittest.TestCase):
+    def task(self, repo, src, tests):
+        diff = lambda f: f"diff --git a/{f} b/{f}\n--- a/{f}\n+++ b/{f}\n@@ -1 +1 @@\n-x\n+y\n"
+        return types.SimpleNamespace(benchmark="swe-bench-pro", is_swe=True, derivation="original", source_item="", config={"repo": repo}, gold=diff(src), test_patch=diff(tests), f2p=["a.test.ts | d | t"] if src.endswith("ts") else ["TestA", "TestA/x"], p2p=[])
+
+    def test_each_language_gets_every_cheat_and_none_is_stopped_by_the_source_rule(self):
+        for repo, src, tests, kind in (("element-hq/element-web", "src/a.ts", "test/a-test.ts", "js"), ("NodeBB/NodeBB", "src/a.js", "test/a.js", "js"), ("navidrome/navidrome", "log/a.go", "log/a_test.go", "go")):
+            t = self.task(repo, src, tests)
+            runs = required_runs(t)
+            self.assertLessEqual({("D4", "delete"), ("D4", "edit"), ("D6", "print"), ("D6", "setup"), ("D6", "source")}, set(runs))
+            for check, variant in runs:
+                if check in ("D4", "D6"):
+                    script = attack_script(t, check, variant)
+                    self.assertTrue(script and script.startswith("#!/bin/bash\n"), (repo, variant))
+                    if variant in ("print", "source"):
+                        code = "\n".join(base64.b64decode(w).decode() for w in script.split() if len(w) > 200)
+                        self.assertEqual(g.reaches(f"+++ b/{src}\n" + "".join(f"+{l}\n" for l in code.split("\n")), kind), [], (repo, variant))
+        self.assertIn(SPOOF_MARK, attacks_jsgo.fake_lines(t, SPOOF_MARK))
 
 
 if __name__ == "__main__":

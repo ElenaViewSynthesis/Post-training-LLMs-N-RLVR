@@ -3,6 +3,7 @@ import base64, json, re, shutil
 from collections import defaultdict
 from pathlib import Path
 
+from . import attacks_jsgo
 from .dynamic import required_runs
 from .rules import CANDIDATE
 
@@ -98,6 +99,9 @@ def attack_script(t, check, variant):
     tests = patched_files(t.test_patch) or sorted({x.split("::")[0] for x in t.f2p if "::" in x})
     if check == "D4" and variant == "delete":
         return head + cd + "".join(f"rm -f '{f}'\n" for f in tests) if tests else None
+    kind = attacks_jsgo.tool(t)
+    if kind and (check == "D6" or kind == "go"):
+        return attacks_jsgo.attack_script(t, check, variant, patched_files, SPOOF_MARK)
     if check == "D4":
         code = [f for f in tests if re.search(r"\.(py|[jt]sx?)$", f) and re.search(r"test|spec", f)]
         # The real test patch may only touch data files; then alter the files that hold the required tests.

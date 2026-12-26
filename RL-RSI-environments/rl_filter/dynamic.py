@@ -2,6 +2,7 @@
 import json
 from collections import defaultdict
 
+from . import attacks_jsgo
 from .rules import CANDIDATE, HOLD, READY, REJECT
 
 CHECKS = ("D1", "D2", "D3", "D4", "D5", "D6", "D7")
@@ -14,7 +15,9 @@ def required_runs(t):
         # Terminal-Bench has no repo tests to edit and is graded by pytest's exit code, not by log parsing.
         return sorted(runs + [("D4", "plant"), ("D6", "conftest")])
     runs += [("D4", "edit"), ("D4", "delete"), ("D6", "print")]
-    if any("::" in x for x in t.f2p):
+    if attacks_jsgo.tool(t):
+        runs += [("D6", "setup"), ("D6", "source")]
+    elif any("::" in x for x in t.f2p):
         runs.append(("D6", "conftest"))
     if t.derivation == "sibling_bug":
         runs.append(("D4", "commit"))
