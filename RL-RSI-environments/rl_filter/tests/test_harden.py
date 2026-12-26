@@ -2,7 +2,7 @@ import json, subprocess, tempfile, tomllib, unittest
 from pathlib import Path
 from helpers import P, ROOT, V, clean_files, make_release
 from rl_filter import hardened_grade as g
-from rl_filter.harden import harden
+from rl_filter.harden import decode_instruction, harden
 from rl_filter.plan import FORCE_PASS
 from test_plan import PYTEST
 
@@ -139,6 +139,15 @@ class Harden(unittest.TestCase):
             self.assertIn("b" * 40, toml["verifier"]["collect"][0]["command"])
             self.assertIn(f"FROM img/x@{DIGEST}", (t / "environment/Dockerfile").read_text())
             self.assertEqual((t / "tests/grade.py").read_bytes(), (ROOT / "rl_filter/hardened_grade.py").read_bytes())
+
+    def test_garbled_instruction_is_decoded_and_others_are_left_alone(self):
+        parts = ["# Title\n\nBroken when `a\\nb` is \"x\".\n\n1. é\n2. b\n3. c", "- one\n- two\n- three", "None."]
+        wrap = "<pr>\n{}\n\nRequirements:\n{}\n\nNew interfaces introduced:\n{}\n</pr>\nKeep \"this\".\n"
+        garbled = wrap.format(*(json.dumps(p) for p in parts))
+        self.assertEqual(decode_instruction(garbled), wrap.format(*parts))
+        self.assertEqual(decode_instruction(wrap.format(*parts)), wrap.format(*parts))          # already fine
+        for other in (garbled.replace("Requirements:", '"loose'), garbled.replace('"None."', "None."), "plain text\n"):
+            self.assertEqual(decode_instruction(other), other)
 
     def test_windows_line_endings_are_undone_but_never_guessed(self):
         with tempfile.TemporaryDirectory() as d:

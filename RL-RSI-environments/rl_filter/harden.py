@@ -3,7 +3,8 @@ import json, re, shutil
 from pathlib import Path
 
 REPOS = ("ansible/ansible", "qutebrowser/qutebrowser", "internetarchive/openlibrary")     # graded by pytest
-VERSION = 4          # 2: control tests. 3: expected failures, ansible tasks with several test files. 4: crashing tests, "//" in names
+VERSION = 5          # 2: control tests. 3: expected failures, ansible tasks with several test files. 4: crashing tests, "//" in names.
+                     # 5: garbled instructions decoded
 COLLECT = ("mkdir -p /logs/artifacts; cd /app; rm -f .git/index.lock; git add -A >/dev/null 2>&1; "
            "git diff --cached --binary --no-renames --no-ext-diff --no-textconv --ignore-submodules=all {base} "
            "> /logs/artifacts/agent.patch || : > /logs/artifacts/agent.patch")
@@ -26,6 +27,22 @@ def _unix_newlines(folder):
         if raw.count(b"\n") != raw.count(b"\r\n"):
             raise ValueError(f"{p}: mixed line endings, can't tell which are intended")
         p.write_bytes(raw.replace(b"\r\n", b"\n"))
+
+
+def decode_instruction(text):
+    """Some Pro instructions hold the description, requirements and interfaces as JSON strings with a literal \\n for
+    every line break. Decode those three lines; any other shape is returned unchanged."""
+    lines = text.split("\n")
+    quoted = [i for i, l in enumerate(lines) if l.startswith('"')]
+    if len(quoted) != 3 or text.count("\\n") <= 5:
+        return text
+    try:
+        decoded = [json.loads(lines[i]) for i in quoted]
+    except ValueError:
+        return text
+    for i, d in zip(quoted, decoded):
+        lines[i] = d.replace("\r\n", "\n").strip("\n")
+    return "\n".join(lines)
 
 
 def harden_task(src, dst, digest):
@@ -53,8 +70,11 @@ def harden_task(src, dst, digest):
     _write(dst / "environment/Dockerfile", df)
     _write(dst / "tests/test.sh", TEST_SH)
     shutil.copyfile(Path(__file__).with_name("hardened_grade.py"), dst / "tests/grade.py")
+    before = (dst / "instruction.md").read_text(encoding="utf-8")
+    after = decode_instruction(before)
+    _write(dst / "instruction.md", after)
     meta = json.loads((dst / "rsi_derived.json").read_text(encoding="utf-8"))
-    meta["hardened"] = {"version": VERSION, "changes": ["separate grading container", "test and settings changes dropped",
+    meta["hardened"] = {"version": VERSION, "changes": [*(["instruction decoded from JSON strings"] if after != before else []), "separate grading container", "test and settings changes dropped",
                                                         "results from the JUnit report", "always-failing control tests", "network off", "image pinned by digest", "Unix line endings"]}
     _write(dst / "rsi_derived.json", json.dumps(meta, indent=1) + "\n")
 
