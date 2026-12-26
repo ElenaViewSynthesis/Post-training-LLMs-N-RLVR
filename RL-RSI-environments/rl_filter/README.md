@@ -232,6 +232,32 @@ python -I rl_filter/__main__.py harden --tasks <task_id>=sha256:<image digest> .
 
 **Not cheat-proof:** the agent's code runs in the same process as the tests. A cheat that already knew the names of the required tests and changed only those still got reward 1. Review high-scoring attempts during training.
 
+## Using the tasks with `verifiers`
+
+Prime Intellect's [`verifiers`](https://github.com/PrimeIntellect-ai/verifiers) library can run hardened tasks, with the separate grading container and the network block intact. It doesn't build Dockerfiles, so each task must name an image it can download. `tools/run_verifiers.py` makes copies that do, and checks them:
+
+```bash
+pip install "verifiers[harbor]==0.5.2"      # Python 3.12+
+python tools/run_verifiers.py --release out/hardened_all --tasks <task_id> --parallel 2      # STARTS CONTAINERS, about 4 GB of memory per run
+```
+
+* `--image build` builds from the Dockerfile instead of downloading the published image.
+* `--env modal` runs the same script on a Modal machine that has its own Docker. This costs money, and `verifiers` doesn't have to be installed on your computer.
+* `--prepare-only` makes the copies without starting any containers.
+* `--machines 4` splits the tasks over that many Modal machines. Each one stops after 30 minutes, so give it about 10 tasks and `--parallel 6`.
+
+The published images are on Docker Hub, pinned by digest, so there is nothing to build or host. Their copies get two extra lines in `task.toml`: the image, and a `healthcheck` that resets the repository with the Dockerfile's own `git` command. `verifiers` runs it in both containers before anything else. Don't leave it out: five published images hold changed or extra files, and in four of them the correct fix scored 0 without the reset. A built image exists only on the machine that built it: push it to a registry before using the tasks anywhere else.
+
+The copies are in `out/hardened_all_verifiers/tasks_published/` or `tasks_build/`. Load them with the `rsi_harbor` taskset in `tools/verifiers_plugins/`, which reads a local folder instead of the Harbor Hub. Docker needs Linux, macOS or WSL 2.
+
+Each check uses a stand-in agent instead of a model: the real fix twice, no change, every cheat in the plan, and a reward file and grader planted by the agent. A run counts only if the image is a clean checkout, the tests and solution are out of sight, and the network worked before the agent's turn but not during it.
+
+Results on 2026-12-26 with published images, on Docker 28.3.3 for Linux on Modal machines: all 89 pytest tasks gave the expected reward in all 712 runs, with the same test counts and reasons as in Harbor.
+
+* **Reset line:** the five tasks that need it (`219e9bebfb`, `2428eb89ca`, `809e80968d`, `8e802f030b`, `9f5046a80e`) and one clean task per repo were checked with it. The other 81 were checked just before it was added; their images were already clean, so it changes nothing there.
+* **Built images:** checked on one task per repo (24 runs).
+* **Not tested:** the 73 Jest, Mocha and Go tasks, macOS, WSL 2, a real model and training.
+
 ## Limits
 
 * Rows with `needs_manual_script: true` have no generated attack. Such a task can't become READY until someone writes the script and records the result.
