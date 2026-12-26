@@ -38,6 +38,13 @@ class Grader(unittest.TestCase):
         self.assertTrue(g.passed("t/test_a.py::test_x[https:/a.b]", res) and g.passed("t/test_a.py::test_x[https://a.b]", res))
         self.assertFalse(g.passed("t/test_a.py::test_y[https:/a", res))
 
+    def test_names_the_benchmark_cut_mid_word(self):
+        res = {("t.test_a", 'test_x[{"de" 1}]'): True, ("t.test_a", 'test_x[{"den"}]'): False, ("t.test_a", "test_y[ab c]"): True, ("t.test_a", "test_y[abc]"): False}
+        self.assertFalse(g.passed('t/test_a.py::test_x[{"de', res))        # fits two tests, so both must pass
+        self.assertTrue(g.passed('t/test_a.py::test_x[{"de"', res))
+        self.assertTrue(g.passed("t/test_a.py::test_y[ab", res))            # a cut at a space is still preferred
+        self.assertFalse(g.passed("t/test_a.py::test_z[ab", res))
+
     @unittest.skipUnless(PYTEST, "pytest not available")
     def test_crashing_test_is_named(self):
         with tempfile.TemporaryDirectory() as d:
