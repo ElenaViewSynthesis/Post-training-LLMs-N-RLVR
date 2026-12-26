@@ -14,6 +14,7 @@ upstream_license = "BSD-3-Clause"
 split = "train"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 1800.0
 
 [agent]
@@ -27,3 +28,7 @@ memory_mb = 4096
 storage_mb = 10240
 network_mode = "no-network"
 docker_image = "ghcr.io/YOUR_ORG/rsi-upstream/mut-andialbrecht__sqlparse-3eec64dada:v1"
+
+[[verifier.collect]]
+command = "mkdir -p /logs/artifacts; cd /testbed; rm -f .git/index.lock; git add -A >/dev/null 2>&1; git diff --cached --binary --no-renames --no-ext-diff --no-textconv --ignore-submodules=all refs/rsi/base > /logs/artifacts/agent.patch || : > /logs/artifacts/agent.patch"
+timeout_sec = 300.0
