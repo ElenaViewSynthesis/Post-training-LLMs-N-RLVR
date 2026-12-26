@@ -3,8 +3,8 @@
   python tools/run_plan.py --tasks <task_id> [<task_id> ...] [--only D1 D2 ...] [--env modal --parallel 8]
 
 Modal costs money and needs images pinned by digest (hardened copies are). Its results go to their own <jobs>_modal folder.
-Only the named tasks run. A row that already ran is skipped, so an interrupted run can be continued. If the row has
-or its task changed since (a new attack script or grader, say) it runs again and the old job moves to _superseded/ in the jobs folder.
+Only the named tasks run. A row that already ran is skipped, so an interrupted run can be continued. If the row or
+its task has changed since (a new attack script or grader, say), it runs again and the old job moves to _superseded/ in the jobs folder.
 Convert the results afterwards with: python -I rl_filter/__main__.py collect
 """
 import argparse, hashlib, json, os, shlex, shutil, subprocess, sys, time

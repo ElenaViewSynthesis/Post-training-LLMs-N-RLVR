@@ -105,7 +105,7 @@ def main():
     c.add_argument("--plan")
     c.add_argument("--jobs")
     c.add_argument("--results")
-    h = sub.add_parser("harden", help="write hardened copies of pytest-graded Pro tasks to a new release folder")
+    h = sub.add_parser("harden", help="write hardened copies of SWE-bench Pro tasks to a new release folder")
     h.add_argument("--tasks", nargs="+", required=True, metavar="TASK_ID=sha256:DIGEST")
     h.add_argument("--dest", default="out/hardened")
     for p in (f, m, c, h):
