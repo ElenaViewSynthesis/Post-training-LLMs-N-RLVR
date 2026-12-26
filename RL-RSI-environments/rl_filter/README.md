@@ -140,7 +140,7 @@ What isn't Harbor:
 
 ## Architecture
 
-How one hardened environment runs. Harbor reads the task folder and manages two Docker containers: the agent works in the first, and only its code changes reach the second, where they are graded.
+How one hardened environment runs. Harbor reads the task folder and manages two Docker containers: the agent works in the first, and only its code changes reach the second, where they are graded. Why each test tool needs its own way of reading results: [ADR-001](../docs/ADR-001-graders-for-jest-mocha-go.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
