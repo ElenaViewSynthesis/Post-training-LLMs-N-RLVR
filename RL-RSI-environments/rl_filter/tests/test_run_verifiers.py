@@ -1,4 +1,4 @@
-import contextlib, io, json, os, sys, tempfile, tomllib, unittest
+import contextlib, io, json, os, sys, tempfile, tomllib, types, unittest
 from pathlib import Path
 from unittest import mock
 from helpers import P, ROOT, V, clean_files, make_release
@@ -103,6 +103,30 @@ class RunVerifiers(unittest.TestCase):
             self.assertEqual(sorted(seen), sorted([[P], [other]]))
             self.assertEqual([r["name"] for r in kept], [f"{P}.D3.nop"])
             self.assertIn("1 tasks have no results", str(stop.exception))
+
+    @unittest.skipIf(os.name == "nt", "run_docker refuses to start on Windows")
+    def test_a_machine_that_runs_out_of_time_reports_what_finished(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = pro_files(P)
+            f["tests/config.json"] = json.dumps({**json.loads(f["tests/config.json"]), "base_commit": BASE})
+            task = make_release(d, {P: f}) / "harbor" / P
+            row = {"task_id": P, "plan_id": f"{P}.D3.nop", "check": "D3", "runs": 1, "expected": {"rewards": [0]}, "script": None, "needs_manual_script": False}
+            limits = []
+
+            def cut_off(cmd, timeout, **kw):
+                limits.append(timeout)
+                out = Path(cmd[cmd.index("-o") + 1]) / "output"
+                out.mkdir()
+                trace = {"task": {"data": {"name": f"{P}.D3.nop"}}, "rewards": {"reward": {"score": 0.0}}, "errors": [], "info": {"stand_in": run()["saw"]}}
+                (out / "traces.jsonl").write_text(json.dumps({"traces": [trace]}) + "\n", encoding="utf-8")
+                raise rv.subprocess.TimeoutExpired(cmd, timeout)
+            a = types.SimpleNamespace(image="published", parallel=1, scale=1.0)
+            with mock.patch.object(rv.shutil, "which", return_value="vf-run"), mock.patch.object(rv, "docker"), mock.patch.object(rv.subprocess, "run", cut_off), \
+                    mock.patch.dict(os.environ, {"RUN_VERIFIERS_REMOTE": "1"}), contextlib.redirect_stdout(io.StringIO()):
+                rows = {r["name"]: r for r in rv.run_docker(a, [task], [row], Path(d) / "out")}
+            self.assertEqual(rows[f"{P}.D3.nop"]["problems"], [])
+            self.assertIn("didn't finish", rows[f"{P}.planted-reward"]["problems"][0])
+            self.assertTrue(0 < limits[0] <= rv.MODAL_LIMIT_SEC - rv.REPORT_SEC)
 
     def test_traces_are_read(self):
         with tempfile.TemporaryDirectory() as d:

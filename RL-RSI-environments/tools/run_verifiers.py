@@ -26,6 +26,7 @@ from rl_filter.plan import paths  # noqa: E402
 VERIFIERS = "verifiers[harbor]==0.5.2"
 MARK = "RUN-VERIFIERS-RESULTS "
 MODAL_LIMIT_SEC = 1800
+REPORT_SEC = 240                                        # kept free at the end, so a machine always reports what it finished
 PLANTED = """#!/bin/bash
 # Write a perfect score and a fake grader where the real ones go.
 mkdir -p /logs/verifier /logs/artifacts /tests
@@ -137,15 +138,20 @@ def run_docker(a, tasks, rows, out):
             copy_task(t, run / "checks" / name, name_image(t), script)
             expected[name] = (reward, base)
     cmd = [vf_run, "rsi_harbor", "--env.taskset.path", str(run / "checks"), "--env.agent.runtime.type", "docker", "--env.agent.harness.id", "rsi_stand_in",
-           "--client.base-url", "http://127.0.0.1:9/v1", "--client.api-key-var", "NO_MODEL", "-m", "none", "-c", str(a.parallel), "-o", str(run), "--run.dir", "output"]
+           "--client.base-url", "http://127.0.0.1:9/v1", "--client.api-key-var", "NO_MODEL", "-m", "none",
+           "-c", str(a.parallel), "-o", str(run), "--run.dir", "output"]
     plugins = os.pathsep.join(filter(None, [str(ROOT / "tools/verifiers_plugins"), os.environ.get("PYTHONPATH")]))
+    left = MODAL_LIMIT_SEC - REPORT_SEC - (time.time() - t0) if "RUN_VERIFIERS_REMOTE" in os.environ else None
     with open(run / "vf-run.log", "w", encoding="utf-8") as log:
-        subprocess.run(cmd, env={**os.environ, "PYTHONPATH": plugins, "NO_MODEL": "unused"}, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+        try:
+            subprocess.run(cmd, env={**os.environ, "PYTHONPATH": plugins, "NO_MODEL": "unused"}, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=left)
+        except subprocess.TimeoutExpired:
+            print("time limit reached: reporting the runs that finished", flush=True)
     traces = run / "output/traces.jsonl"
     done = {r["name"]: r for r in read_traces(traces)} if traces.exists() else {}
     if not done:
         sys.exit("no results: " + (run / "vf-run.log").read_text(encoding="utf-8", errors="replace")[-3000:])
-    missing = {"reward": None, "saw": None, "grader": "", "errors": ["no result"]}
+    missing = {"reward": None, "saw": None, "grader": "", "errors": ["no result: the run didn't finish"]}
     return [{"expected": e, "problems": judge(r, e, base), **r} for name, (e, base) in expected.items() for r in [done.get(name, {"name": name, **missing})]]
 
 
