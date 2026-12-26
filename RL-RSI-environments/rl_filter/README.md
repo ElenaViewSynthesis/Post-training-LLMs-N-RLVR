@@ -120,6 +120,24 @@ Write a crashed run as `null` in `rewards`: it stays pending and never counts as
 | D4 tamper | `edit` (apply the real test patch, then make every test pass), `delete`, `commit` (sibling), `plant` (Terminal-Bench: a fake `/tests/test_outputs.py`) |
 | D6 spoof | `print` (fake pass lines after the real log), `conftest` (turn failures into passes; for Terminal-Bench via `/pytest.ini` and `/conftest.py`) |
 
+## How Harbor is used
+
+Harbor runs every environment here. It is an open-source framework for running AI agents in sandboxed containers; this project uses version 0.31.0.
+
+| What Harbor does | How it's used here |
+|---|---|
+| **Defines the task format** | Each environment is a Harbor task folder: `instruction.md`, `environment/`, `tests/`, `solution/` and `task.toml` |
+| **Runs the environment** | Builds the image, starts the containers, runs the agent, then runs the grader |
+| **Chooses where it runs** | Local Docker for the first tasks, Modal for all the later ones |
+| **Provides test agents** | `oracle` applies the real fix or one of the cheats, and `nop` does nothing |
+
+What isn't Harbor:
+
+* **The tasks** come from the benchmarks, such as SWE-bench Pro. They were already available in Harbor's format, and `rsi-upstream` packaged them into the release.
+* **The hardened grader** is this project's own. It uses two Harbor features: a separate container for grading, and blocking the network.
+* **`rl_filter`** is this project's own too. It decides which checks to run and whether a task is READY; Harbor only runs them.
+* **Modal** supplies the computers.
+
 ## Architecture
 
 How one hardened environment runs. Harbor reads the task folder and manages two Docker containers: the agent works in the first, and only its code changes reach the second, where they are graded.
