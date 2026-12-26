@@ -2,6 +2,8 @@
 [scope]
 excluded_benchmarks = ["swe-bench-multilingual"]
 release_canary = "0f7a6a07-a881-4409-a38a-a741fdbc5489"
+# Tasks whose required tests sometimes fail even with the real fix, found by comparing equal runs. Never READY.
+flaky_tasks = ["orig-swe-bench-pro-f08cfccd27"]
 
 [thresholds]
 gold_leak_reject = 0.80     # share of gold added lines found verbatim in the instruction

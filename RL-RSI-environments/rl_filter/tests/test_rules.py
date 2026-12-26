@@ -26,6 +26,14 @@ class Rules(unittest.TestCase):
 
     # REJECT rules
     def test_excluded_benchmark(self): self.check(M, "G-EXCLUDED-BENCH", "REJECT")
+    def test_flaky_task(self):
+        cfg = CFG | {"scope": CFG["scope"] | {"flaky_tasks": [P]}}
+        with tempfile.TemporaryDirectory() as d:
+            tasks, _ = load_release(make_release(d, {P: clean_files(P), V: clean_files(V)}))
+        rows = {r["task_id"]: r for r in decide(tasks, cfg)}
+        self.assertEqual((rows[P]["status"], rows[V]["status"]), ("REJECT", "CANDIDATE"))
+        self.assertIn("G-FLAKY", [f["id"] for f in rows[P]["rules_fired"]])
+
     def test_index_registry(self): self.check(V, "G-INDEX", "REJECT", registry=[])
     def test_index_not_exported(self): self.check(V, "G-INDEX", "REJECT", exported={V: False})
     def test_index_id_mismatch(self): self.check(V, "G-INDEX", "REJECT", lambda f: f.update({"rsi_derived.json": '{"task_id": "other"}'}))

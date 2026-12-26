@@ -31,8 +31,8 @@ class Release(unittest.TestCase):
         self.assertEqual(got, EXPECTED)
 
     def test_status_counts(self):
-        """17 strict hinted tasks become 10: H-CODE-IN-HINT postdates the old checker."""
-        self.assertEqual(Counter(r["status"] for r in self.rows), {"REJECT": 364, "HOLD": 931, "CANDIDATE": 191})
+        """17 strict hinted tasks become 10: H-CODE-IN-HINT postdates the old checker. One REJECT is the flaky task."""
+        self.assertEqual(Counter(r["status"] for r in self.rows), {"REJECT": 365, "HOLD": 930, "CANDIDATE": 191})
         held = [r for r in self.rows if r["derivation"] == "hinted" and r["status"] == "HOLD" and [f["id"] for f in r["rules_fired"] if f["blocking"]] == ["H-CODE-IN-HINT"]]
         self.assertEqual(len(held), 7)
 

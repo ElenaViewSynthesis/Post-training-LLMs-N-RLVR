@@ -72,6 +72,8 @@ def named_f2p(t):
 # ---- checks
 def excluded(t, c): return ("task.toml", 1, False) if t.benchmark in c["scope"]["excluded_benchmarks"] else None
 
+def flaky(t, c): return ("task.toml", 1, False) if t.id in c["scope"]["flaky_tasks"] else None
+
 def index(t, c):
     bad_id = t.derived and t.derived.get("task_id") != t.id
     ok = t.in_registry and (t.manifest or {}).get("exported") is True and not bad_id
@@ -151,6 +153,7 @@ def grader_in_image(t, c):
 
 RULES = (
     Rule("G-EXCLUDED-BENCH", (), REJECT, excluded),
+    Rule("G-FLAKY", (), REJECT, flaky),
     Rule("G-INDEX", (), REJECT, index, legacy="drop"),
     Rule("G-FILES", (), REJECT, files, legacy="drop"),
     Rule("G-CANARY", (), HOLD, canary, legacy="fix"),

@@ -44,6 +44,7 @@ Set in `config.toml`.
 | Rule | Groups | Status | Cleared by | Why | Example |
 |---|---|---|---|---|---|
 | G-EXCLUDED-BENCH | all | REJECT | - | Scope decision: SWE-bench Multilingual is out. | `hint-swe-bench-multilingual-0e94924694/task.toml:1` |
+| G-FLAKY | all | REJECT | - | A required test sometimes fails even with the real fix, so correct work can score 0. Listed by hand in `config.toml`. | `orig-swe-bench-pro-f08cfccd27/task.toml:1` |
 | G-INDEX | all | REJECT | - | Folder, registry and manifest must agree, or the task's origin is unknown. | none in this release |
 | G-FILES | all | REJECT | - | Harbor can't run a task without these five files. | none in this release |
 | G-CANARY | all | HOLD | - | Without the canary, leaked training data can't be traced. | none in this release |
