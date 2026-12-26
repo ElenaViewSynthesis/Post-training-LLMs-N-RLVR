@@ -1,13 +1,42 @@
 # RL-RSI-environments
 
-RL / RSI environments: benchmark-derived Harbor task releases (SWE-bench Verified / Pro / Multilingual, Terminal-Bench 2, sibling-bug tasks) built with `rsi-upstream bench-derive`.
+RL / RSI environments: benchmark-derived Harbor task releases (SWE-bench Verified / Pro / Multilingual, Terminal-Bench 2, sibling-bug tasks) built with `rsi-upstream bench-derive`, then filtered, hardened and checked for RL with `rl_filter`.
+
+Which tasks are ready to use: [rl_filter/README.md](rl_filter/README.md#results). What comes next: [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md).
 
 ## Folder structure
 
 ```
 RL-RSI-environments/
 ├── README.md
-├── inspect_environments_prompt.md   # read-only review prompt for published environments
+├── inspect_environments_prompt.md   # read-only review prompt for an environments/ folder (none is published yet)
+├── task_augmentation_prompt.md      # prompt that turns a seed task into a harder, multi-step one
+│
+├── docs/
+│   ├── NEXT_STEPS.md                # open steps, GPU plan and costs
+│   └── ADR-001-graders-for-jest-mocha-go.md   # why each test tool gets its own grader
+│
+├── rl_filter/                       # decides which tasks are usable for RL; Python >=3.11, stdlib only
+│   ├── README.md                    # rules, checks, results and how to run everything
+│   ├── __main__.py                  # commands: filter, materialize, collect, harden
+│   ├── config.toml                  # thresholds, rule switches, flaky tasks
+│   ├── load.py, rules.py            # read the release, static rules
+│   ├── plan.py, attacks_jsgo.py     # run plan and the cheats each task must resist
+│   ├── collect.py, dynamic.py       # results of the runs -> READY or not
+│   ├── harden.py                    # hardened copies of SWE-bench Pro tasks
+│   ├── hardened_grade.py            # grader for pytest
+│   ├── hardened_grade_jsgo.py       # grader for Jest, Mocha and Go
+│   ├── probe_agent.py               # checks that the agent can't see the tests or the solution
+│   ├── assets/                      # architecture diagram
+│   └── tests/                       # unittest suites
+│
+├── tools/
+│   ├── inspect_release.py           # the first static checker, kept as a reference
+│   ├── run_plan.py                  # runs the checks with Harbor, on Docker or Modal
+│   ├── run_plan_modal.py            # the same with the controller on Modal too
+│   ├── run_verifiers.py             # prepares and checks tasks for the verifiers library
+│   └── verifiers_plugins/           # local-folder taskset and stand-in agent for verifiers
+│
 └── rsi-upstream/                    # code that builds the environments
     ├── pyproject.toml               # package "rsi-upstream", Python >=3.11, stdlib-only core
     │                                #   CLIs: rsi-upstream, rsi-svc; extras: tok, hf, modal, harbor, dev
@@ -44,7 +73,7 @@ RL-RSI-environments/
     │   ├── data/                    # swe_smith_python_repos.json
     │   └── prompts/                 # swe_instance, terminal_instance, terminus2_instance
     │
-    ├── tests/                       # pytest: augment, decontam, forest/meta, mutation/formats, pipeline
+    ├── tests/                       # pytest: augment, decontam, forest/meta, exported grader, mutation/formats, pipeline
     │
     └── examples/
         ├── bench_derived/           # derived_siblings_pilot.jsonl (76 sib-* tasks), report
@@ -68,6 +97,6 @@ rsi-upstream bench-derive --sources ../bench/sources.json --out ../out/release \
   --release-canary 0f7a6a07-a881-4409-a38a-a741fdbc5489 --registry-root .
 ```
 
-`out/release/harbor/` should then hold 1,486 task folders plus `registry.json`. The built release and fetched benchmarks are not committed here.
+`out/release/harbor/` should then hold 1,486 task folders plus `registry.json`. The built release, the hardened tasks, the run results and the fetched benchmarks are not committed here.
 
 On Windows (Git Bash), set `MSYS_NO_PATHCONV=1` for the fetch and `PYTHONUTF8=1` for `bench-derive`. Check out the `harbor-datasets` repos in cone mode with a sparse index (`git config index.sparse true`), because that repo contains file names with `:` that Windows rejects.
