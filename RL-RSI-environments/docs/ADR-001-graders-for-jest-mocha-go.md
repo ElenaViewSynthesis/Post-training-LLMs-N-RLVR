@@ -69,6 +69,6 @@ Step 5, and the form of steps 2 and 4, differ per tool, because each tool has a 
 
 ## Follow-up
 
-1. [ ] Run the 73 new tasks through `verifiers` with their published images.
+1. [x] Run the 73 new tasks through `verifiers` with their published images. 72 gave the expected reward in every run. The other, `f08cfccd27`, has flaky tests and was taken out.
 2. [ ] Train a model on a few tasks, and read its high-scoring attempts.
 3. [ ] Add tests for the 338 Pro tasks that have too few.

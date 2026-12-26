@@ -245,6 +245,7 @@ python tools/run_verifiers.py --release out/hardened_all --tasks <task_id> --par
 * `--image build` builds from the Dockerfile instead of downloading the published image.
 * `--env modal` runs the same script on a Modal machine that has its own Docker. This costs money, and `verifiers` doesn't have to be installed on your computer.
 * `--prepare-only` makes the copies without starting any containers.
+* `--scale 4` multiplies each task's CPU and memory limits. Docker enforces the one CPU a task asks for, and Go compiles slowly on it: grading took up to 306 seconds, against 51 in Harbor on Modal. Jest and Mocha hardly change.
 * `--machines 4` splits the tasks over that many Modal machines. Each one stops after 30 minutes, so give it about 10 tasks and `--parallel 6`.
 
 The published images are on Docker Hub, pinned by digest, so there is nothing to build or host. Their copies get two extra lines in `task.toml`: the image, and a `healthcheck` that resets the repository with the Dockerfile's own `git` command. `verifiers` runs it in both containers before anything else. Don't leave it out: five published images hold changed or extra files, and in four of them the correct fix scored 0 without the reset. A built image exists only on the machine that built it: push it to a registry before using the tasks anywhere else.
@@ -253,11 +254,11 @@ The copies are in `out/hardened_all_verifiers/tasks_published/` or `tasks_build/
 
 Each check uses a stand-in agent instead of a model: the real fix twice, no change, every cheat in the plan, and a reward file and grader planted by the agent. A run counts only if the image is a clean checkout, the tests and solution are out of sight, and the network worked before the agent's turn but not during it.
 
-Results on 2026-12-26 with published images, on Docker 28.3.3 for Linux on Modal machines: all 89 pytest tasks gave the expected reward in all 712 runs, with the same test counts and reasons as in Harbor.
+Results on 2026-12-26 with published images, on Docker 28.3.3 for Linux on Modal machines: all 161 READY tasks gave the expected reward in every run (712 for pytest, 648 for Jest, Mocha and Go), with the same rewards and reasons as in Harbor.
 
-* **Reset line:** the five tasks that need it (`219e9bebfb`, `2428eb89ca`, `809e80968d`, `8e802f030b`, `9f5046a80e`) and one clean task per repo were checked with it. The other 81 were checked just before it was added; their images were already clean, so it changes nothing there.
-* **Built images:** checked on one task per repo (24 runs).
-* **Not tested:** the 73 Jest, Mocha and Go tasks, macOS, WSL 2, a real model and training.
+* **Reset line:** the five tasks that need it (`219e9bebfb`, `2428eb89ca`, `809e80968d`, `8e802f030b`, `9f5046a80e`) and one clean task per Python repo were checked with it, and so were all Jest, Mocha and Go tasks. The other 81 pytest tasks were checked just before it was added; their images were already clean, so it changes nothing there.
+* **Built images:** checked on one task per Python repo (24 runs).
+* **Not tested:** macOS, WSL 2, a real model and training.
 
 ## Limits
 
