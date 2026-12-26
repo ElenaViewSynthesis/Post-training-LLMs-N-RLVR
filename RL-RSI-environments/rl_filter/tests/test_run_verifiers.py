@@ -1,7 +1,7 @@
 import contextlib, io, json, os, sys, tempfile, tomllib, types, unittest
 from pathlib import Path
 from unittest import mock
-from helpers import P, ROOT, V, clean_files, make_release
+from helpers import CFG, P, ROOT, V, clean_files, make_release
 sys.path.insert(0, str(ROOT / "tools"))
 import run_verifiers as rv
 
@@ -76,6 +76,21 @@ class RunVerifiers(unittest.TestCase):
             rv.save(p, [{"name": "t1.D3.nop", "reward": 0}])
             rv.save(p, [{"name": "t2.D3.nop", "reward": 0}])
             self.assertEqual(json.loads(p.read_text(encoding="utf-8")), [{"name": "t1.D3.nop", "reward": 0}, {"name": "t2.D3.nop", "reward": 0}])
+
+    def test_a_flaky_task_is_refused_before_anything_is_copied(self):
+        flaky = CFG["scope"]["flaky_tasks"][0]
+        with tempfile.TemporaryDirectory() as d:
+            release = make_release(d, {P: pro_files(P), flaky: pro_files(flaky)})
+            here = os.getcwd()
+            os.chdir(d)
+            try:
+                with mock.patch.object(sys, "argv", ["x", "--release", str(release), "--prepare-only", "--tasks", P, flaky]), self.assertRaises(SystemExit) as stop:
+                    rv.main()
+                self.assertFalse(Path("out").exists())
+            finally:
+                os.chdir(here)
+        self.assertIn(flaky, str(stop.exception))
+        self.assertNotIn(P, str(stop.exception))
 
     def test_one_failing_machine_does_not_lose_the_others(self):
         with tempfile.TemporaryDirectory() as d:

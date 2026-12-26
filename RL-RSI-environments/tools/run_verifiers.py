@@ -16,7 +16,7 @@ Docker needs Linux, macOS or WSL 2 and a Python 3.12+ with "verifiers[harbor]==0
 The checks use a stand-in agent, not a model: the real fix twice, no change, and every cheat in the plan (made by
 `rl_filter filter --release out/<name>`). Results are added to out/<name>_verifiers/results_<env>_<image>.json
 """
-import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, threading, time
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, threading, time, tomllib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -221,6 +221,9 @@ def main():
     tasks, out = [Path(a.release) / "harbor" / t for t in a.tasks], Path(f"out/{Path(a.release).name}_verifiers")
     if unknown := [t.name for t in tasks if not (t / "task.toml").is_file()]:
         sys.exit(f"not in {a.release}: {unknown}")
+    listed = tomllib.loads((ROOT / "rl_filter/config.toml").read_text(encoding="utf-8"))["scope"]["flaky_tasks"]
+    if flaky := [t for t in a.tasks if t in listed]:
+        sys.exit(f"flaky, listed in rl_filter/config.toml: {flaky}")
     name_image, copies = (published_image if a.image == "published" else built_image), out / f"tasks_{a.image}"
     for t in tasks:
         shutil.rmtree(copies / t.name, ignore_errors=True)       # generated copy, remade here
