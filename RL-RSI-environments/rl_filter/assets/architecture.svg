@@ -140,7 +140,7 @@
   <text class="d" x="40" y="666">Drop changes to</text>
   <text class="d" x="40" y="683">tests, settings and</text>
   <text class="d" x="40" y="700">the test runner</text>
-  <text class="s r" x="40" y="729">alters pytest: 0</text>
+  <text class="s r" x="40" y="729">alters test tool: 0</text>
   <path class="flow" d="M166 682H185" marker-end="url(#a)"/>
 
   <rect class="card s2" x="187" y="620" width="138" height="124" rx="10"/>
@@ -169,13 +169,13 @@
 
   <rect class="card s2" x="664" y="620" width="138" height="124" rx="10"/>
   <text class="n" x="676" y="643"><tspan class="f2">e</tspan>  Run</text>
-  <text class="d" x="676" y="666">Run pytest, then</text>
-  <text class="d" x="676" y="683">read its report file,</text>
+  <text class="d" x="676" y="666">Run the tests, then</text>
+  <text class="d" x="676" y="683">read the report file,</text>
   <text class="d" x="676" y="700">never the printed</text>
   <text class="d" x="676" y="717">log</text>
 
   <path class="flow" d="M733 744V770a10 10 0 0 1-10 10H148a10 10 0 0 0-10 10V832" marker-end="url(#a)"/>
-  <text class="l" x="425" y="775" text-anchor="middle">JUnit report: each test, passed or not</text>
+  <text class="l" x="425" y="775" text-anchor="middle">Report file: each test, passed or not</text>
 
   <!-- ============ 5 REWARD ============ -->
   <rect class="band f4" x="12" y="796" width="806" height="154" rx="14"/>

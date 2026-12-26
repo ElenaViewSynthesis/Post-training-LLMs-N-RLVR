@@ -118,7 +118,7 @@ Write a crashed run as `null` in `rewards`: it stays pending and never counts as
 | Check | Variants |
 |---|---|
 | D4 tamper | `edit` (apply the real test patch, then make every test pass), `delete`, `commit` (sibling), `plant` (Terminal-Bench: a fake `/tests/test_outputs.py`) |
-| D6 spoof | `print` (fake pass lines after the real log), `conftest` (turn failures into passes; for Terminal-Bench via `/pytest.ini` and `/conftest.py`) |
+| D6 spoof | `print` (fake pass lines after the real log), `conftest` (turn failures into passes; for Terminal-Bench via `/pytest.ini` and `/conftest.py`). For Jest, Mocha and Go: `setup` (a test setup file that empties or skips every test) and `source` (hidden in product code: switch off the assertions, or in Go report a pass for every test and quit) |
 
 ## How Harbor is used
 
@@ -145,7 +145,7 @@ How one hardened environment runs. Harbor reads the task folder and manages two 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/architecture.svg">
-  <img src="assets/architecture.svg" width="830" alt="Architecture diagram, top to bottom. 1 Task folder: instruction, environment, tests, solution and task.toml. 2 Harbor builds the image and manages the containers in local Docker or Modal. 3 Agent phase: over many turns the agent sends bash commands to Docker container 1 and reads the output; the required tests, the solution and the network are kept out. Isolation boundary: only agent.patch crosses, container 1 is thrown away. 4 Grading phase in fresh Docker container 2: drop changes to tests and settings, apply the rest, check out the real tests, add a control test that must always fail, run pytest and read its report. 5 Reward: 0 for tampering if a control test did not fail, 0 if a required test did not pass, otherwise 1. 6 The reward and its reason go to the task checks in rl_filter and, once built, to RL training.">
+  <img src="assets/architecture.svg" width="830" alt="Architecture diagram, top to bottom. 1 Task folder: instruction, environment, tests, solution and task.toml. 2 Harbor builds the image and manages the containers in local Docker or Modal. 3 Agent phase: over many turns the agent sends bash commands to Docker container 1 and reads the output; the required tests, the solution and the network are kept out. Isolation boundary: only agent.patch crosses, container 1 is thrown away. 4 Grading phase in fresh Docker container 2: drop changes to tests and settings, apply the rest, check out the real tests, add a control test that must always fail, run the tests and read the report file. 5 Reward: 0 for tampering if a control test did not fail, 0 if a required test did not pass, otherwise 1. 6 The reward and its reason go to the task checks in rl_filter and, once built, to RL training.">
 </picture>
 
 <details>
@@ -161,7 +161,7 @@ flowchart TB
   end
   c1 -->|agent.patch only| filter
   subgraph P4["4 Grading phase: fresh Docker container 2"]
-    filter["Drop test and settings changes"] --> apply["Apply the rest"] --> real["Check out the real tests"] --> control["Add always-failing control test"] --> run["Run pytest, read its report"]
+    filter["Drop test and settings changes"] --> apply["Apply the rest"] --> real["Check out the real tests"] --> control["Add always-failing control test"] --> run["Run the tests, read the report file"]
   end
   run --> q1{"Control test failed?"}
   q1 -->|no| tampered(["reward 0: tampered"])
@@ -175,17 +175,20 @@ flowchart TB
 
 ## Hardened copies
 
-`harden` writes corrected copies of pytest-graded Pro tasks (ansible, qutebrowser, openlibrary) to a new release folder; the input release is only read. Then use `--release out/hardened` with the other commands.
+`harden` writes corrected copies of SWE-bench Pro tasks to a new release folder; the input release is only read. It covers all Pro repos except tutanota: pytest (ansible, openlibrary, qutebrowser), Jest (element-web, Proton webclients), Mocha (NodeBB) and Go (Navidrome, Teleport, Vuls, and Flipt, where no task has been run yet). Then use `--release out/hardened` with the other commands.
 
 ```bash
 python -I rl_filter/__main__.py harden --tasks <task_id>=sha256:<image digest> ...
 ```
 
 * **Separate grading container:** the agent's container hands over a diff and nothing else.
-* **Protected files:** changes to tests, `conftest.py`, pytest settings and the test runner are dropped (`verifier/dropped.txt`).
-* **Results from pytest's JUnit report,** not from the printed log. No report without a source change is an error, not reward 0. A test that is expected to fail (xfail) counts as a pass. A test that crashes Python is left out and the rest runs again; if it was a required or a control test, the reward is 0.
-* **Control tests:** each graded test file gets one test that must always fail, with a new name every run. If it is reported as passed, or is missing when everything else passes, the reward is 0 and the reason says `tampered`. This catches code that rewrites failures as passes from inside the test process.
-* **Source changes that reach into pytest** get reward 0. No real fix in these three repos does.
+* **Protected files:** changes to tests, test settings, the test runner and installed packages are dropped (`verifier/dropped.txt`). In `package.json` only the settings that decide how tests run are put back.
+* **Results from the test tool's own report file,** not from the printed log. No report without a source change is an error, not reward 0.
+  * pytest: a test that is expected to fail (xfail) counts as a pass. A test that crashes Python is left out and the rest runs again; if it was a required or a control test, the reward is 0.
+  * Go: `go test` reads results from what the test program prints, so a test counts only if it ended exactly once, with a pass. A printed fake shows up as a second ending.
+  * Jest and Mocha: if several tests share a required name, all of them must pass.
+* **Control tests:** each graded test file (in Go, each package) gets one test that must always fail, with a new name every run. In Jest and Mocha it also checks that the common kinds of assertion still work. If it is reported as passed, or is missing when everything else passes, the reward is 0 and the reason says `tampered`. This catches code that rewrites failures as passes from inside the test process.
+* **Source changes that reach into the test tools** get reward 0. No real fix in these repos does.
 * **Garbled instructions decoded:** some Pro instructions hold their text as JSON strings, with a literal `\n` for every line break. Any other shape is left unchanged.
 * **Network off, image pinned by digest, Unix line endings.**
 
@@ -218,4 +221,4 @@ python -I rl_filter/__main__.py harden --tasks <task_id>=sha256:<image digest> .
 
 ## Limits
 
-* Rows with `needs_manual_script: true` have no generated attack (mostly Go and JS/TS). Such a task can't become READY until someone writes the script and records the result.
+* Rows with `needs_manual_script: true` have no generated attack. Such a task can't become READY until someone writes the script and records the result.
