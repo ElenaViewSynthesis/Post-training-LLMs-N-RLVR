@@ -186,32 +186,33 @@ python -I rl_filter/__main__.py harden --tasks <task_id>=sha256:<image digest> .
 * **Results from pytest's JUnit report,** not from the printed log. No report without a source change is an error, not reward 0. A test that is expected to fail (xfail) counts as a pass. A test that crashes Python is left out and the rest runs again; if it was a required or a control test, the reward is 0.
 * **Control tests:** each graded test file gets one test that must always fail, with a new name every run. If it is reported as passed, or is missing when everything else passes, the reward is 0 and the reason says `tampered`. This catches code that rewrites failures as passes from inside the test process.
 * **Source changes that reach into pytest** get reward 0. No real fix in these three repos does.
+* **Garbled instructions decoded:** some Pro instructions hold their text as JSON strings, with a literal `\n` for every line break. Any other shape is left unchanged.
 * **Network off, image pinned by digest, Unix line endings.**
 
 ### Results
 
-All 51 pytest-graded SWE-bench Pro candidates are READY as of 2026-12-25, checked on Modal. For every one, the real fix scores 1 twice and with the network off; no change, deleted tests, edited tests, the conftest cheat and the print spoof all score 0, with proof that both cheats ran.
+89 SWE-bench Pro tasks are READY as of 2026-12-26, checked on Modal: all 51 pytest-graded candidates, and 38 more that were on HOLD only because their instruction was garbled (P-JSON-ESCAPED). For every one, the real fix scores 1 twice and with the network off; no change, deleted tests, edited tests, the conftest cheat and the print spoof all score 0, with proof that both cheats ran.
 
 | Repo | READY tasks | Required tests |
 |---|---:|---:|
-| ansible | 11 | 391 |
-| openlibrary | 16 | 770 |
-| qutebrowser | 24 | 6,523 |
-| **Total** | **51** | **7,684** |
+| ansible | 33 | 1,265 |
+| openlibrary | 24 | 1,086 |
+| qutebrowser | 32 | 8,967 |
+| **Total** | **89** | **11,318** |
 
 <details>
-<summary>All 51 task ids (each starts with <code>orig-swe-bench-pro-</code>)</summary>
+<summary>All 89 task ids (each starts with <code>orig-swe-bench-pro-</code>)</summary>
 
-* **ansible** (11): `02d4a8e000`, `447ec6cf17`, `4e15e0cfb1`, `803a49af59`, `854b5ffc11`, `8817699f65`, `a69c99f71a`, `c15b9669a6`, `caccd437ac`, `cca01cf52a`, `e433bdbdd7`
-* **openlibrary** (16): `1b35963006`, `219e9bebfb`, `33ecee04d3`, `5f8c939904`, `62b83d3f73`, `809e80968d`, `80d6de5d01`, `8173b13365`, `8d278e2f19`, `8e802f030b`, `9f5046a80e`, `bb8d4e7b1f`, `d1dad7dbc8`, `d95ba14235`, `e1670fd826`, `eeea0d5eb7`
-* **qutebrowser** (24): `079f621233`, `0e96e5e796`, `1a4ee014c3`, `2ca4637996`, `33825eae4e`, `452179b525`, `4971fa2634`, `6233054b3e`, `66d13a117d`, `66f2d41a61`, `70209a428d`, `72f7485d47`, `74f1f90c24`, `79a8fc0b6d`, `83c350a640`, `86bb4669d5`, `9d28991f4e`, `a2762ad37f`, `a395c3c131`, `b7327b657b`, `bd1b7f3d75`, `cacab400cf`, `d2a2002c4e`, `f4778d8da4`
+* **ansible** (33): `02d4a8e000`, `087b9a0fd9`, `15182b5ff2`, `18f3c8d4b5`, `2b97fcca23`, `447ec6cf17`, `4e15e0cfb1`, `4e84999a67`, `66f8d980ff`, `68df7000fa`, `7a5ac3b33c`, `7fcab44f93`, `803a49af59`, `854b5ffc11`, `8817699f65`, `88d28a62d5`, `8ed73a7422`, `9faead4a8e`, `a69c99f71a`, `c15b9669a6`, `c824175b1f`, `caccd437ac`, `cca01cf52a`, `d1f572e26b`, `e04ec096f3`, `e433bdbdd7`, `e46f04824a`, `e8a6e994e4`, `eae2c289bd`, `ebd5bb5833`, `ec3caa9d17`, `fa974f82ed`, `fbf25c6bff`
+* **openlibrary** (24): `047842fb2f`, `1b35963006`, `219e9bebfb`, `2428eb89ca`, `30db5b3f3e`, `33ecee04d3`, `498027c29d`, `5f8c939904`, `62b83d3f73`, `809e80968d`, `80d6de5d01`, `8173b13365`, `8d278e2f19`, `8e802f030b`, `98eb55ff89`, `9f5046a80e`, `a4ed4c9f8e`, `b67be53b6d`, `bb8d4e7b1f`, `cb091a0fd9`, `d1dad7dbc8`, `d95ba14235`, `e1670fd826`, `eeea0d5eb7`
+* **qutebrowser** (32): `0592eb5cff`, `079f621233`, `0e96e5e796`, `1a4ee014c3`, `2a1df580d2`, `2ca4637996`, `33825eae4e`, `452179b525`, `4971fa2634`, `5b0e365bb6`, `6233054b3e`, `66d13a117d`, `66f2d41a61`, `70209a428d`, `72f7485d47`, `74f1f90c24`, `79a8fc0b6d`, `83c350a640`, `86bb4669d5`, `9d28991f4e`, `a0718c4aae`, `a2762ad37f`, `a395c3c131`, `b7327b657b`, `bbb56d7fd4`, `bd1b7f3d75`, `cacab400cf`, `d2a2002c4e`, `d5842e7f9d`, `dddd27c673`, `e0098f778a`, `f4778d8da4`
 
 </details>
 
 * **Original graders:** on the three tasks tried (`02d4a8e000`, `1b35963006`, `079f621233`) they gave reward 1 to the conftest cheat, the print spoof and a cheat disguised in the source code. The hardened grader gives 0 to each.
-* **Correct fixes the grader wrongly failed at first,** all fixed since: expected failures (`1a4ee014c3`), ansible tasks with several test files or older test names (`447ec6cf17`), a test that crashes Python (`72f7485d47`), and `https://` in a test name (`c15b9669a6`). Checking that the real fix scores 1 is what caught them, so never skip it.
-* **Grader versions:** 31 tasks were checked with version 3 and 20 with version 4, which only adds the last two fixes.
-* **Not covered:** the 34 JavaScript, TypeScript and Go candidates need their own grader.
+* **Correct fixes the grader wrongly failed at first,** all fixed since: expected failures (`1a4ee014c3`), ansible tasks with several test files or older test names (`447ec6cf17`), a test that crashes Python (`72f7485d47`), `https://` in a test name (`c15b9669a6`), and a test name that the benchmark cut off in the middle of a word (`e04ec096f3`). Checking that the real fix scores 1 is what caught them, so never skip it.
+* **Versions:** 31 tasks were checked with version 3 and 20 with version 4, which adds the fixes for crashing tests and `https://`. The 38 use version 5, which adds decoded instructions, except `e04ec096f3`, which needs the fix for cut-off names in version 6.
+* **Not covered:** the 34 JavaScript, TypeScript and Go candidates need their own grader. Another 390 Pro tasks are still on HOLD.
 
 **Not cheat-proof:** the agent's code runs in the same process as the tests. A cheat that already knew the names of the required tests and changed only those still got reward 1. Review high-scoring attempts during training.
 
