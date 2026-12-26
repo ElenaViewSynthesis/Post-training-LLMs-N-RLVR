@@ -4,6 +4,7 @@
   python tools/run_verifiers.py --release out/<name> --tasks <task_id> ... --parallel 2         # STARTS CONTAINERS on local Docker
   python tools/run_verifiers.py --release out/<name> --tasks <task_id> ... --env modal          # COSTS MONEY, runs nothing here
                                 [--parallel 6 --machines 4]      # each machine stops after 30 minutes: about 10 tasks per machine
+                                [--scale 4]                      # Go tasks take minutes to compile on the one CPU a task asks for
 
 `verifiers` doesn't build Dockerfiles: a task has to name an image. Each task is copied to out/<name>_verifiers/tasks_<image>/
 with the image's name in task.toml, and the hardened original stays as it is.
@@ -138,7 +139,7 @@ def run_docker(a, tasks, rows, out):
             copy_task(t, run / "checks" / name, name_image(t), script)
             expected[name] = (reward, base)
     cmd = [vf_run, "rsi_harbor", "--env.taskset.path", str(run / "checks"), "--env.agent.runtime.type", "docker", "--env.agent.harness.id", "rsi_stand_in",
-           "--client.base-url", "http://127.0.0.1:9/v1", "--client.api-key-var", "NO_MODEL", "-m", "none",
+           "--env.taskset.resource-multiplier", str(a.scale), "--client.base-url", "http://127.0.0.1:9/v1", "--client.api-key-var", "NO_MODEL", "-m", "none",
            "-c", str(a.parallel), "-o", str(run), "--run.dir", "output"]
     plugins = os.pathsep.join(filter(None, [str(ROOT / "tools/verifiers_plugins"), os.environ.get("PYTHONPATH")]))
     left = MODAL_LIMIT_SEC - REPORT_SEC - (time.time() - t0) if "RUN_VERIFIERS_REMOTE" in os.environ else None
@@ -188,7 +189,7 @@ def run_modal(a, tasks, rows):
         plan = work / paths(a.release)[0] / "run_plan.jsonl"
         plan.parent.mkdir(parents=True)
         plan.write_text("".join(json.dumps(r) + "\n" for r in rows if r["task_id"] in {t.name for t in tasks}), encoding="utf-8")
-        args = ["--release", a.release, "--image", a.image, "--parallel", str(a.parallel), "--tasks", *(t.name for t in tasks)]
+        args = ["--release", a.release, "--image", a.image, "--parallel", str(a.parallel), "--scale", str(a.scale), "--tasks", *(t.name for t in tasks)]
         sandbox = modal.Sandbox.create("bash", "-c", START, "start", *args, app=modal.App.lookup("rsi-checks", create_if_missing=True), runtime="vm", workdir="/work",
                                        image=image.add_local_dir(work, "/work", copy=True), cpu=a.parallel, memory=4096 * a.parallel, timeout=MODAL_LIMIT_SEC)
     print(f"Modal machine {sandbox.object_id}: {len(tasks)} tasks", flush=True)
@@ -213,6 +214,7 @@ def main():
     ap.add_argument("--image", choices=["published", "build"], default="published")
     ap.add_argument("--env", choices=["docker", "modal"], default="docker")
     ap.add_argument("--parallel", type=int, default=2, help="runs at once, about 4 GB of memory each")
+    ap.add_argument("--scale", type=float, default=1, help="multiply each task's CPU and memory limits; Docker enforces them strictly")
     ap.add_argument("--machines", type=int, default=1, help="Modal machines to split the tasks over, each with --parallel CPUs")
     ap.add_argument("--prepare-only", action="store_true")
     a = ap.parse_args()
