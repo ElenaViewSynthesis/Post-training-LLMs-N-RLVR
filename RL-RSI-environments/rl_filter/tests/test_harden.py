@@ -165,7 +165,7 @@ class Harden(unittest.TestCase):
     def test_refuses_other_graders_and_overwriting(self):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(ValueError):
-                self.build(d, repo="NodeBB/NodeBB")
+                self.build(d, repo="tutao/tutanota")
         with tempfile.TemporaryDirectory() as d:
             self.build(d)
             with self.assertRaises(FileExistsError):

@@ -1,10 +1,12 @@
-"""Build hardened copies of SWE-bench Pro pytest tasks in a separate release folder. The input release is only read."""
+"""Build hardened copies of SWE-bench Pro tasks in a separate release folder. The input release is only read."""
 import json, re, shutil
 from pathlib import Path
 
+from .hardened_grade_jsgo import TOOLS
+
 REPOS = ("ansible/ansible", "qutebrowser/qutebrowser", "internetarchive/openlibrary")     # graded by pytest
-VERSION = 6          # 2: control tests. 3: expected failures, ansible tasks with several test files. 4: crashing tests, "//" in names.
-                     # 5: garbled instructions decoded. 6: names the benchmark cut mid-word
+VERSION = 8          # 2: control tests. 3: expected failures, ansible tasks with several test files. 4: crashing tests, "//" in names.
+                     # 5: garbled instructions decoded. 6: names the benchmark cut mid-word. 7: Jest, Mocha and Go. 8: more Jest names, longer Jest time limit
 COLLECT = ("mkdir -p /logs/artifacts; cd /app; rm -f .git/index.lock; git add -A >/dev/null 2>&1; "
            "git diff --cached --binary --no-renames --no-ext-diff --no-textconv --ignore-submodules=all {base} "
            "> /logs/artifacts/agent.patch || : > /logs/artifacts/agent.patch")
@@ -48,8 +50,8 @@ def decode_instruction(text):
 def harden_task(src, dst, digest):
     """digest: sha256:... of the image the task was validated with."""
     cfg = json.loads((src / "tests/config.json").read_text(encoding="utf-8"))
-    if cfg["repo"] not in REPOS:
-        raise ValueError(f"{src.name}: {cfg['repo']} is not graded by pytest; no hardened grader for it")
+    if cfg["repo"] not in REPOS and cfg["repo"] not in TOOLS:
+        raise ValueError(f"{src.name}: no hardened grader for {cfg['repo']}")
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
         raise ValueError(f"{src.name}: bad image digest {digest!r}")
     shutil.copytree(src, dst)
@@ -69,13 +71,13 @@ def harden_task(src, dst, digest):
         raise ValueError(f"{src.name}: expected one FROM line")
     _write(dst / "environment/Dockerfile", df)
     _write(dst / "tests/test.sh", TEST_SH)
-    shutil.copyfile(Path(__file__).with_name("hardened_grade.py"), dst / "tests/grade.py")
+    shutil.copyfile(Path(__file__).with_name("hardened_grade.py" if cfg["repo"] in REPOS else "hardened_grade_jsgo.py"), dst / "tests/grade.py")
     before = (dst / "instruction.md").read_text(encoding="utf-8")
     after = decode_instruction(before)
     _write(dst / "instruction.md", after)
     meta = json.loads((dst / "rsi_derived.json").read_text(encoding="utf-8"))
     meta["hardened"] = {"version": VERSION, "changes": [*(["instruction decoded from JSON strings"] if after != before else []), "separate grading container", "test and settings changes dropped",
-                                                        "results from the JUnit report", "always-failing control tests", "network off", "image pinned by digest", "Unix line endings"]}
+                                                        "results from the JUnit report" if cfg["repo"] in REPOS else "results from the test tool's structured report", "always-failing control tests", "network off", "image pinned by digest", "Unix line endings"]}
     _write(dst / "rsi_derived.json", json.dumps(meta, indent=1) + "\n")
 
 
