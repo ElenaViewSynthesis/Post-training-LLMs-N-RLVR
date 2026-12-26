@@ -44,7 +44,10 @@ def collect(jobs, plan_path):
     rows = []
     for record in sorted(Path(jobs).glob("*/rl_filter_run.json")):
         run = json.loads(record.read_text(encoding="utf-8"))
-        p, job = plan[run["plan_id"]], record.parent
+        p, job = plan.get(run["plan_id"]), record.parent
+        if p is None:                            # e.g. listed as flaky since it ran
+            print(f"skip {run['plan_id']}: no longer in the plan")
+            continue
         trials = sorted(x.parent for x in job.glob("*/config.json"))
         row = {"check": p["check"], "variant": p["variant"], "harness_config": run["harness_config"],
                "image_digest": run["image_digest"], "evidence": job.as_posix()}

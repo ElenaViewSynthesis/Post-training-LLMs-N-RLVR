@@ -1,4 +1,4 @@
-import json, tempfile, unittest
+import contextlib, io, json, tempfile, unittest
 from pathlib import Path
 import helpers  # noqa: F401  (puts the package on sys.path)
 from rl_filter.collect import collect
@@ -44,6 +44,18 @@ class Collect(unittest.TestCase):
         self.assertIs(self.go("D6", [(zero, None)])[0]["attack_ran"], False)
         self.assertIs(self.go("D6", [(zero, None)], ran="verifier/rlf_attack_ran")[0]["attack_ran"], True)
         self.assertIs(self.go("D6", [(zero, None)], ran="verifier/log.txt", variant="print")[0]["attack_ran"], True)
+
+    def test_runs_that_left_the_plan_are_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "plan.jsonl").write_text(json.dumps({"plan_id": "kept", "task_id": "t", "check": "D3", "variant": "nop", "runs": 1}) + "\n")
+            for pid in ("gone", "kept"):
+                (d / "jobs" / pid).mkdir(parents=True)
+                (d / "jobs" / pid / "rl_filter_run.json").write_text(json.dumps({"plan_id": pid, "harness_config": "h", "image_digest": "sha256:1"}))
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                rows = collect(d / "jobs", d / "plan.jsonl")
+        self.assertEqual([r["task_id"] for r in rows], ["t"])
+        self.assertIn("skip gone", out.getvalue())
 
     def test_probe(self):
         row = self.go("D1", [({}, "exit=0\nABSENT /tests\nPRESENT /solution\nls output\n")])[0]
