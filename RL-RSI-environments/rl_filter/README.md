@@ -260,6 +260,25 @@ Results on 2026-12-26 with published images, on Docker 28.3.3 for Linux on Modal
 * **Built images:** checked on one task per Python repo (24 runs).
 * **Not tested:** macOS, WSL 2, a real model and training.
 
+## GPU logistics
+
+Building, hardening and checking tasks needs no GPUs. Training a model on them does. Nothing below has been run yet:
+
+| Stage | GPUs | Time | GPU or API cost | Task containers |
+|---|---|---:|---:|---:|
+| Trial with INTELLECT-4 through its API, 20 tasks | None | A few hours | $17 | $10 |
+| Smoke test of the training setup, 2 tasks | 2x H100 | 2 h | $17 | under $5 |
+| Baseline of Qwen3-8B, 161 tasks | 1x H100 | 4 h | $17 | $77 |
+| Pilot training of Qwen3-8B, 50 steps | 4x H100 | 12 h | $206 | $190 |
+| **Total** | | | **$257** | **about $280** |
+
+* **Estimates, at Modal's prices on 2026-12-26.** The length of an attempt is a guess until the trial has measured it.
+* **Where:** `verifiers` starts the task containers on its own machine, so a rented GPU server with Docker is the simplest choice. Its containers then cost nothing extra.
+* **Server for the pilot:** 4x H100 with 80 GB each, x86-64, at least 64 CPU cores, 256 GB of memory and 1 TB of disk. The 161 task images are 219 GB to download.
+* **INTELLECT-4** is used through its API ($0.10 per million input tokens, $0.40 per million output tokens). Hosting it takes 4x B200, about $30 an hour.
+
+The conditions for each stage, the cost rules and the open decisions are in [NEXT_STEPS.md](../docs/NEXT_STEPS.md).
+
 ## Limits
 
 * Rows with `needs_manual_script: true` have no generated attack. Such a task can't become READY until someone writes the script and records the result.
