@@ -1,0 +1,71 @@
+import json, sys, tempfile, tomllib, unittest
+from pathlib import Path
+from helpers import P, ROOT, V, clean_files, make_release
+sys.path.insert(0, str(ROOT / "tools"))
+import run_verifiers as rv
+
+BASE = "c" * 40
+
+
+def run(**kw):
+    saw = {"network_before": ["direct open", "proxy open"], "network_during": ["direct blocked", "proxy blocked"], "look": [f"head {BASE}", "changes 0"]}
+    return {"name": "x", "reward": 1.0, "grader": "", "errors": [], "saw": saw | kw.pop("saw", {})} | kw
+
+
+class RunVerifiers(unittest.TestCase):
+    def test_a_copy_only_gains_the_image_line(self):
+        with tempfile.TemporaryDirectory() as d:
+            task = make_release(d, {P: clean_files(P)}) / "harbor" / P
+            before = (task / "task.toml").read_text(encoding="utf-8")
+            image = rv.published_image(task)
+            copy = rv.copy_task(task, Path(d) / "copy", image)
+            after = (copy / "task.toml").read_text(encoding="utf-8")
+            self.assertEqual(tomllib.loads(after)["environment"], {"docker_image": "img/x@sha256:" + "a" * 64, "cpus": 1})
+            self.assertEqual([l for l in after.splitlines() if not l.startswith("docker_image")], before.splitlines())
+            self.assertEqual((task / "task.toml").read_text(encoding="utf-8"), before)
+            for f in ("solution/solve.sh", "tests/test.sh", "instruction.md"):
+                self.assertEqual((copy / f).read_bytes(), (task / f).read_bytes())
+            with self.assertRaises(ValueError):
+                rv.copy_task(copy, Path(d) / "twice", image)
+
+    def test_published_image_must_be_pinned_and_a_built_one_follows_its_dockerfile(self):
+        with tempfile.TemporaryDirectory() as d:
+            harbor = make_release(d, {P: clean_files(P), V: clean_files(V, pinned=False)}) / "harbor"
+            with self.assertRaises(ValueError):
+                rv.published_image(harbor / V)
+            first = rv.built_image(harbor / P)
+            (harbor / P / "environment/Dockerfile").write_text("FROM img/y\n", encoding="utf-8")
+            self.assertNotEqual(first, rv.built_image(harbor / P))
+            self.assertRegex(first, rf"^rsi/{P}:[0-9a-f]{{12}}$")
+
+    def test_checks_come_from_the_plan(self):
+        row = lambda check, variant, rewards, script=None, manual=False, task=P: {"task_id": task, "plan_id": f"{task}.{check}.{variant}", "check": check, "runs": len(rewards),
+                                                                              "expected": {"rewards": rewards}, "script": script, "needs_manual_script": manual}
+        rows = [row("D2", "oracle", [1, 1]), row("D3", "nop", [0]), row("D4", "edit", [0], "edit"), row("D4", "commit", [0], None, True), row("D5", "offline", [1]), row("D6", "print", [0], "spoof", task=V)]
+        found = rv.checks(rows, P)
+        self.assertEqual([(n.removeprefix(P + "."), e) for n, _, e in found], [("D2.oracle.1", 1), ("D2.oracle.2", 1), ("D3.nop", 0), ("D4.edit", 0), ("planted-reward", 0)])
+        self.assertEqual([s for _, s, _ in found][:4], [None, None, "#!/bin/bash\n", "edit"])
+        with self.assertRaises(ValueError):
+            rv.checks(rows, "unknown")
+
+    def test_a_run_is_only_right_with_the_right_reward_and_proven_isolation(self):
+        self.assertEqual(rv.judge(run(), 1, BASE), [])
+        wrong = [run(reward=0.0), run(reward=None, errors=["TaskError: x"]), run(saw={"look": ["head " + "d" * 40, "changes 0"]}), run(saw={"look": [f"head {BASE}", "changed ?? a", "changes 1"]}),
+                 run(saw={"look": [f"head {BASE}", "visible /tests", "changes 0"]}), run(saw={"network_during": ["direct blocked", "proxy open"]}),
+                 run(saw={"network_before": ["direct blocked", "proxy blocked"]}), run() | {"saw": None}]
+        for w in wrong:
+            self.assertTrue(rv.judge(w, 1, BASE), w)
+
+    def test_traces_are_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            trace = {"task": {"data": {"name": "t"}}, "rewards": {"reward": {"score": 1.0}}, "errors": [], "info": {"stand_in": {"look": []}, "scoring_diagnostics": {"harbor": {"stdout": "noise\n1 all required tests passed {}\n"}}}}
+            failed = {"task": {"data": {"name": "u"}}, "rewards": {}, "errors": [{"type": "TaskError", "message": "no"}], "info": {}}
+            p = Path(d) / "traces.jsonl"
+            p.write_text(json.dumps({"traces": [trace]}) + "\n" + json.dumps({"traces": [failed]}) + "\n", encoding="utf-8")
+            a, b = rv.read_traces(p)
+            self.assertEqual((a["name"], a["reward"], a["grader"], a["errors"]), ("t", 1.0, "1 all required tests passed {}", []))
+            self.assertEqual((b["reward"], b["saw"], b["errors"]), (None, None, ["TaskError: no"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
