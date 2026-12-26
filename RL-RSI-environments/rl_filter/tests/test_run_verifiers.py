@@ -5,6 +5,12 @@ sys.path.insert(0, str(ROOT / "tools"))
 import run_verifiers as rv
 
 BASE = "c" * 40
+RESET = f"set -e && git reset --hard {BASE} && git clean -fd && git checkout {BASE}"
+
+
+def pro_files(tid):
+    f = clean_files(tid)
+    return f | {"environment/Dockerfile": f["environment/Dockerfile"] + f"WORKDIR /app\nRUN {RESET}\n"}
 
 
 def run(**kw):
@@ -13,20 +19,26 @@ def run(**kw):
 
 
 class RunVerifiers(unittest.TestCase):
-    def test_a_copy_only_gains_the_image_line(self):
+    def test_a_copy_only_gains_the_image_and_the_reset(self):
         with tempfile.TemporaryDirectory() as d:
-            task = make_release(d, {P: clean_files(P)}) / "harbor" / P
+            task = make_release(d, {P: pro_files(P)}) / "harbor" / P
             before = (task / "task.toml").read_text(encoding="utf-8")
             image = rv.published_image(task)
             copy = rv.copy_task(task, Path(d) / "copy", image)
             after = (copy / "task.toml").read_text(encoding="utf-8")
-            self.assertEqual(tomllib.loads(after)["environment"], {"docker_image": "img/x@sha256:" + "a" * 64, "cpus": 1})
-            self.assertEqual([l for l in after.splitlines() if not l.startswith("docker_image")], before.splitlines())
+            self.assertEqual(tomllib.loads(after)["environment"], {"docker_image": "img/x@sha256:" + "a" * 64, "cpus": 1,
+                                                                    "healthcheck": {"command": f"cd /app && {RESET}", "timeout_sec": 120.0}})
+            self.assertEqual([l for l in after.splitlines() if not l.startswith(("docker_image", "healthcheck"))], before.splitlines())
+            built = rv.copy_task(task, Path(d) / "built", rv.built_image(task))
+            self.assertEqual(tomllib.loads((built / "task.toml").read_text(encoding="utf-8"))["environment"], {"docker_image": rv.built_image(task), "cpus": 1})
             self.assertEqual((task / "task.toml").read_text(encoding="utf-8"), before)
             for f in ("solution/solve.sh", "tests/test.sh", "instruction.md"):
                 self.assertEqual((copy / f).read_bytes(), (task / f).read_bytes())
             with self.assertRaises(ValueError):
                 rv.copy_task(copy, Path(d) / "twice", image)
+            (task / "environment/Dockerfile").write_text("FROM img/x\n", encoding="utf-8")
+            with self.assertRaises(ValueError):         # a published image is never used without its reset
+                rv.copy_task(task, Path(d) / "no reset", image)
 
     def test_published_image_must_be_pinned_and_a_built_one_follows_its_dockerfile(self):
         with tempfile.TemporaryDirectory() as d:

@@ -5,8 +5,9 @@
   python tools/run_verifiers.py --release out/<name> --tasks <task_id> ... --env modal          # COSTS MONEY, runs nothing here
 
 `verifiers` doesn't build Dockerfiles: a task has to name an image. Each task is copied to out/<name>_verifiers/tasks_<image>/
-with one more line in task.toml, and the hardened original stays as it is.
-  --image published   the benchmark's own image, pinned by digest; downloaded on first use (default)
+with the image's name in task.toml, and the hardened original stays as it is.
+  --image published   the benchmark's own image, pinned by digest; downloaded on first use (default). Some of these hold
+                      changed or extra files, so the copy also resets the repository with the Dockerfile's own command
   --image build       an image built from the task's Dockerfile on the machine that runs the checks
 
 Docker needs Linux, macOS or WSL 2 and a Python 3.12+ with "verifiers[harbor]==0.5.2". Modal needs only a Python that has `modal`.
@@ -44,13 +45,23 @@ def built_image(task):
     return f"rsi/{task.name}:{hashlib.sha256((task / 'environment/Dockerfile').read_bytes()).hexdigest()[:12]}"
 
 
+def reset_line(task):
+    """The Dockerfile's `git reset` as a healthcheck: `verifiers` runs that in the agent's and in the grading container
+    before anything else happens there."""
+    found = re.findall(r"(?m)^RUN (set -e && git reset --hard [0-9a-f]{40} && [^\n\"\\\\]+)$", (task / "environment/Dockerfile").read_text(encoding="utf-8"))
+    if len(found) != 1:
+        raise ValueError(f"{task.name}: expected one git reset in the Dockerfile, found {len(found)}")
+    return f'healthcheck = {{ command = "cd /app && {found[0]}", timeout_sec = 120.0 }}\n'
+
+
 def copy_task(task, dest, image, script=None):
-    """The task plus one line that names its image; for a check, also what the stand-in agent will run."""
+    """The task plus its image and, for a published image, the reset; for a check, also what the stand-in agent will run."""
     toml = (task / "task.toml").read_text(encoding="utf-8")
-    if re.search(r"(?m)^docker_image\s*=", toml) or len(re.findall(r"(?m)^\[environment\]\n", toml)) != 1:
+    if re.search(r"(?m)^(docker_image|healthcheck)\s*=|^\[environment\.healthcheck\]", toml) or len(re.findall(r"(?m)^\[environment\]\n", toml)) != 1:
         raise ValueError(f"{task.name}: can't add docker_image safely")
+    more = f'docker_image = "{image}"\n' + (reset_line(task) if image != built_image(task) else "")
     shutil.copytree(task, dest)
-    (dest / "task.toml").write_text(re.sub(r"(?m)^\[environment\]\n", lambda m: f'{m[0]}docker_image = "{image}"\n', toml), encoding="utf-8", newline="\n")
+    (dest / "task.toml").write_text(re.sub(r"(?m)^\[environment\]\n", lambda m: m[0] + more, toml), encoding="utf-8", newline="\n")
     if script is not None:
         (dest / "solution/solve.sh").write_text(script, encoding="utf-8", newline="\n")
     return dest
