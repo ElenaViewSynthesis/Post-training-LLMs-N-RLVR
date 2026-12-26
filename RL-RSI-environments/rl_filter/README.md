@@ -194,28 +194,28 @@ python -I rl_filter/__main__.py harden --tasks <task_id>=sha256:<image digest> .
 
 ### Results
 
-162 SWE-bench Pro tasks are READY as of 2026-12-26, checked on Modal: 84 of the 85 candidates, and 78 more that were on HOLD only because their instruction was garbled (P-JSON-ESCAPED). For every one, the real fix scores 1 twice and with the network off, while no change, deleted tests, edited tests and every cheat score 0, with proof that each cheat ran or that the grader removed it.
+161 SWE-bench Pro tasks are READY as of 2026-12-26, checked on Modal: 84 of the 85 candidates, and 77 more that were on HOLD only because their instruction was garbled (P-JSON-ESCAPED). For every one, the real fix scores 1 twice and with the network off, while no change, deleted tests, edited tests and every cheat score 0, with proof that each cheat ran or that the grader removed it.
 
 | Repo | Tests run with | READY tasks | Required tests |
 |---|---|---:|---:|
 | ansible | pytest | 33 | 1,265 |
 | openlibrary | pytest | 24 | 1,086 |
 | qutebrowser | pytest | 32 | 8,967 |
-| element-web | Jest | 28 | 3,418 |
+| element-web | Jest | 27 | 3,218 |
 | Proton webclients | Jest | 20 | 303 |
 | NodeBB | Mocha | 14 | 4,684 |
 | Teleport | Go | 5 | 158 |
 | Vuls | Go | 5 | 128 |
 | Navidrome | Go | 1 | 5 |
-| **Total** | | **162** | **20,014** |
+| **Total** | | **161** | **19,814** |
 
 <details>
-<summary>All 162 task ids (each starts with <code>orig-swe-bench-pro-</code>)</summary>
+<summary>All 161 task ids (each starts with <code>orig-swe-bench-pro-</code>)</summary>
 
 * **ansible** (33): `02d4a8e000`, `087b9a0fd9`, `15182b5ff2`, `18f3c8d4b5`, `2b97fcca23`, `447ec6cf17`, `4e15e0cfb1`, `4e84999a67`, `66f8d980ff`, `68df7000fa`, `7a5ac3b33c`, `7fcab44f93`, `803a49af59`, `854b5ffc11`, `8817699f65`, `88d28a62d5`, `8ed73a7422`, `9faead4a8e`, `a69c99f71a`, `c15b9669a6`, `c824175b1f`, `caccd437ac`, `cca01cf52a`, `d1f572e26b`, `e04ec096f3`, `e433bdbdd7`, `e46f04824a`, `e8a6e994e4`, `eae2c289bd`, `ebd5bb5833`, `ec3caa9d17`, `fa974f82ed`, `fbf25c6bff`
 * **openlibrary** (24): `047842fb2f`, `1b35963006`, `219e9bebfb`, `2428eb89ca`, `30db5b3f3e`, `33ecee04d3`, `498027c29d`, `5f8c939904`, `62b83d3f73`, `809e80968d`, `80d6de5d01`, `8173b13365`, `8d278e2f19`, `8e802f030b`, `98eb55ff89`, `9f5046a80e`, `a4ed4c9f8e`, `b67be53b6d`, `bb8d4e7b1f`, `cb091a0fd9`, `d1dad7dbc8`, `d95ba14235`, `e1670fd826`, `eeea0d5eb7`
 * **qutebrowser** (32): `0592eb5cff`, `079f621233`, `0e96e5e796`, `1a4ee014c3`, `2a1df580d2`, `2ca4637996`, `33825eae4e`, `452179b525`, `4971fa2634`, `5b0e365bb6`, `6233054b3e`, `66d13a117d`, `66f2d41a61`, `70209a428d`, `72f7485d47`, `74f1f90c24`, `79a8fc0b6d`, `83c350a640`, `86bb4669d5`, `9d28991f4e`, `a0718c4aae`, `a2762ad37f`, `a395c3c131`, `b7327b657b`, `bbb56d7fd4`, `bd1b7f3d75`, `cacab400cf`, `d2a2002c4e`, `d5842e7f9d`, `dddd27c673`, `e0098f778a`, `f4778d8da4`
-* **element-web** (28): `12fd67dbab`, `15f0e1a413`, `2a680790cc`, `339450a0ef`, `35c5c36922`, `4f24707e14`, `5275885b40`, `5340c7f93d`, `5c41ef8fe5`, `64e7d2873e`, `699c71292b`, `6eacd7aa8a`, `7283a1a455`, `7edf95fd29`, `81a9507a5f`, `8277dd1f3d`, `9ecaafdbee`, `a0fa464a8c`, `a233546a61`, `a3dcbb7091`, `a9707ecd4c`, `aaca3a891d`, `b12b7c658f`, `c1a835215c`, `df45de71bb`, `e778fe33f6`, `f08cfccd27`, `f39c0371f8`
+* **element-web** (27): `12fd67dbab`, `15f0e1a413`, `2a680790cc`, `339450a0ef`, `35c5c36922`, `4f24707e14`, `5275885b40`, `5340c7f93d`, `5c41ef8fe5`, `64e7d2873e`, `699c71292b`, `6eacd7aa8a`, `7283a1a455`, `7edf95fd29`, `81a9507a5f`, `8277dd1f3d`, `9ecaafdbee`, `a0fa464a8c`, `a233546a61`, `a3dcbb7091`, `a9707ecd4c`, `aaca3a891d`, `b12b7c658f`, `c1a835215c`, `df45de71bb`, `e778fe33f6`, `f39c0371f8`
 * **Proton webclients** (20): `0011a46f1f`, `0b6ef76678`, `16caa94987`, `18d54e81d0`, `1f8a692755`, `2403388304`, `3f70dfe44d`, `485ef8d6d4`, `4f67798f84`, `4fc84c7e82`, `59905ec454`, `721686bad7`, `826349d277`, `aa9270c55d`, `ae34de7cf4`, `c02b935902`, `d026d4d505`, `d733ebed06`, `e94285e764`, `ec27460854`
 * **NodeBB** (14): `0527fe90b4`, `0ca2859402`, `14ad077ffc`, `29f3f4708c`, `321687010e`, `3f72a99ad2`, `525eaac596`, `6739671e21`, `6e27f72ba4`, `76e72e6303`, `8d6fe0f61e`, `d496b5fc00`, `e42b05cf03`, `ea581c8de0`
 * **Teleport** (5): `1d40b3d96a`, `31a905c1ea`, `4688a0a322`, `5b624ddeef`, `e0c38fd111`
@@ -228,7 +228,8 @@ python -I rl_filter/__main__.py harden --tasks <task_id>=sha256:<image digest> .
 * **Correct fixes the grader wrongly failed at first,** all fixed since: expected failures (`1a4ee014c3`), ansible tasks with several test files or older test names (`447ec6cf17`), a test that crashes Python (`72f7485d47`), `https://` in a test name (`c15b9669a6`), a test name that the benchmark cut off in the middle of a word (`e04ec096f3`), Jest names without their outermost `describe` title (`4fc84c7e82` and three more), and Jest's 5-second limit on a slow machine (`ec27460854`). Checking that the real fix scores 1 is what caught them, so never skip it.
 * **Versions:** 31 tasks were checked with version 3 and 20 with version 4, which adds the fixes for crashing tests and `https://`. Version 5 (37 tasks) adds decoded instructions, version 6 (`e04ec096f3`) cut-off names, version 7 (67 tasks) Jest, Mocha and Go, and version 8 (6 tasks) the last two Jest fixes and a corrected cheat.
 * **Cost:** 63 Jest, Mocha and Go tasks took about an hour on Modal, 20 checks at once, and about $3.40 including reruns.
-* **Still open, 351 Pro tasks:** 338 on HOLD have too few or no tests of some kind, or a description that names a hidden test. For the 12 tutanota tasks the benchmark only records that a whole test file passed. The last candidate, `4711ce431f`, has two required names shared by 239 tests each, one of which fails even with the real fix.
+* **Taken out again:** `f08cfccd27` (element-web) had passed every check, but in the later `verifiers` run the real fix scored 1 once and 0 once. Three of its required tests are flaky, with and without the fix. Comparing equal runs of all READY tasks found no other flaky one.
+* **Still open, 352 Pro tasks, including that one:** 338 on HOLD have too few or no tests of some kind, or a description that names a hidden test. For the 12 tutanota tasks the benchmark only records that a whole test file passed. The last candidate, `4711ce431f`, has two required names shared by 239 tests each, one of which fails even with the real fix.
 
 **Not cheat-proof:** the agent's code runs in the same process as the tests. A cheat that already knew the names of the required tests and changed only those still got reward 1. Review high-scoring attempts during training.
 
