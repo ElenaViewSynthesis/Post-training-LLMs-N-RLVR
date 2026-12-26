@@ -1,5 +1,6 @@
-import json, sys, tempfile, tomllib, unittest
+import contextlib, io, json, os, sys, tempfile, tomllib, unittest
 from pathlib import Path
+from unittest import mock
 from helpers import P, ROOT, V, clean_files, make_release
 sys.path.insert(0, str(ROOT / "tools"))
 import run_verifiers as rv
@@ -67,6 +68,41 @@ class RunVerifiers(unittest.TestCase):
                  run(saw={"network_before": ["direct blocked", "proxy blocked"]}), run() | {"saw": None}]
         for w in wrong:
             self.assertTrue(rv.judge(w, 1, BASE), w)
+
+    def test_results_are_added_to_the_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "results.json"
+            rv.save(p, [{"name": "t2.D3.nop", "reward": 1}, {"name": "t2.gone", "reward": 0}])
+            rv.save(p, [{"name": "t1.D3.nop", "reward": 0}])
+            rv.save(p, [{"name": "t2.D3.nop", "reward": 0}])
+            self.assertEqual(json.loads(p.read_text(encoding="utf-8")), [{"name": "t1.D3.nop", "reward": 0}, {"name": "t2.D3.nop", "reward": 0}])
+
+    def test_one_failing_machine_does_not_lose_the_others(self):
+        with tempfile.TemporaryDirectory() as d:
+            other = P[:-1] + "9"
+            release = make_release(d, {P: pro_files(P), other: pro_files(other)})
+            here, seen = os.getcwd(), []
+
+            def machine(a, tasks, rows):
+                seen.append([t.name for t in tasks])
+                if tasks[0].name == other:
+                    raise RuntimeError("machine lost")
+                return [{"name": f"{t.name}.D3.nop", "reward": 0.0, "problems": []} for t in tasks]
+            os.chdir(d)
+            try:
+                (Path("out/release")).parent.mkdir()
+                release.rename("out/release")
+                Path("out/rl_filter").mkdir()
+                Path("out/rl_filter/run_plan.jsonl").write_text("", encoding="utf-8")
+                with mock.patch.object(rv, "run_modal", machine), mock.patch.object(sys, "argv", ["x", "--release", "out/release", "--env", "modal", "--machines", "5", "--tasks", P, other]), \
+                        contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as stop:
+                    rv.main()
+                kept = json.loads(Path("out/release_verifiers/results_modal_published.json").read_text(encoding="utf-8"))
+            finally:
+                os.chdir(here)
+            self.assertEqual(sorted(seen), sorted([[P], [other]]))
+            self.assertEqual([r["name"] for r in kept], [f"{P}.D3.nop"])
+            self.assertIn("1 tasks have no results", str(stop.exception))
 
     def test_traces_are_read(self):
         with tempfile.TemporaryDirectory() as d:

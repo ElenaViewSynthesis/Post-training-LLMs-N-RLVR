@@ -3,6 +3,7 @@
   python tools/run_verifiers.py --release out/<name> --tasks <task_id> ... --prepare-only       # no containers
   python tools/run_verifiers.py --release out/<name> --tasks <task_id> ... --parallel 2         # STARTS CONTAINERS on local Docker
   python tools/run_verifiers.py --release out/<name> --tasks <task_id> ... --env modal          # COSTS MONEY, runs nothing here
+                                [--parallel 6 --machines 4]      # each machine stops after 30 minutes: about 10 tasks per machine
 
 `verifiers` doesn't build Dockerfiles: a task has to name an image. Each task is copied to out/<name>_verifiers/tasks_<image>/
 with the image's name in task.toml, and the hardened original stays as it is.
@@ -12,9 +13,9 @@ with the image's name in task.toml, and the hardened original stays as it is.
 
 Docker needs Linux, macOS or WSL 2 and a Python 3.12+ with "verifiers[harbor]==0.5.2". Modal needs only a Python that has `modal`.
 The checks use a stand-in agent, not a model: the real fix twice, no change, and every cheat in the plan (made by
-`rl_filter filter --release out/<name>`). Results: out/<name>_verifiers/results_<env>_<image>.json
+`rl_filter filter --release out/<name>`). Results are added to out/<name>_verifiers/results_<env>_<image>.json
 """
-import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -148,6 +149,14 @@ def run_docker(a, tasks, rows, out):
     return [{"expected": e, "problems": judge(r, e, base), **r} for name, (e, base) in expected.items() for r in [done.get(name, {"name": name, **missing})]]
 
 
+def save(path, results):
+    """Add results to the file: tasks that ran again are replaced, all others stay."""
+    task = lambda r: r["name"].split(".")[0]
+    new = {task(r) for r in results}
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    path.write_text(json.dumps(sorted([r for r in old if task(r) not in new] + results, key=lambda r: r["name"]), indent=1), encoding="utf-8")
+
+
 START = """iptables -nL >/dev/null 2>&1 || update-alternatives --set iptables /usr/sbin/iptables-legacy >/dev/null
 dockerd >/tmp/dockerd.log 2>&1 &
 for i in $(seq 60); do docker version >/dev/null 2>&1 && break; sleep 1; done
@@ -172,10 +181,11 @@ def run_modal(a, tasks, rows):
             shutil.copytree(t, work / "out" / Path(a.release).name / "harbor" / t.name)
         plan = work / paths(a.release)[0] / "run_plan.jsonl"
         plan.parent.mkdir(parents=True)
-        plan.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
-        args = ["--release", a.release, "--image", a.image, "--parallel", str(a.parallel), "--tasks", *a.tasks]
+        plan.write_text("".join(json.dumps(r) + "\n" for r in rows if r["task_id"] in {t.name for t in tasks}), encoding="utf-8")
+        args = ["--release", a.release, "--image", a.image, "--parallel", str(a.parallel), "--tasks", *(t.name for t in tasks)]
         sandbox = modal.Sandbox.create("bash", "-c", START, "start", *args, app=modal.App.lookup("rsi-checks", create_if_missing=True), runtime="vm", workdir="/work",
                                        image=image.add_local_dir(work, "/work", copy=True), cpu=a.parallel, memory=4096 * a.parallel, timeout=MODAL_LIMIT_SEC)
+    print(f"Modal machine {sandbox.object_id}: {len(tasks)} tasks", flush=True)
     try:
         results = None
         for line in sandbox.stdout:
@@ -184,7 +194,7 @@ def run_modal(a, tasks, rows):
             else:
                 print(line, end="", flush=True)
         if results is None:
-            sys.exit("no results from Modal: " + sandbox.stderr.read()[-3000:])
+            raise RuntimeError(f"no results from Modal machine {sandbox.object_id}: " + sandbox.stderr.read()[-3000:])
         return results
     finally:
         sandbox.terminate()
@@ -197,6 +207,7 @@ def main():
     ap.add_argument("--image", choices=["published", "build"], default="published")
     ap.add_argument("--env", choices=["docker", "modal"], default="docker")
     ap.add_argument("--parallel", type=int, default=2, help="runs at once, about 4 GB of memory each")
+    ap.add_argument("--machines", type=int, default=1, help="Modal machines to split the tasks over, each with --parallel CPUs")
     ap.add_argument("--prepare-only", action="store_true")
     a = ap.parse_args()
     tasks, out = [Path(a.release) / "harbor" / t for t in a.tasks], Path(f"out/{Path(a.release).name}_verifiers")
@@ -211,15 +222,30 @@ def main():
         print(f"{len(tasks)} tasks for verifiers in {copies}", flush=True)
     if a.prepare_only:
         return
-    rows = [r for r in map(json.loads, open(f"{paths(a.release)[0]}/run_plan.jsonl", encoding="utf-8")) if r["task_id"] in a.tasks]
-    results = run_modal(a, tasks, rows) if a.env == "modal" else run_docker(a, tasks, rows, out)
-    (out / f"results_{a.env}_{a.image}.json").write_text(json.dumps(results, indent=1), encoding="utf-8")
+    with open(f"{paths(a.release)[0]}/run_plan.jsonl", encoding="utf-8") as f:
+        rows = [r for r in map(json.loads, f) if r["task_id"] in a.tasks]
     if remote:
-        return print(MARK + json.dumps(results), flush=True)
-    for r in results:
-        print(f"{'ok  ' if not r['problems'] else 'FAIL'} {r['name']}: reward {r['reward']}", *r["problems"], sep="\n       " if r["problems"] else "")
-    if failed := sum(bool(r["problems"]) for r in results):
-        sys.exit(f"{failed} of {len(results)} runs are not as expected")
+        return print(MARK + json.dumps(run_docker(a, tasks, rows, out)), flush=True)
+    results, lock, file = [], threading.Lock(), out / f"results_{a.env}_{a.image}.json"
+
+    def batch(part):
+        try:
+            found = run_modal(a, part, rows) if a.env == "modal" else run_docker(a, part, rows, out)
+        except Exception as e:      # the other machines carry on
+            return print(f"FAIL no results for {[t.name for t in part]}: {e}", flush=True)
+        with lock:
+            results.extend(found)
+            save(file, found)
+            for r in found:
+                print(f"{'ok  ' if not r['problems'] else 'FAIL'} {r['name']}: reward {r['reward']}", *r["problems"], sep="\n       " if r["problems"] else "", flush=True)
+
+    machines = min(a.machines, len(tasks)) if a.env == "modal" else 1
+    parts = [tasks[n::machines] for n in range(machines)]
+    with ThreadPoolExecutor(len(parts)) as ex:
+        list(ex.map(batch, parts))
+    failed, absent = sum(bool(r["problems"]) for r in results), len(tasks) - len({r["name"].split(".")[0] for r in results})
+    if failed or absent:
+        sys.exit(f"{failed} of {len(results)} runs are not as expected; {absent} tasks have no results")
     print(f"all {len(results)} runs as expected")
 
 
