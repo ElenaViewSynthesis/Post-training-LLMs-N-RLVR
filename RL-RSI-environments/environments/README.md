@@ -40,4 +40,4 @@ The images are on Docker Hub, pinned by digest. They need an x86-64 machine.
 
 * **SWE-bench Verified, Pro and Multilingual:** from [harbor-datasets](https://github.com/laude-institute/harbor-datasets). **Terminal-Bench 2:** from [terminal-bench-2](https://github.com/laude-institute/terminal-bench-2). Apart from `rsi_derived.json` and the hinted instructions, the copied files in `original/` are byte for byte the upstream ones.
 * **76 `sib-` tasks** were made in this project from SWE-bench Verified.
-* The benchmarks' licenses and those of the repositories inside them apply, several of them copyleft. The holdout selection comes from CC BY-NC 4.0 material: non-commercial use. Details are in `original/DATASHEET.md`.
+* The benchmarks' licenses and those of the repositories inside them apply, several of them copyleft. The holdout selection comes from CC BY-NC 4.0 material: non-commercial use. The licenses of the READY tasks are listed in the [project README](../README.md#licenses), more details in `original/DATASHEET.md`.

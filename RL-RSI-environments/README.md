@@ -108,3 +108,20 @@ rsi-upstream bench-derive --sources ../bench/sources.json --out ../out/release \
 `out/release/harbor/` should then hold 1,486 task folders plus `registry.json`. A copy of the built tasks is in [environments/](environments/README.md). The run results and the fetched benchmarks are not committed here.
 
 On Windows (Git Bash), set `MSYS_NO_PATHCONV=1` for the fetch and `PYTHONUTF8=1` for `bench-derive`. Check out the `harbor-datasets` repos in cone mode with a sparse index (`git config index.sparse true`), because that repo contains file names with `:` that Windows rejects.
+
+## Licenses
+
+The tasks contain code, tests and fixes from other projects, so those projects' licenses apply to them. For the 161 READY tasks, at the version each task uses (looked up on 2026-12-27):
+
+| License | READY tasks | Projects |
+|---|---:|---|
+| GPL-3.0 | 105 | ansible, qutebrowser, Proton webclients, NodeBB, Vuls, Navidrome |
+| AGPL-3.0 | 25 | openlibrary (24), element-web (1) |
+| Apache-2.0 | 31 | element-web (26), Teleport (5) |
+
+* **Copyleft:** GPL-3.0 and AGPL-3.0 set conditions for passing on the code, changed or not. Read them before you redistribute these tasks or build on them.
+* **Non-commercial use only:** the material taken from RSIGym and RSIBench-Data, both CC BY-NC 4.0. That includes the selection of holdout tasks and the format of the meta-tasks.
+* **Benchmarks:** SWE-bench and SWE-bench Multilingual are MIT, Terminal-Bench 2 is Apache-2.0. SWE-bench Pro's code repository is MIT, but its dataset page names no license.
+* **The other tasks** in `environments/original/` come from more projects. Check the license of each one you use.
+
+More detail: [environments/original/DATASHEET.md](environments/original/DATASHEET.md) and [rsi-upstream/README.md](rsi-upstream/README.md#licensing).
