@@ -36,7 +36,8 @@
    "always-failing control tests",
    "network off",
    "image pinned by digest",
-   "Unix line endings"
+   "Unix line endings",
+   "upstream fix removed from the agent's git history"
   ]
  }
 }

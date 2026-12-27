@@ -14,7 +14,7 @@ timeout_sec = 3000
 
 [environment]
 docker_image = "jefzda/sweap-images@sha256:8021b025de93afc8a0f78ea7c68d737d396c23d34ae3041eeb977a5af251056e"
-healthcheck = { command = "cd /app && set -e && git reset --hard 1e32ae3ec085dc3ab8611b88b56baf6354fa0762 && git clean -fd && git checkout 1e32ae3ec085dc3ab8611b88b56baf6354fa0762", timeout_sec = 120.0 }
+healthcheck = { command = "{ cd /app && set -e && git reset --hard 1e32ae3ec085dc3ab8611b88b56baf6354fa0762 && git clean -fd && git checkout 1e32ae3ec085dc3ab8611b88b56baf6354fa0762; } || exit 1\nset -e; cd /app\nstate() { git status --porcelain --ignore-submodules=all; }\nbefore=$(state); base=$(git rev-parse HEAD); new=$(mktemp -d)\ngit init -q \"$new\"; git -C \"$new\" fetch -q --depth 1 \"file:///app\" HEAD\nfor d in info modules; do [ ! -d .git/$d ] || { rm -rf \"$new/.git/$d\"; mv .git/$d \"$new/.git/$d\"; }; done\nrm -rf .git; mv \"$new/.git\" .git; rmdir \"$new\"\ngit update-ref --no-deref HEAD \"$base\"; git reset -q\n[ \"$(state)\" = \"$before\" ] || { echo \"the working tree looks different afterwards\"; exit 1; }\ngit add -A -n >/dev/null\ncommits=$(git cat-file --batch-all-objects --batch-check | grep -c ' commit ')\n[ \"$commits\" = 1 ] || { echo \"$commits commits left\"; exit 1; }\n", timeout_sec = 600.0, retries = 1 }
 network_mode = "no-network"
 build_timeout_sec = 1800.0
 cpus = 1
@@ -24,3 +24,11 @@ storage_mb = 10240
 [[verifier.collect]]
 command = "mkdir -p /logs/artifacts; cd /app; rm -f .git/index.lock; git add -A >/dev/null 2>&1; git diff --cached --binary --no-renames --no-ext-diff --no-textconv --ignore-submodules=all 1e32ae3ec085dc3ab8611b88b56baf6354fa0762 > /logs/artifacts/agent.patch || : > /logs/artifacts/agent.patch"
 timeout_sec = 300.0
+
+[verifier.environment]
+healthcheck = { command = "cd /app && set -e && git reset --hard 1e32ae3ec085dc3ab8611b88b56baf6354fa0762 && git clean -fd && git checkout 1e32ae3ec085dc3ab8611b88b56baf6354fa0762", timeout_sec = 600.0, retries = 1 }
+network_mode = "no-network"
+build_timeout_sec = 1800.0
+cpus = 1
+memory_mb = 4096
+storage_mb = 10240

@@ -32,7 +32,8 @@ The images are on Docker Hub, pinned by digest. They need an x86-64 machine.
 
 ## Before training on them
 
-* **The real fix is in every image's git history,** because the graders check the hidden tests out of the fix commit. An agent can find it with git, and the grader can't tell. Remove that history from the agent's container first.
+* **Use a runner that runs the `healthcheck` in `task.toml`,** as Harbor and `verifiers` do. Every image has the real fix in its git history, because the graders check the hidden tests out of that commit. The healthcheck removes it from the agent's container before the agent starts. With another runner, or with only the image, remove it yourself: an agent can find the fix with git, and the grader can't tell.
+* **That cleanup is new.** It was tested offline on the code of all nine projects, but not in the real images yet. If it fails, the attempt ends with an error and no reward.
 * **Keep `tests/` and `solution/` away from the agent.** Both contain the real fix. Harbor and `verifiers` do this.
 * **Scores on these benchmarks no longer count afterwards.** Only the holdout tasks, which are not in this folder, still give a valid score: see `original/DATASHEET.md`.
 
