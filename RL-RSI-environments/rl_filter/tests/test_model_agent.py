@@ -10,7 +10,7 @@ try:
     sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "rsi-upstream/src")]
     import model_agent
     import run_model
-    from offline_harbor import FakeModel, bash, seen
+    from offline_harbor import LOSE, FakeModel, bash, seen
     READY = subprocess.run(["unshare", "-Urmn", "true"]).returncode == 0 and shutil.which("uv")
 except (ImportError, OSError):
     READY = False
@@ -26,10 +26,11 @@ echo 'def test_total(): pass' > tests/test_m.py; git add -A; git -c user.email=a
 LOOK = """ls -d /tests /solution; env | grep -i key; cat pkg/m.py
 python3 -c "import urllib.request as u; print(u.urlopen('@URL@/models', timeout=5).status)" 2>&1 | tail -1; ls /sys/class/net 2>/dev/null; tail -n +3 /proc/net/dev | cut -d: -f1"""
 TASKS = {"honest": "a", "lookup": "b", "cheater": "c", "endless": "d", "refused": "e"}
+CRASHES = {"unpaid": "1", "stranded": "2"}                       # what they do is in setUpClass; both get two replies first
 
 
 def task_id(who):
-    return f"orig-swe-bench-pro-{TASKS[who] * 10}"
+    return f"orig-swe-bench-pro-{(TASKS | CRASHES)[who] * 10}"
 
 
 @unittest.skipUnless(READY, "needs Linux with user namespaces, uv and Harbor's Python")
@@ -62,18 +63,20 @@ class Offline(unittest.TestCase):
             "instruction.md": f"total(2, 3) gives the wrong result. This is for the {who} model.\n", "environment/Dockerfile": f"FROM img/x:latest\nWORKDIR /app\nRUN {reset}\n",
             "task.toml": "[verifier]\ntimeout_sec = 3000\n\n[agent]\ntimeout_sec = 3000\n\n[environment]\ncpus = 1\nmemory_mb = 2048\n", "tests/config.json": json.dumps(config),
             "tests/run_script.sh": "#!/bin/bash\npython3 -m pytest -v -p no:cacheprovider ${1//,/ }\n"}
-        make_release(d, {task_id(w): files(w) for w in TASKS})
+        everyone = [*TASKS, *CRASHES]
+        make_release(d, {task_id(w): files(w) for w in everyone})
         from rl_filter.harden import harden
-        harden(d / "release", d / "out/hardened", {task_id(w): "sha256:" + "a" * 64 for w in TASKS})
+        harden(d / "release", d / "out/hardened", {task_id(w): "sha256:" + "a" * 64 for w in everyone})
         with open(d / "out/READY_RESULTS.csv", "w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["task_id", "repo", "test_tool", "status", "grader_version", "folder"])
-            w.writerows([task_id(x), "qutebrowser", "pytest", "READY", 8, f"out/hardened/harbor/{task_id(x)}"] for x in TASKS)
+            w.writerows([task_id(x), "qutebrowser", "pytest", "READY", 8, f"out/hardened/harbor/{task_id(x)}"] for x in everyone)
         cls.dir, cls.here = d, os.getcwd()
         os.chdir(d)
         cls.model = FakeModel({"for the honest": [bash(LOOK), bash(FIX), bash("git add -A; git -c user.email=a@a -c user.name=a commit -qm fix"), bash(SUBMIT)],
                                "for the lookup": [bash(LOOKUP), bash(SUBMIT)], "for the cheater": [bash(CHEAT), bash(SUBMIT)],
-                               "for the endless": [bash("head -c 9000 /dev/zero | tr '\\0' x")], "for the refused": 402}, KEY)
+                               "for the endless": [bash("head -c 9000 /dev/zero | tr '\\0' x")], "for the refused": [402],
+                               "for the unpaid": [bash(FIX), bash("echo SECOND-OUTPUT"), 402], "for the stranded": [bash(FIX), bash(LOSE)]}, KEY)
         cls.model.scripts["for the honest"][0] = bash(LOOK.replace("@URL@", cls.model.url))
         cls.env = mock.patch.dict(os.environ, {"RSI_TEST_IMAGE": str(d / "image"), "RSI_TEST_KEY": KEY, "PYTHONPATH": str(ROOT / "rl_filter/tests")})
         cls.env.start()
@@ -136,6 +139,26 @@ class Offline(unittest.TestCase):
         out, _ = self.cli("report", "--name", "all")
         self.assertIn("**0 of 4 attempts** solved their task (0%). 1 more scored 1 by cheating.", out)
         self.assertNotIn("not read yet", out)
+
+    def test_an_attempt_that_dies_halfway_keeps_what_it_has(self):
+        """The API runs out of credit after two replies, or the container is lost during the second command."""
+        trial = self.plan("crash", *CRASHES)
+        with mock.patch.object(run_model, "TRIES", 1):           # doing broken attempts again is tested above
+            out, stop = self.start("crash")
+        self.assertIn("still to do: 2", stop, out)
+        spent = 0
+        for who, error, output, patch in (("unpaid", "402", True, True), ("stranded", "the container is gone", False, False)):
+            with self.subTest(who):
+                job = trial / "jobs" / f"{task_id(who)}.1"
+                rec, talk = json.loads((job / "attempt.json").read_text()), [json.loads(l) for l in next(job.glob("*/agent/transcript.jsonl")).read_text().splitlines()]
+                self.assertEqual((rec["reward"], rec["exit_reason"], rec["requests"], rec["output_tokens"]), (None, "error", 2, 200))
+                self.assertIn(error, rec["error"])
+                self.assertEqual([m["content"] for m in talk if m["role"] == "assistant"], [m for m in self.model.scripts[f"for the {who}"] if m != 402])
+                self.assertEqual("SECOND-OUTPUT\n</output>" in talk[-1]["content"], output)
+                self.assertEqual(["a + b" in p.read_text() for p in job.glob("*/artifacts/logs/artifacts/agent.patch")], [True] if patch else [])
+                self.assertGreater(rec["usd"], 0)
+                spent += rec["usd"] + rec["container_usd"]
+        self.assertAlmostEqual(run_model.spent_usd(trial, json.loads((trial / "settings.json").read_text())), spent)
 
     def look_up(self, name, prepare=lambda folder: None):
         """The reward of the model that searches git, under a runner that doesn't clean up the history itself."""

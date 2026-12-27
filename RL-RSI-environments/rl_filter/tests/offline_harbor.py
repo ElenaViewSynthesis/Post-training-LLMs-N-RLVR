@@ -16,8 +16,12 @@ exec /usr/sbin/chroot $n /usr/bin/env -i PATH=/usr/bin:/bin HOME=/root PYTHONPAT
 """
 
 
+LOSE = "echo LOSE-THE-CONTAINER"                # a model that runs this loses its container for good
+
+
 class FolderEnvironment(BaseEnvironment):
     """Starts from a copy of the folder $RSI_TEST_IMAGE, whose subfolders become /app, /opt, ..."""
+    lost = False
 
     @staticmethod
     def type():
@@ -30,7 +34,12 @@ class FolderEnvironment(BaseEnvironment):
     def _validate_definition(self):
         pass
 
+    def check(self):
+        if self.lost:
+            raise RuntimeError("the container is gone")
+
     def at(self, path):
+        self.check()
         p = self.root / str(path).lstrip("/")
         p.parent.mkdir(parents=True, exist_ok=True)
         return p
@@ -57,6 +66,8 @@ class FolderEnvironment(BaseEnvironment):
         shutil.copytree(self.at(source_dir), target_dir, dirs_exist_ok=True)
 
     async def exec(self, command, cwd=None, env=None, timeout_sec=None, user=None):
+        self.lost = self.lost or LOSE in command
+        self.check()
         p = await asyncio.create_subprocess_exec("unshare", "-Urmn", "--pid", "--fork", "--kill-child", "bash", "-c", ENTER, "enter", str(self.root), command, cwd or "",
                                                  stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
         try:
@@ -72,8 +83,8 @@ def bash(cmd):
 
 
 class FakeModel:
-    """An OpenAI-compatible server. `scripts` maps a word in the task's instruction to a list of replies (the last one repeats)
-    or to an HTTP error code."""
+    """An OpenAI-compatible server. `scripts` maps a word in the task's instruction to a list of replies, of which the last one repeats.
+    A number in it is an HTTP error code."""
 
     def __init__(self, scripts, key):
         self.scripts, self.key, self.requests = scripts, key, []
@@ -84,10 +95,11 @@ class FakeModel:
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 outer.requests.append(body)
                 script = next(v for k, v in outer.scripts.items() if k in body["messages"][1]["content"])
-                code = script if isinstance(script, int) else 200 if self.headers["Authorization"] == f"Bearer {outer.key}" else 401
                 turn = sum(m["role"] == "assistant" for m in body["messages"])
+                reply = script[min(turn, len(script) - 1)]
+                code = reply if isinstance(reply, int) else 200 if self.headers["Authorization"] == f"Bearer {outer.key}" else 401
                 out = {"error": {"message": "no"}} if code != 200 else {
-                    "choices": [{"message": {"role": "assistant", "content": script[min(turn, len(script) - 1)], "reasoning": f"thought {turn}"}, "finish_reason": "stop"}],
+                    "choices": [{"message": {"role": "assistant", "content": reply, "reasoning": f"thought {turn}"}, "finish_reason": "stop"}],
                     "usage": {"prompt_tokens": sum(len(m["content"]) for m in body["messages"]) // 3, "completion_tokens": 100}}
                 data = json.dumps(out).encode()
                 self.send_response(code)
@@ -111,4 +123,4 @@ def seen(transcript):
     return "\n".join(json.loads(l)["content"] for l in Path(transcript).read_text(encoding="utf-8").splitlines())
 
 
-__all__ = ["FolderEnvironment", "FakeModel", "bash", "seen"]
+__all__ = ["LOSE", "FolderEnvironment", "FakeModel", "bash", "seen"]
