@@ -6,6 +6,7 @@ from helpers import CFG, ROOT
 
 sys.path.insert(0, str(ROOT / "tools"))
 import publish_environments as pe
+from rl_filter.harden import packed_files
 
 A, B = "orig-swe-bench-pro-000000000a", "orig-swe-bench-pro-000000000b"         # A is READY, B is not
 SCRIPT, CRLF = b"#!/bin/bash\necho hi\n", b"a line from Windows\r\nand another\r\n"
@@ -46,10 +47,11 @@ class Publish(unittest.TestCase):
                                      "metrics": {"image": "img:latest"}, "rules_fired": [{"id": r, "blocking": True} for r in rules]}
         put(out / "rl_filter/decisions.jsonl", "".join(json.dumps(d) + "\n" for d in (decision(A, []), decision(B, ["P-WEAK-F2P"]))))
         put(out / "hard_dynamic/decisions.jsonl", json.dumps({"task_id": A, "status": "READY"}) + "\n")
-        self.task, self.copy = out / "hard/harbor" / A, out / "hard_verifiers/tasks_published" / A
-        for d in (self.task, self.copy):
-            for name, body in {"task.toml": f"{d.parent.name}\n", "environment/Dockerfile": "FROM img@sha256:1\n", "tests/test.sh": "echo hardened\n"}.items():
-                put(d / name, body)
+        self.task, self.packed, self.copy = out / "hard/harbor" / A, out / "ready/harbor" / A, out / "ready_verifiers/tasks_published" / A
+        for name, body in {"task.toml": "[verifier]\nx = 1\n\n[environment]\ncpus = 1\n", "environment/Dockerfile": "FROM img@sha256:1\n", "tests/test.sh": "echo hardened\n",
+                           "rsi_derived.json": {"hardened": {"changes": []}}}.items():
+            put(self.task / name, body)
+        self.pack()
         with open(out / "READY_RESULTS.csv", "w", newline="") as f:
             w = csv.DictWriter(f, ["task_id", "repo", "test_tool", "status", "required_tests", "grader_version", "folder"])
             w.writeheader()
@@ -67,6 +69,12 @@ class Publish(unittest.TestCase):
 
     def checked(self):
         put(self.root / f"out/hard_jobs_modal/{A}.D2.oracle/rl_filter_run.json", {"task_sha256": pe.task_sha(self.task)})
+
+    def pack(self):
+        """What `rl_filter pack` and `run_verifiers.py --prepare-only` make of the checked task."""
+        for name, body in packed_files(self.task).items():
+            put(self.packed / name, body)
+            put(self.copy / name, body + (b"# for verifiers\n" if name == "task.toml" else b""))
 
     def commit(self):
         git(self.clone, "add", "-A")
@@ -97,7 +105,9 @@ class Publish(unittest.TestCase):
         base = f"original/harbor/{A}/"
         self.assertEqual([show(base + n) for n in ("run", "crlf.txt", "logo.bin")], [SCRIPT, CRLF, b"\0\r\n"])
         self.assertEqual(show(f"ready/harbor/{A}/tests/test.sh"), b"echo hardened\n")
-        self.assertEqual((show(f"ready/harbor/{A}/task.toml"), show(f"ready/verifiers/{A}/task.toml")), (b"harbor\n", b"tasks_published\n"))
+        toml = show(f"ready/harbor/{A}/task.toml")
+        self.assertIn(b"healthcheck", toml)
+        self.assertEqual(show(f"ready/verifiers/{A}/task.toml"), toml + b"# for verifiers\n")
         modes = {l.split("\t")[1]: l[:6] for l in git(self.clone, "ls-files", "-s", "environments").splitlines()}
         self.assertEqual({p.rsplit("/", 1)[1] for p, m in modes.items() if m == "100755"}, {"run", "test.sh"})
         table = {r["task_id"]: r for r in csv.DictReader(io.StringIO(show("index.csv").decode()))}
@@ -116,15 +126,25 @@ class Publish(unittest.TestCase):
         self.assertEqual(git(self.clone, "status", "--porcelain"), "")
 
     def test_a_task_that_changed_after_its_checks_is_refused(self):
-        for d in (self.task, self.copy):
-            put(d / "tests/test.sh", "echo changed\n")
+        put(self.task / "tests/test.sh", "echo changed\n")
+        self.pack()
         self.refused("changed since it was checked")
         self.checked()
         self.assertIsNone(self.go()[1])
 
+    def test_a_task_that_shows_the_fix_or_differs_from_the_checked_one_is_refused(self):
+        for name, body in (("task.toml", (self.task / "task.toml").read_bytes()), ("tests/test.sh", b"echo other\n")):
+            with self.subTest(name):
+                self.pack()
+                put(self.packed / name, body)
+                self.refused("out of date in out/ready")
+
     def test_a_copy_for_verifiers_that_is_out_of_date_is_refused(self):
-        put(self.copy / "tests/test.sh", "echo old\n")
-        self.refused("copy for verifiers")
+        for name, body in (("tests/test.sh", b"echo old\n"), ("task.toml", (self.task / "task.toml").read_bytes())):       # the second one shows the fix
+            with self.subTest(name):
+                self.pack()
+                put(self.copy / name, body)
+                self.refused("copy for verifiers")
 
     def test_flaky_and_undecided_tasks_are_refused(self):
         put(self.root / "out/hard_dynamic/decisions.jsonl", json.dumps({"task_id": A, "status": "HOLD"}) + "\n")
@@ -135,8 +155,8 @@ class Publish(unittest.TestCase):
     def test_keys_and_user_names_are_refused_unless_they_come_from_upstream(self):
         for text in ("sk-or-v1-" + "a1" * 20, "ghp_" + "a" * 36, "-----BEGIN OPENSSH PRIVATE KEY-----", str(Path("C:/Users") / Path.home().name), f"/home/{Path.home().name}/x"):
             with self.subTest(text[:12]):
-                for d in (self.task, self.copy):
-                    put(d / "note.md", text)
+                put(self.task / "note.md", text)
+                self.pack()
                 self.checked()
                 self.refused("API key or user name found")
 

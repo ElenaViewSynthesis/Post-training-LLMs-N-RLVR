@@ -6,14 +6,15 @@
 It never commits or pushes: look at the result with `git status` and do that yourself. README.md in the folder is written by hand;
 the tool only says when its numbers are no longer right.
 
-  ready/harbor/      the tasks in out/READY_RESULTS.csv, byte for byte as they were checked
-  ready/verifiers/   their copies for the `verifiers` library, made by tools/run_verifiers.py
+  ready/harbor/      the tasks in out/READY_RESULTS.csv from out/ready, made by `rl_filter pack`: as they were checked, with the upstream
+                     fix hidden from the agent
+  ready/verifiers/   their copies for the `verifiers` library, made by tools/run_verifiers.py --release out/ready --prepare-only
   original/          out/release before filtering and hardening. A build made on Windows has Windows line endings, so the upstream
                      bytes and executable flags are restored from the benchmark clones in bench/
   index.csv          one row per task: status, why it isn't READY, folders
 
-It refuses to publish a READY task that changed since its checks or is listed as flaky, a `verifiers` copy that doesn't match its task,
-and files with API keys or this computer's user name in a path.
+It refuses to publish a READY task that changed since its checks, is listed as flaky or shows the agent the fix, a `verifiers` copy that
+doesn't match its task, and files with API keys or this computer's user name in a path.
 """
 import argparse, collections, csv, hashlib, io, json, os, re, subprocess, sys, tomllib
 from concurrent.futures import ThreadPoolExecutor
@@ -21,6 +22,8 @@ from pathlib import Path, PureWindowsPath
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT))
+from rl_filter.harden import HIDE_HISTORY, packed_files  # noqa: E402
 from run_plan import task_sha  # noqa: E402
 
 FOLDER = "environments"
@@ -78,7 +81,7 @@ class Upstream:
 
 
 def ready_tasks():
-    """The rows of READY_RESULTS.csv, once it is certain that each folder is what was checked."""
+    """The rows of READY_RESULTS.csv, once it is certain that each folder in out/ready is what was checked plus the hidden fix."""
     with open(ROOT / "out/READY_RESULTS.csv", encoding="utf-8", newline="") as f:
         ready = {r["task_id"]: r for r in csv.DictReader(f) if r["status"] == "READY"}
     flaky, wrong = tomllib.loads((ROOT / "rl_filter/config.toml").read_text(encoding="utf-8"))["scope"]["flaky_tasks"], []
@@ -86,19 +89,22 @@ def ready_tasks():
     for tid, r in ready.items():
         folder = ROOT / r["folder"]
         release = folder.parts[-3]
-        r["verifiers"] = ROOT / f"out/{release}_verifiers/tasks_published/{tid}"
+        r["packed"], r["verifiers"] = ROOT / "out/ready/harbor" / tid, ROOT / "out/ready_verifiers/tasks_published" / tid
         if release not in decided:
             decided[release] = {x["task_id"]: x["status"] for x in rows(ROOT / f"out/{release}_dynamic/decisions.jsonl")}
         record = ROOT / f"out/{release}_jobs_modal/{tid}.D2.oracle/rl_filter_run.json"
-        files = lambda d: {p.relative_to(d).as_posix(): p.read_bytes() for p in d.rglob("*") if p.is_file() and p.name != "task.toml"}
+        files = lambda d: {p.relative_to(d).as_posix(): p.read_bytes() for p in d.rglob("*") if p.is_file()}
+        but_toml = lambda d: {k: v for k, v in files(d).items() if k != "task.toml"}
         if tid in flaky:
             wrong.append(f"{tid}: listed as flaky")
         elif decided[release].get(tid) != "READY":
             wrong.append(f"{tid}: not READY in out/{release}_dynamic")
         elif not record.exists() or json.loads(record.read_text(encoding="utf-8")).get("task_sha256") != task_sha(folder):
             wrong.append(f"{tid}: changed since it was checked")
-        elif not (r["verifiers"] / "task.toml").exists() or files(folder) != files(r["verifiers"]):
-            wrong.append(f"{tid}: its copy for verifiers is missing or out of date; make it again with tools/run_verifiers.py --prepare-only")
+        elif files(r["packed"]) != packed_files(folder):
+            wrong.append(f"{tid}: missing or out of date in out/ready; make that folder again with rl_filter pack")
+        elif but_toml(r["packed"]) != but_toml(r["verifiers"]) or json.dumps(HIDE_HISTORY)[1:-1] not in (r["verifiers"] / "task.toml").read_text(encoding="utf-8"):
+            wrong.append(f"{tid}: its copy for verifiers is missing or out of date; make it again with tools/run_verifiers.py --release out/ready --prepare-only")
     if wrong:
         sys.exit("not published:\n  " + "\n  ".join(wrong))
     return ready
@@ -132,7 +138,7 @@ def wanted(ready, table):
     """{path in the folder: (mode, git's hash of the content, function that returns the content)}"""
     upstream, release, sources = Upstream(), ROOT / "out/release", []
     for tid, r in ready.items():
-        for kind, d in (("harbor", ROOT / r["folder"]), ("verifiers", r["verifiers"])):
+        for kind, d in (("harbor", r["packed"]), ("verifiers", r["verifiers"])):
             sources += [(f"ready/{kind}/{tid}/{p.relative_to(d).as_posix()}", p, False) for p in d.rglob("*") if p.is_file()]
     sources += [(f"original/{p.relative_to(release).as_posix()}", p, True) for p in (release / "harbor").rglob("*") if p.is_file()]
     sources += [(f"original/{n}", release / n, True) for n in ("DATASHEET.md", "CANARY.txt", "derived_manifest.jsonl")]
