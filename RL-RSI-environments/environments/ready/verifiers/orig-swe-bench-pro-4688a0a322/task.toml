@@ -1,0 +1,26 @@
+[metadata]
+author_name = "ScaleAI"
+author_email = "unknown"
+difficulty = "medium"
+category = "debugging"
+tags = ["debugging", "swe-bench-pro"]
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 3000
+
+[agent]
+timeout_sec = 3000
+
+[environment]
+docker_image = "jefzda/sweap-images@sha256:6a4d8fcb81acead3c1281cd619c883f2e01b1454fa819ed89c90e5d3e8a5aa49"
+healthcheck = { command = "cd /app && set -e && git reset --hard 883cf1aeda25ae67262a9cb255db170937100987 && git clean -fd && git checkout 883cf1aeda25ae67262a9cb255db170937100987", timeout_sec = 120.0 }
+network_mode = "no-network"
+build_timeout_sec = 1800.0
+cpus = 1
+memory_mb = 4096
+storage_mb = 10240
+
+[[verifier.collect]]
+command = "mkdir -p /logs/artifacts; cd /app; rm -f .git/index.lock; git add -A >/dev/null 2>&1; git diff --cached --binary --no-renames --no-ext-diff --no-textconv --ignore-submodules=all 883cf1aeda25ae67262a9cb255db170937100987 > /logs/artifacts/agent.patch || : > /logs/artifacts/agent.patch"
+timeout_sec = 300.0

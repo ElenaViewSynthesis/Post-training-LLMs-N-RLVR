@@ -1,0 +1,24 @@
+[metadata]
+author_name = "ScaleAI"
+author_email = "unknown"
+difficulty = "medium"
+category = "debugging"
+tags = ["debugging", "swe-bench-pro"]
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 3000
+
+[agent]
+timeout_sec = 3000
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 1800.0
+cpus = 1
+memory_mb = 4096
+storage_mb = 10240
+
+[[verifier.collect]]
+command = "mkdir -p /logs/artifacts; cd /app; rm -f .git/index.lock; git add -A >/dev/null 2>&1; git diff --cached --binary --no-renames --no-ext-diff --no-textconv --ignore-submodules=all a3a2a0f9141d8ee6e12cb4a8ab2ecf3211b71829 > /logs/artifacts/agent.patch || : > /logs/artifacts/agent.patch"
+timeout_sec = 300.0
