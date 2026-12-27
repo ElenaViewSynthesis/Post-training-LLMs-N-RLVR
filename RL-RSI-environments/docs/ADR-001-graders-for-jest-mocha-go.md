@@ -1,6 +1,6 @@
 # ADR-001: One grading design, a different way to read results per test tool
 
-**Status:** Accepted, in use for 161 tasks
+**Status:** Accepted, in use for 160 tasks
 **Date:** 2026-12-26
 **Scope:** SWE-bench Pro tasks used as RL environments (`rl_filter/hardened_grade.py`, `rl_filter/hardened_grade_jsgo.py`)
 

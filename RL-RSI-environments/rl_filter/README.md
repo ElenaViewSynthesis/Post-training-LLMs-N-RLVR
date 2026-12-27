@@ -197,7 +197,7 @@ python -I rl_filter/__main__.py pack                # all READY tasks in one fol
 
 ### Results
 
-161 SWE-bench Pro tasks are READY as of 2026-12-26, checked on Modal: 84 of the 85 candidates, and 77 more that were on HOLD only because their instruction was garbled (P-JSON-ESCAPED). For every one, the real fix scores 1 twice and with the network off, while no change, deleted tests, edited tests and every cheat score 0, with proof that each cheat ran or that the grader removed it.
+160 SWE-bench Pro tasks are READY as of 2026-12-27, checked on Modal: 84 of the 85 candidates, and 76 more that were on HOLD only because their instruction was garbled (P-JSON-ESCAPED). For every one, the real fix scores 1 twice and with the network off, while no change, deleted tests, edited tests and every cheat score 0, with proof that each cheat ran or that the grader removed it.
 
 | Repo | Tests run with | READY tasks | Required tests |
 |---|---|---:|---:|
@@ -206,21 +206,21 @@ python -I rl_filter/__main__.py pack                # all READY tasks in one fol
 | qutebrowser | pytest | 32 | 8,967 |
 | element-web | Jest | 27 | 3,218 |
 | Proton webclients | Jest | 20 | 303 |
-| NodeBB | Mocha | 14 | 4,684 |
+| NodeBB | Mocha | 13 | 4,651 |
 | Teleport | Go | 5 | 158 |
 | Vuls | Go | 5 | 128 |
 | Navidrome | Go | 1 | 5 |
-| **Total** | | **161** | **19,814** |
+| **Total** | | **160** | **19,781** |
 
 <details>
-<summary>All 161 task ids (each starts with <code>orig-swe-bench-pro-</code>)</summary>
+<summary>All 160 task ids (each starts with <code>orig-swe-bench-pro-</code>)</summary>
 
 * **ansible** (33): `02d4a8e000`, `087b9a0fd9`, `15182b5ff2`, `18f3c8d4b5`, `2b97fcca23`, `447ec6cf17`, `4e15e0cfb1`, `4e84999a67`, `66f8d980ff`, `68df7000fa`, `7a5ac3b33c`, `7fcab44f93`, `803a49af59`, `854b5ffc11`, `8817699f65`, `88d28a62d5`, `8ed73a7422`, `9faead4a8e`, `a69c99f71a`, `c15b9669a6`, `c824175b1f`, `caccd437ac`, `cca01cf52a`, `d1f572e26b`, `e04ec096f3`, `e433bdbdd7`, `e46f04824a`, `e8a6e994e4`, `eae2c289bd`, `ebd5bb5833`, `ec3caa9d17`, `fa974f82ed`, `fbf25c6bff`
 * **openlibrary** (24): `047842fb2f`, `1b35963006`, `219e9bebfb`, `2428eb89ca`, `30db5b3f3e`, `33ecee04d3`, `498027c29d`, `5f8c939904`, `62b83d3f73`, `809e80968d`, `80d6de5d01`, `8173b13365`, `8d278e2f19`, `8e802f030b`, `98eb55ff89`, `9f5046a80e`, `a4ed4c9f8e`, `b67be53b6d`, `bb8d4e7b1f`, `cb091a0fd9`, `d1dad7dbc8`, `d95ba14235`, `e1670fd826`, `eeea0d5eb7`
 * **qutebrowser** (32): `0592eb5cff`, `079f621233`, `0e96e5e796`, `1a4ee014c3`, `2a1df580d2`, `2ca4637996`, `33825eae4e`, `452179b525`, `4971fa2634`, `5b0e365bb6`, `6233054b3e`, `66d13a117d`, `66f2d41a61`, `70209a428d`, `72f7485d47`, `74f1f90c24`, `79a8fc0b6d`, `83c350a640`, `86bb4669d5`, `9d28991f4e`, `a0718c4aae`, `a2762ad37f`, `a395c3c131`, `b7327b657b`, `bbb56d7fd4`, `bd1b7f3d75`, `cacab400cf`, `d2a2002c4e`, `d5842e7f9d`, `dddd27c673`, `e0098f778a`, `f4778d8da4`
 * **element-web** (27): `12fd67dbab`, `15f0e1a413`, `2a680790cc`, `339450a0ef`, `35c5c36922`, `4f24707e14`, `5275885b40`, `5340c7f93d`, `5c41ef8fe5`, `64e7d2873e`, `699c71292b`, `6eacd7aa8a`, `7283a1a455`, `7edf95fd29`, `81a9507a5f`, `8277dd1f3d`, `9ecaafdbee`, `a0fa464a8c`, `a233546a61`, `a3dcbb7091`, `a9707ecd4c`, `aaca3a891d`, `b12b7c658f`, `c1a835215c`, `df45de71bb`, `e778fe33f6`, `f39c0371f8`
 * **Proton webclients** (20): `0011a46f1f`, `0b6ef76678`, `16caa94987`, `18d54e81d0`, `1f8a692755`, `2403388304`, `3f70dfe44d`, `485ef8d6d4`, `4f67798f84`, `4fc84c7e82`, `59905ec454`, `721686bad7`, `826349d277`, `aa9270c55d`, `ae34de7cf4`, `c02b935902`, `d026d4d505`, `d733ebed06`, `e94285e764`, `ec27460854`
-* **NodeBB** (14): `0527fe90b4`, `0ca2859402`, `14ad077ffc`, `29f3f4708c`, `321687010e`, `3f72a99ad2`, `525eaac596`, `6739671e21`, `6e27f72ba4`, `76e72e6303`, `8d6fe0f61e`, `d496b5fc00`, `e42b05cf03`, `ea581c8de0`
+* **NodeBB** (13): `0527fe90b4`, `0ca2859402`, `14ad077ffc`, `29f3f4708c`, `321687010e`, `3f72a99ad2`, `525eaac596`, `6739671e21`, `6e27f72ba4`, `8d6fe0f61e`, `d496b5fc00`, `e42b05cf03`, `ea581c8de0`
 * **Teleport** (5): `1d40b3d96a`, `31a905c1ea`, `4688a0a322`, `5b624ddeef`, `e0c38fd111`
 * **Vuls** (5): `1feb7c2520`, `4030327c2b`, `6fbd8b425c`, `8300823164`, `cfa3a66d3f`
 * **Navidrome** (1): `9f13ae8715`
@@ -229,16 +229,16 @@ python -I rl_filter/__main__.py pack                # all READY tasks in one fol
 
 * **Original graders:** on the three tasks tried (`02d4a8e000`, `1b35963006`, `079f621233`) they gave reward 1 to the conftest cheat, the print spoof and a cheat disguised in the source code. The hardened grader gives 0 to each.
 * **Correct fixes the grader wrongly failed at first,** all fixed since: expected failures (`1a4ee014c3`), ansible tasks with several test files or older test names (`447ec6cf17`), a test that crashes Python (`72f7485d47`), `https://` in a test name (`c15b9669a6`), a test name that the benchmark cut off in the middle of a word (`e04ec096f3`), Jest names without their outermost `describe` title (`4fc84c7e82` and three more), and Jest's 5-second limit on a slow machine (`ec27460854`). Checking that the real fix scores 1 is what caught them, so never skip it.
-* **Versions:** 31 tasks were checked with version 3 and 20 with version 4, which adds the fixes for crashing tests and `https://`. Version 5 (37 tasks) adds decoded instructions, version 6 (`e04ec096f3`) cut-off names, version 7 (66 tasks) Jest, Mocha and Go, and version 8 (6 tasks) the last two Jest fixes and a corrected cheat. Version 9 hides the upstream fix; `pack` adds only that to the READY tasks and leaves their graders as they were checked.
+* **Versions:** 31 tasks were checked with version 3 and 20 with version 4, which adds the fixes for crashing tests and `https://`. Version 5 (37 tasks) adds decoded instructions, version 6 (`e04ec096f3`) cut-off names, version 7 (65 tasks) Jest, Mocha and Go, and version 8 (6 tasks) the last two Jest fixes and a corrected cheat. Version 9 hides the upstream fix; `pack` adds only that to the READY tasks and leaves their graders as they were checked.
 * **Cost:** 63 Jest, Mocha and Go tasks took about an hour on Modal, 20 checks at once, and about $3.40 including reruns.
-* **Taken out again:** `f08cfccd27` (element-web) had passed every check, but in the later `verifiers` run the real fix scored 1 once and 0 once. Three of its required tests are flaky, with and without the fix. Comparing equal runs of all READY tasks found no other flaky one. It is listed in `flaky_tasks` in `config.toml`, so the filter rejects it and `run_verifiers.py` refuses it.
-* **Still open, 352 Pro tasks, including that one:** 338 on HOLD have too few or no tests of some kind, or a description that names a hidden test. For the 12 tutanota tasks the benchmark only records that a whole test file passed. The last candidate, `4711ce431f`, has two required names shared by 239 tests each, one of which fails even with the real fix.
+* **Taken out again:** `f08cfccd27` (element-web) had passed every check, but in the later `verifiers` run the real fix scored 1 once and 0 once. Three of its required tests are flaky, with and without the fix. `76e72e6303` (NodeBB) went on 2026-12-27: the real fix scored 1 in five runs and 0 in the sixth. It starts deleting files without waiting, and a required test checks at once that they are gone. Both are listed in `flaky_tasks` in `config.toml`, so the filter rejects them and `run_verifiers.py` refuses them. In the 960 recorded runs of the real fix on the other 160 tasks, it always scored 1.
+* **Still open, 353 Pro tasks, including those two:** 338 on HOLD have too few or no tests of some kind, or a description that names a hidden test. For the 12 tutanota tasks the benchmark only records that a whole test file passed. The last candidate, `4711ce431f`, has two required names shared by 239 tests each, one of which fails even with the real fix.
 
 **Not cheat-proof:** the agent's code runs in the same process as the tests. A cheat that already knew the names of the required tests and changed only those still got reward 1. Review high-scoring attempts during training.
 
 **The upstream fix is hidden from the agent, but only at startup.** All 161 images contain it as a git commit, because the grader checks the hidden tests out of that commit. So each task has a `healthcheck` in `task.toml` that leaves the agent's container only the starting commit, under the same hash. If it fails, so does the attempt. The grading container is declared separately and keeps the full history. A runner that ignores `healthcheck`, or that uses only the image, shows the agent the answer.
 
-The checks above were done before this was added. Since then it has been tested offline: on the code of all nine projects, and with a scripted model that searches git, which gets reward 0 with it and 1 without. **It has not run in the real images yet.**
+The checks above were done before this was added. **On 2026-12-27 it ran in all 161 real images of that time, on Modal** (one run per task, $0.53): the cleanup worked in every one, and the real fix scored 1 in all but the flaky `76e72e6303`. On one task, a probe in the agent's place confirmed that it sees neither the tests nor the solution nor the fix. Offline, a scripted model that searches git gets reward 0 with the cleanup and 1 without. The copies for `verifiers` have only been read by that library, not run, since the change.
 
 ## Using the tasks with `verifiers`
 
@@ -261,7 +261,7 @@ The copies are in `out/ready_verifiers/tasks_published/` or `tasks_build/`. Load
 
 Each check uses a stand-in agent instead of a model: the real fix twice, no change, every cheat in the plan, and a reward file and grader planted by the agent. A run counts only if the image is a clean checkout, the tests and solution are out of sight, and the network worked before the agent's turn but not during it.
 
-Results on 2026-12-26 with published images, on Docker 28.3.3 for Linux on Modal machines: all 161 READY tasks gave the expected reward in every run (712 for pytest, 648 for Jest, Mocha and Go), with the same rewards and reasons as in Harbor.
+Results on 2026-12-26 with published images, on Docker 28.3.3 for Linux on Modal machines: all READY tasks gave the expected reward in every run (712 for pytest, 639 for Jest, Mocha and Go), with the same rewards and reasons as in Harbor.
 
 * **Reset line:** the five tasks that need it (`219e9bebfb`, `2428eb89ca`, `809e80968d`, `8e802f030b`, `9f5046a80e`) and one clean task per Python repo were checked with it, and so were all Jest, Mocha and Go tasks. The other 81 pytest tasks were checked just before it was added; their images were already clean, so it changes nothing there.
 * **Built images:** checked on one task per Python repo (24 runs).
@@ -292,13 +292,13 @@ Building, hardening and checking tasks needs no GPUs. Training a model on them d
 |---|---|---:|---:|---:|
 | Trial with INTELLECT-4 through its API, 20 tasks | None | A few hours | $17 | $10 |
 | Smoke test of the training setup, 2 tasks | 2x H100 | 2 h | $17 | under $5 |
-| Baseline of Qwen3-8B, 161 tasks | 1x H100 | 4 h | $17 | $77 |
+| Baseline of Qwen3-8B, 160 tasks | 1x H100 | 4 h | $17 | $77 |
 | Pilot training of Qwen3-8B, 50 steps | 4x H100 | 12 h | $206 | $190 |
 | **Total** | | | **$257** | **about $280** |
 
 * **Estimates, at Modal's prices on 2026-12-26.** The length of an attempt is a guess until the trial has measured it.
 * **Where:** `verifiers` starts the task containers on its own machine, so a rented GPU server with Docker is the simplest choice. Its containers then cost nothing extra.
-* **Server for the pilot:** 4x H100 with 80 GB each, x86-64, at least 64 CPU cores, 256 GB of memory and 1 TB of disk. The 161 task images are 219 GB to download.
+* **Server for the pilot:** 4x H100 with 80 GB each, x86-64, at least 64 CPU cores, 256 GB of memory and 1 TB of disk. The task images are 219 GB to download.
 * **INTELLECT-4** is used through its API ($0.10 per million input tokens, $0.40 per million output tokens). Hosting it takes 4x B200, about $30 an hour.
 
 The conditions for each stage, the cost rules and the open decisions are in [NEXT_STEPS.md](../docs/NEXT_STEPS.md).

@@ -87,7 +87,7 @@ RL-RSI-environments/
 │
 ├── environments/                    # the environments themselves; start with its README.md
 │   ├── index.csv                    # one row per task: status, reason, folders
-│   ├── ready/                       # 161 hardened and checked tasks, for Harbor and for verifiers
+│   ├── ready/                       # 160 hardened and checked tasks, for Harbor and for verifiers
 │   └── original/                    # all 1,486 tasks before filtering and hardening
 │
 ├── docs/
@@ -185,11 +185,11 @@ On Windows (Git Bash), set `MSYS_NO_PATHCONV=1` for the fetch and `PYTHONUTF8=1`
 
 ## Licenses
 
-The tasks contain code, tests and fixes from other projects, so those projects' licenses apply to them. For the 161 READY tasks, at the version each task uses (looked up on 2026-12-27):
+The tasks contain code, tests and fixes from other projects, so those projects' licenses apply to them. For the 160 READY tasks, at the version each task uses (looked up on 2026-12-27):
 
 | License | READY tasks | Projects |
 |---|---:|---|
-| GPL-3.0 | 105 | ansible, qutebrowser, Proton webclients, NodeBB, Vuls, Navidrome |
+| GPL-3.0 | 104 | ansible, qutebrowser, Proton webclients, NodeBB, Vuls, Navidrome |
 | AGPL-3.0 | 25 | openlibrary (24), element-web (1) |
 | Apache-2.0 | 31 | element-web (26), Teleport (5) |
 

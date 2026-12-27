@@ -1,14 +1,14 @@
 # Future implementation steps
 
-As of 2026-12-26, 161 SWE-bench Pro tasks are READY. That is enough to try a real model, and so far only scripted cheats have tested the graders. So the trial with a real model comes before making more tasks.
+As of 2026-12-27, 160 SWE-bench Pro tasks are READY. That is enough to try a real model, and so far only scripted cheats have tested the graders. So the trial with a real model comes before making more tasks.
 
 | Step | What to build | Done when | Cost |
 |---|---|---|---|
 | **1. Check the 73 new tasks in `verifiers`** (done 2026-12-26) | Nothing new; the task copies are ready | 656 of 657 runs gave the expected reward. The other showed that `f08cfccd27` is flaky, so it was taken out | About $3.30 on Modal |
 | **2. Try a real model** (runner written and tested offline, not run yet) | [`tools/run_model.py`](../rl_filter/README.md#trying-a-real-model): 10–20 READY tasks, several attempts each, every attempt saved | We know how often it succeeds, and every attempt that scored 1 has been read for cheating | About $27, no GPUs (see the GPU plan) |
-| **3. Package the training set** | The folder with all 161 tasks exists (`rl_filter pack`). Still open: the split into training and validation by repository, and one run per task in the real images | It loads in `verifiers`, no repository is in both parts, and the agent can't find the fix | Almost nothing |
+| **3. Package the training set** | The folder with all 160 tasks exists (`rl_filter pack`). Still open: the split into training and validation by repository | It loads in `verifiers`, no repository is in both parts, and the agent can't find the fix | Almost nothing |
 | **4. Small training run** | A short `prime-rl` run on the tasks the model solves only sometimes | The score rises on validation tasks, not just training ones | About $510 in three stages (see the GPU plan) |
-| **5. More Pro tasks** | See below | The same checks as the 161 | A few dollars on Modal |
+| **5. More Pro tasks** | See below | The same checks as the 160 | A few dollars on Modal |
 | **6. Terminal-Bench 2** | A different grading design | All 55 candidates pass the real-fix and cheat checks | Unknown until designed |
 
 ## GPU plan
@@ -19,7 +19,7 @@ As of 2026-12-26, 161 SWE-bench Pro tasks are READY. That is enough to try a rea
 |---|---|---:|---:|---:|---|
 | **Step 2: trial with INTELLECT-4** through its API, 20 tasks, 4 attempts each | None | A few hours | $17 | $10 | Every attempt that scored 1 has been read, and any cheat found is fixed in the grader |
 | **Step 4a: smoke test**, 2 tasks | 2x H100 | 2 h | $17 | under $5 | One full training step works, and the trainer receives a real grader's reward |
-| **Step 4b: baseline** of Qwen3-8B, 161 tasks, 4 attempts each | 1x H100 | 4 h | $17 | $77 | At least 20 tasks are solved sometimes, but not always |
+| **Step 4b: baseline** of Qwen3-8B, 160 tasks, 4 attempts each | 1x H100 | 4 h | $17 | $77 | At least 20 tasks are solved sometimes, but not always |
 | **Step 4c: pilot training**, 50 steps of 32 attempts | 4x H100: 2 to answer, 2 to train | 12 h | $206 | $190 | The score rises on validation tasks |
 | **Total** | | | **$257** | **about $280** | |
 
@@ -43,7 +43,7 @@ What the server needs for step 4c:
 
 * 4x H100 with 80 GB each, on an x86-64 machine: the task images are not built for ARM.
 * At least 64 CPU cores and 256 GB of memory, for 32 attempts at once. Go tasks use up to four cores while grading.
-* 1 TB of disk. The 161 images are 219 GB to download and take several times that unpacked. Proton alone is 95 GB, so leaving it out is the easiest saving.
+* 1 TB of disk. The images are 219 GB to download and take several times that unpacked. Proton alone is 95 GB, so leaving it out is the easiest saving.
 * Images downloaded before the GPUs are rented or started, wherever the provider allows it.
 
 ### Rules for every GPU run
@@ -68,11 +68,12 @@ Nearly all of its tasks are candidates, but all 55 download their test tools whi
 
 ## The fix is in every image's git history
 
-Found and fixed on 2026-12-27. The graders check the hidden tests out of the upstream fix commit without a network, so all 161 images contain that commit. The agent starts from the same image and could look the answer up, and no grader would notice, because the result is the real fix. In an offline test, a scripted model did exactly that and got reward 1.
+Found and fixed on 2026-12-27. The graders check the hidden tests out of the upstream fix commit without a network, so every image contains that commit. The agent starts from the same image and could look the answer up, and no grader would notice, because the result is the real fix. In an offline test, a scripted model did exactly that and got reward 1.
 
 * **The fix:** when the agent's container starts, a `healthcheck` in the task leaves it only the starting commit. The grading container keeps the full history. Harbor and `verifiers` both do this, and the attempt fails if the cleanup does.
 * **Tested:** offline, on the code of all nine projects at real commits. The scripted model now gets 0, and the real fix still gets 1.
-* **Still to do:** one run per task in the real images, before training. The probe in `rl_filter` and the stand-in agent for `verifiers` now also report whether the fix is visible.
+* **In the real images:** checked on Modal with one run per task, for $0.53. The cleanup worked in all 161, and the real fix scored 1 in 160. The other task, `76e72e6303`, turned out to be flaky for a reason of its own and was taken out.
+* **Still to do:** the same check with the copies for `verifiers`, before training with it. Its stand-in agent now also reports whether the fix is visible.
 
 ## Open decisions
 

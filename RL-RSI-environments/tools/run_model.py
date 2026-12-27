@@ -257,7 +257,7 @@ def report(a):
                     ["API cost", f"${api_usd(s, GUESS['input_tokens'], GUESS['output_tokens']):.2f}", f"${mean('usd'):.2f}", f"${max(r['usd'] for r in good):.2f}"],
                     ["Container cost", f"${GUESS['minutes'] / 60 * s['container_hour']:.2f}", f"${mean('container_usd'):.2f}", f"${max(r['container_usd'] for r in good):.2f}"]]),
                 "Why attempts ended: " + ", ".join(f"{k} {v}" for k, v in Counter(r["exit_reason"] for r in good).most_common()) + ".",
-                f"At this pace, 161 tasks with 4 attempts each need ${mean('container_usd') * 644:.0f} of containers."]
+                f"At this pace, 160 tasks with 4 attempts each need ${mean('container_usd') * 640:.0f} of containers."]
     if errors := [r for r in recs if r["reward"] is None]:
         out += ["## Attempts that broke", table(["Attempt", "Error"], [[r["id"], " ".join(r["error"].split()).replace("|", "/")] for r in errors])]
     out.append(f"Spent so far, broken attempts included: ${spent_usd(trial, s):.2f}." + (f" ${u:.2f} of it is for requests that got no answer and may not be billed." if (u := sum(r["uncertain_usd"] for r in recs)) else ""))
