@@ -96,7 +96,7 @@ RL-RSI-environments/
 │
 ├── rl_filter/                       # decides which tasks are usable for RL; Python >=3.11, stdlib only
 │   ├── README.md                    # rules, checks, results and how to run everything
-│   ├── __main__.py                  # commands: filter, materialize, collect, harden
+│   ├── __main__.py                  # commands: filter, materialize, collect, harden, pack
 │   ├── config.toml                  # thresholds, rule switches, flaky tasks
 │   ├── load.py, rules.py            # read the release, static rules
 │   ├── plan.py, attacks_jsgo.py     # run plan and the cheats each task must resist

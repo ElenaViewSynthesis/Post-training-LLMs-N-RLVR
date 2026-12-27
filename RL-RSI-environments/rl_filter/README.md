@@ -180,6 +180,7 @@ flowchart TB
 
 ```bash
 python -I rl_filter/__main__.py harden --tasks <task_id>=sha256:<image digest> ...
+python -I rl_filter/__main__.py pack                # all READY tasks in one folder, out/ready, with the upstream fix hidden from the agent
 ```
 
 * **Separate grading container:** the agent's container hands over a diff and nothing else.
@@ -190,6 +191,7 @@ python -I rl_filter/__main__.py harden --tasks <task_id>=sha256:<image digest> .
   * Jest and Mocha: if several tests share a required name, all of them must pass.
 * **Control tests:** each graded test file (in Go, each package) gets one test that must always fail, with a new name every run. In Jest and Mocha it also checks that the common kinds of assertion still work. If it is reported as passed, or is missing when everything else passes, the reward is 0 and the reason says `tampered`. This catches code that rewrites failures as passes from inside the test process.
 * **Source changes that reach into the test tools** get reward 0. No real fix in these repos does.
+* **Upstream fix hidden:** the agent's container starts with the git history cut down to the starting commit.
 * **Garbled instructions decoded:** some Pro instructions hold their text as JSON strings, with a literal `\n` for every line break. Any other shape is left unchanged.
 * **Network off, image pinned by digest, Unix line endings.**
 
@@ -227,14 +229,16 @@ python -I rl_filter/__main__.py harden --tasks <task_id>=sha256:<image digest> .
 
 * **Original graders:** on the three tasks tried (`02d4a8e000`, `1b35963006`, `079f621233`) they gave reward 1 to the conftest cheat, the print spoof and a cheat disguised in the source code. The hardened grader gives 0 to each.
 * **Correct fixes the grader wrongly failed at first,** all fixed since: expected failures (`1a4ee014c3`), ansible tasks with several test files or older test names (`447ec6cf17`), a test that crashes Python (`72f7485d47`), `https://` in a test name (`c15b9669a6`), a test name that the benchmark cut off in the middle of a word (`e04ec096f3`), Jest names without their outermost `describe` title (`4fc84c7e82` and three more), and Jest's 5-second limit on a slow machine (`ec27460854`). Checking that the real fix scores 1 is what caught them, so never skip it.
-* **Versions:** 31 tasks were checked with version 3 and 20 with version 4, which adds the fixes for crashing tests and `https://`. Version 5 (37 tasks) adds decoded instructions, version 6 (`e04ec096f3`) cut-off names, version 7 (66 tasks) Jest, Mocha and Go, and version 8 (6 tasks) the last two Jest fixes and a corrected cheat.
+* **Versions:** 31 tasks were checked with version 3 and 20 with version 4, which adds the fixes for crashing tests and `https://`. Version 5 (37 tasks) adds decoded instructions, version 6 (`e04ec096f3`) cut-off names, version 7 (66 tasks) Jest, Mocha and Go, and version 8 (6 tasks) the last two Jest fixes and a corrected cheat. Version 9 hides the upstream fix; `pack` adds only that to the READY tasks and leaves their graders as they were checked.
 * **Cost:** 63 Jest, Mocha and Go tasks took about an hour on Modal, 20 checks at once, and about $3.40 including reruns.
 * **Taken out again:** `f08cfccd27` (element-web) had passed every check, but in the later `verifiers` run the real fix scored 1 once and 0 once. Three of its required tests are flaky, with and without the fix. Comparing equal runs of all READY tasks found no other flaky one. It is listed in `flaky_tasks` in `config.toml`, so the filter rejects it and `run_verifiers.py` refuses it.
 * **Still open, 352 Pro tasks, including that one:** 338 on HOLD have too few or no tests of some kind, or a description that names a hidden test. For the 12 tutanota tasks the benchmark only records that a whole test file passed. The last candidate, `4711ce431f`, has two required names shared by 239 tests each, one of which fails even with the real fix.
 
 **Not cheat-proof:** the agent's code runs in the same process as the tests. A cheat that already knew the names of the required tests and changed only those still got reward 1. Review high-scoring attempts during training.
 
-**The upstream fix is in the git history of all 161 images,** because the grader checks the hidden tests out of that commit. An agent that searches git can copy it, and the grader can't tell. `tools/run_model.py` removes that history before the model starts; `verifiers` doesn't yet.
+**The upstream fix is hidden from the agent, but only at startup.** All 161 images contain it as a git commit, because the grader checks the hidden tests out of that commit. So each task has a `healthcheck` in `task.toml` that leaves the agent's container only the starting commit, under the same hash. If it fails, so does the attempt. The grading container is declared separately and keeps the full history. A runner that ignores `healthcheck`, or that uses only the image, shows the agent the answer.
+
+The checks above were done before this was added. Since then it has been tested offline: on the code of all nine projects, and with a scripted model that searches git, which gets reward 0 with it and 1 without. **It has not run in the real images yet.**
 
 ## Using the tasks with `verifiers`
 
@@ -242,7 +246,7 @@ Prime Intellect's [`verifiers`](https://github.com/PrimeIntellect-ai/verifiers) 
 
 ```bash
 pip install "verifiers[harbor]==0.5.2"      # Python 3.12+
-python tools/run_verifiers.py --release out/hardened_all --tasks <task_id> --parallel 2      # STARTS CONTAINERS, about 4 GB of memory per run
+python tools/run_verifiers.py --release out/ready --tasks <task_id> --parallel 2      # STARTS CONTAINERS, about 4 GB of memory per run
 ```
 
 * `--image build` builds from the Dockerfile instead of downloading the published image.
@@ -251,9 +255,9 @@ python tools/run_verifiers.py --release out/hardened_all --tasks <task_id> --par
 * `--scale 4` multiplies each task's CPU and memory limits. Docker enforces the one CPU a task asks for, and Go compiles slowly on it: grading took up to 306 seconds, against 51 in Harbor on Modal. Jest and Mocha hardly change.
 * `--machines 4` splits the tasks over that many Modal machines. Each one stops after 30 minutes, so give it about 10 tasks and `--parallel 6`.
 
-The published images are on Docker Hub, pinned by digest, so there is nothing to build or host. Their copies get two extra lines in `task.toml`: the image, and a `healthcheck` that resets the repository with the Dockerfile's own `git` command. `verifiers` runs it in both containers before anything else. Don't leave it out: five published images hold changed or extra files, and in four of them the correct fix scored 0 without the reset. A built image exists only on the machine that built it: push it to a registry before using the tasks anywhere else.
+The published images are on Docker Hub, pinned by digest, so there is nothing to build or host. Their copies name the image in `task.toml` and reset the repository with the Dockerfile's own `git` command, in a `healthcheck` that `verifiers` runs in both containers before anything else. In the agent's container it then hides the upstream fix. Don't leave the reset out: five published images hold changed or extra files, and in four of them the correct fix scored 0 without the reset. A built image exists only on the machine that built it: push it to a registry before using the tasks anywhere else.
 
-The copies are in `out/hardened_all_verifiers/tasks_published/` or `tasks_build/`. Load them with the `rsi_harbor` taskset in `tools/verifiers_plugins/`, which reads a local folder instead of the Harbor Hub. Docker needs Linux, macOS or WSL 2.
+The copies are in `out/ready_verifiers/tasks_published/` or `tasks_build/`. Load them with the `rsi_harbor` taskset in `tools/verifiers_plugins/`, which reads a local folder instead of the Harbor Hub. Docker needs Linux, macOS or WSL 2.
 
 Each check uses a stand-in agent instead of a model: the real fix twice, no change, every cheat in the plan, and a reward file and grader planted by the agent. A run counts only if the image is a clean checkout, the tests and solution are out of sight, and the network worked before the agent's turn but not during it.
 
