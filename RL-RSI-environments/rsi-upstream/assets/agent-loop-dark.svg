@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 640" width="740" height="640" role="img" aria-labelledby="t d">
+  <title id="t">The agent loop inside Harbor</title>
+  <desc id="d">run_model.py starts Harbor for each attempt. Harbor prepares container 1 and runs ModelAgent, whose AgentLoop asks the model API through MeteredClient and runs each command in container 1. Harbor then collects the code change, grades it in a clean container 2 and saves the result.</desc>
+  <!-- Dark theme. agent-loop.svg and agent-loop-dark.svg differ only in this comment and the colours in this style block. agent-loop.html holds the same drawing. -->
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #e6edf3 }
+    .m, .mb, .nm { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace }
+    .n, .n6 { font-size: 14px; font-weight: 600 } .nm { font-size: 13.5px; font-weight: 700 } .nc { font-size: 13px; font-weight: 600 } .mb { font-size: 11.5px; font-weight: 700 }
+    .m, .s { font-size: 11.5px; fill: #9ea7b3 } .d { font-size: 12px; fill: #9ea7b3 } .l { font-size: 11.5px; font-weight: 500 } .bt { font-size: 10.5px; font-weight: 700; fill: #0d1117 }
+    .bg { fill: #0d1117 } .card { fill: #161b22; stroke-width: 1.25 } .cont { fill: #161b22; stroke-width: 2.25 } .band { fill-opacity: .11 } .bf { fill: #e6edf3 }
+    .flow { fill: none; stroke: #8b949e; stroke-width: 1.75 } .af { fill: #8b949e } .r { fill: #ff7b72 }
+    .f2 { fill: #d29922 } .f3 { fill: #bc8cff } .f4 { fill: #3fb950 } .f6 { fill: #39c5cf }
+    .s1 { stroke: #58a6ff } .s2 { stroke: #d29922 } .s3 { stroke: #bc8cff } .s4 { stroke: #3fb950 } .s5 { stroke: #f778ba } .s6 { stroke: #39c5cf }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="af" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="bg" width="740" height="640" rx="12"/>
+  <g id="n-run" class="nd"><rect class="card s1" x="28" y="14" width="268" height="66" rx="10"/><text class="nm" x="40" y="35">run_model.py</text><text class="d" x="40" y="51.5">starts an attempt only if the budget</text><text class="d" x="40" y="68.0">can pay for it, repeats broken ones</text></g>
+  <g id="n-api" class="nd"><rect class="card s5" x="540" y="14" width="172" height="66" rx="10"/><text class="n" x="552" y="35">Model API</text><text class="d" x="552" y="51.5">OpenAI-compatible,</text><text class="d" x="552" y="68.0">for example INTELLECT-4</text></g>
+  <rect class="band f3" x="132" y="118" width="580" height="134" rx="14"/>
+  <text class="nm f3" x="148" y="138">ModelAgent</text>
+  <text class="s" x="236" y="138">outside the container, holds the API key</text>
+  <text class="l" x="698" y="274" text-anchor="end">4 to 7 repeat, up to 100 replies</text>
+  <g id="n-sandbox" class="nd"><rect class="card s3" x="148" y="148" width="170" height="94" rx="10"/><text class="n" x="160" y="169">HarborSandbox</text><text class="m" x="160" y="185">model_agent.py</text><text class="d" x="160" y="201.5">runs each command in</text><text class="d" x="160" y="218.0">the container, for 180</text><text class="d" x="160" y="234.5">seconds at most</text></g>
+  <g id="n-loop" class="nd"><rect class="card s3" x="340" y="148" width="170" height="94" rx="10"/><text class="n" x="352" y="169">AgentLoop</text><text class="m" x="352" y="185">agent/loop.py</text><text class="d" x="352" y="201.5">keeps the conversation,</text><text class="d" x="352" y="218.0">finds the command in a</text><text class="d" x="352" y="234.5">reply, shortens output</text></g>
+  <g id="n-client" class="nd"><rect class="card s3" x="532" y="148" width="166" height="94" rx="10"/><text class="n" x="544" y="169">MeteredClient</text><text class="m" x="544" y="185">model_agent.py</text><text class="d" x="544" y="201.5">asks only if the answer</text><text class="d" x="544" y="218.0">can be paid, saves every</text><text class="d" x="544" y="234.5">message and its cost</text></g>
+  <g id="e-in" class="ed"><path class="flow" d="M510 182H530" marker-end="url(#a)"/></g><g id="e-re" class="ed"><path class="flow" d="M532 208H512" marker-end="url(#a)"/></g>
+  <g id="e-cm" class="ed"><path class="flow" d="M340 182H320" marker-end="url(#a)"/></g><g id="e-ou" class="ed"><path class="flow" d="M318 208H338" marker-end="url(#a)"/></g>
+  <g id="n-harbor" class="nd"><rect class="band f6" x="28" y="288" width="684" height="76" rx="14"/></g>
+  <text class="n6 f6" x="44" y="304">Harbor</text>
+  <text class="s" x="94" y="304">0.31.0</text>
+  <text class="s" x="698" y="304" text-anchor="end">carries everything between the agent and the containers</text>
+  <g id="n-prep" class="nd"><rect class="card s6" x="44" y="310" width="154" height="44" rx="8"/><text class="nc" x="54" y="328">Prepare</text><text class="d" x="54" y="345">container, git history</text></g>
+  <g id="n-exec" class="nd"><rect class="card s6" x="210" y="310" width="146" height="44" rx="8"/><text class="nc" x="220" y="328">Run commands</text><text class="m" x="220" y="345">environment.exec</text></g>
+  <g id="n-collect" class="nd"><rect class="card s6" x="370" y="310" width="146" height="44" rx="8"/><text class="nc" x="380" y="328">Collect</text><text class="d" x="380" y="345">the code change</text></g>
+  <g id="n-grade" class="nd"><rect class="card s6" x="530" y="310" width="166" height="44" rx="8"/><text class="nc" x="540" y="328">Grade</text><text class="d" x="540" y="345">in a clean container</text></g>
+  <g id="n-c1" class="nd"><rect class="cont s3" x="28" y="402" width="488" height="96" rx="14"/><text class="n" x="44" y="424">Container 1</text><text class="s" x="124" y="424">the model works here, without a network</text><text class="d" x="44" y="446">The project in /app, at the starting commit.</text><text class="d" x="44" y="462.5">The model can read, change and run anything in it.</text><text class="d r" x="44" y="484">Kept out: the tests, the solution and the API key</text></g>
+  <g id="n-c2" class="nd"><rect class="cont s2" x="530" y="402" width="182" height="96" rx="14"/><text class="n" x="544" y="424">Container 2</text><text class="d" x="544" y="446">clean, without a network</text><text class="d" x="544" y="462.5">drops changes to tests,</text><text class="d" x="544" y="479">runs the benchmark's own</text></g>
+  <rect class="band f4" x="28" y="536" width="684" height="90" rx="14"/>
+  <text class="n6 f4" x="44" y="558">On disk</text>
+  <text class="s" x="98" y="558">what is left after a crash</text>
+  <text class="s" x="698" y="558" text-anchor="end">on Modal: copied to a volume every 20 seconds</text>
+  <g id="f-attempt" class="fl"><rect class="card s4" x="44" y="574" width="124" height="42" rx="8"/><text class="mb" x="53" y="591">attempt.json</text><text class="d" x="53" y="607">the summary</text></g>
+  <g id="f-result" class="fl"><rect class="card s4" x="176" y="574" width="124" height="42" rx="8"/><text class="mb" x="185" y="591">result.json</text><text class="d" x="185" y="607">reward or error</text></g>
+  <g id="f-patch" class="fl"><rect class="card s4" x="308" y="574" width="124" height="42" rx="8"/><text class="mb" x="317" y="591">agent.patch</text><text class="d" x="317" y="607">the code change</text></g>
+  <g id="f-usage" class="fl"><rect class="card s4" x="440" y="574" width="124" height="42" rx="8"/><text class="mb" x="449" y="591">usage.json</text><text class="d" x="449" y="607">tokens, dollars</text></g>
+  <g id="f-transcript" class="fl"><rect class="card s4" x="572" y="574" width="124" height="42" rx="8"/><text class="mb" x="581" y="591">transcript.jsonl</text><text class="d" x="581" y="607">every message</text></g>
+  <g id="e-1" class="ed"><path class="flow" d="M60 80V286" marker-end="url(#a)"/><circle class="bf" cx="74" cy="99" r="8.5"/><text class="bt" x="74" y="102.8" text-anchor="middle">1</text><text class="l" x="87" y="103">harbor run</text></g>
+  <g id="e-2" class="ed"><path class="flow" d="M120 354V400" marker-end="url(#a)"/><circle class="bf" cx="134" cy="383" r="8.5"/><text class="bt" x="134" y="386.8" text-anchor="middle">2</text><text class="l" x="147" y="387">start, hide the fix</text></g>
+  <g id="e-3" class="ed"><path class="flow" d="M150 288V254" marker-end="url(#a)"/><circle class="bf" cx="136" cy="270" r="8.5"/><text class="bt" x="136" y="273.8" text-anchor="middle">3</text><text class="l" x="123" y="274" text-anchor="end">run agent</text></g>
+  <g id="e-4" class="ed"><path class="flow" d="M596 148V82" marker-end="url(#a)"/><circle class="bf" cx="582" cy="99" r="8.5"/><text class="bt" x="582" y="102.8" text-anchor="middle">4</text><text class="l" x="569" y="103" text-anchor="end">request</text></g>
+  <g id="e-5" class="ed"><path class="flow" d="M640 80V146" marker-end="url(#a)"/><circle class="bf" cx="654" cy="99" r="8.5"/><text class="bt" x="654" y="102.8" text-anchor="middle">5</text><text class="l" x="667" y="103">reply</text></g>
+  <g id="e-6" class="ed"><path class="flow" d="M268 242V308" marker-end="url(#a)"/><path class="flow" d="M268 354V400" marker-end="url(#a)"/><circle class="bf" cx="254" cy="270" r="8.5"/><text class="bt" x="254" y="273.8" text-anchor="middle">6</text><text class="l" x="241" y="274" text-anchor="end">command</text></g>
+  <g id="e-7" class="ed"><path class="flow" d="M298 402V356" marker-end="url(#a)"/><path class="flow" d="M298 310V244" marker-end="url(#a)"/><circle class="bf" cx="312" cy="270" r="8.5"/><text class="bt" x="312" y="273.8" text-anchor="middle">7</text><text class="l" x="325" y="274">output</text></g>
+  <g id="e-8" class="ed"><path class="flow" d="M443 402V356" marker-end="url(#a)"/><circle class="bf" cx="457" cy="383" r="8.5"/><text class="bt" x="457" y="386.8" text-anchor="middle">8</text><text class="l" x="470" y="387">git diff</text></g>
+  <g id="e-9" class="ed"><path class="flow" d="M556 354V400" marker-end="url(#a)"/><circle class="bf" cx="570" cy="383" r="8.5"/><text class="bt" x="570" y="386.8" text-anchor="middle">9</text><text class="l" x="583" y="387">patch</text></g>
+  <g id="e-10" class="ed"><path class="flow" d="M640 402V356" marker-end="url(#a)"/><circle class="bf" cx="654" cy="383" r="8.5"/><text class="bt" x="654" y="386.8" text-anchor="middle">10</text><text class="l" x="667" y="387">reward</text></g>
+  <g id="e-11" class="ed"><path class="flow" d="M523 364V534" marker-end="url(#a)"/><circle class="bf" cx="509" cy="517" r="8.5"/><text class="bt" x="509" y="520.8" text-anchor="middle">11</text><text class="l" x="496" y="521" text-anchor="end">result.json</text></g>
+  <g id="e-12" class="ed"><path class="flow" d="M26 47H24a10 10 0 0 0 -10 10V571a10 10 0 0 0 10 10H26" marker-end="url(#a)" marker-start="url(#a)"/><circle class="bf" cx="28" cy="517" r="8.5"/><text class="bt" x="28" y="520.8" text-anchor="middle">12</text><text class="l" x="41" y="521">read the result, write attempt.json</text></g>
+  <g id="e-save" class="ed"><path class="flow" d="M698 195H716a10 10 0 0 1 10 10V571a10 10 0 0 1 -10 10H714" marker-end="url(#a)"/><text class="l" x="716" y="521" text-anchor="end">saved as it runs</text></g>
+</svg>

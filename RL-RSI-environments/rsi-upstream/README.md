@@ -95,6 +95,67 @@ flowchart TB
 
 </details>
 
+## The agent loop
+
+`agent/loop.py` lets a model work on one task. The model writes a command, the sandbox runs it, and the real output goes
+back as the next message, until the model submits or reaches a limit. The picture shows the loop inside Harbor, as
+[`tools/run_model.py`](../tools/run_model.py) uses it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/agent-loop-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/agent-loop.svg">
+  <img src="assets/agent-loop.svg" width="740" alt="One attempt of a model at a task, in 12 numbered steps that the list below explains. run_model.py starts Harbor. Harbor prepares container 1 and runs ModelAgent outside of it. There, AgentLoop asks the model API through MeteredClient and runs each command in container 1 through HarborSandbox. Harbor then collects the code change, grades it in a clean container 2 and saves the result. The conversation and its cost are saved while the attempt runs.">
+</picture>
+
+**Interactive version:** the Claude artifact [Agent loop in Harbor](https://claude.ai/artifact/4C9cj2BqvWm7o8T2NCeqGi) goes
+through every action and shows what happens when something goes wrong. The same page is in
+[`assets/agent-loop.html`](assets/agent-loop.html). GitHub only shows its source, so download the file and open it in a browser.
+
+1. **harbor run.** `run_model.py` starts an attempt only if the budget covers the most that it and all running attempts can
+   still cost.
+2. **Start, hide the fix.** Harbor starts container 1 without a network. The task's healthcheck cuts the git history down to
+   the starting commit, because the original also holds the fix.
+3. **Run agent.** Harbor calls `ModelAgent.run()`, which hands the task to the loop.
+4. **Request.** `MeteredClient` saves the new messages and assumes the longest possible answer. If that could pass the
+   attempt's spending limit, nothing is sent.
+5. **Reply.** The reply, its tokens and its price are saved, and the loop takes out the one command. If there isn't exactly
+   one, the model gets an error message instead of step 6.
+6. **Command.** Harbor's `environment.exec` runs it in a fresh shell, for at most 180 seconds. The working directory carries
+   over from the last command.
+7. **Output.** It becomes the next message; of long output, only the first and last 5,000 characters. Steps 4 to 7 repeat.
+8. **Git diff.** Harbor collects the code change as `agent.patch` and throws container 1 away.
+9. **Patch.** A clean container 2 gets the patch and the tests.
+10. **Reward.** The grader drops changes to tests and test settings, runs the benchmark's own tests and gives 1 or 0.
+11. **result.json.** Harbor saves the reward, or the error if something broke.
+12. **attempt.json.** `run_model.py` sums up the attempt. After a crash there is no reward, and the attempt is done again, up
+    to three times.
+
+### How an attempt ends
+
+A limit is a normal end: the code is graded as it stands. The limits below are the defaults of `run_model.py`.
+
+| `exit_reason` | When | Result |
+|---|---|---|
+| `submitted` | The model sends the submit command | Graded |
+| `step_limit` | 100 replies | Graded |
+| `time_limit`, `wall_clock` | 40 minutes | Graded |
+| `cost_limit` | The next request could bring the attempt above $0.50 | Graded |
+| `format_errors` | Three replies in a row without exactly one command | Graded |
+| `context_full` | The conversation is too long for the model | Graded |
+| `error` | The API refuses, or the container is lost | No reward, done again |
+| `cancelled` | Harbor's own time limit, 50 minutes | No reward, done again |
+
+### With and without Harbor
+
+`rsi-upstream rollout` runs the same loop without Harbor. It doesn't have the protections that `run_model.py` adds:
+
+| | `rsi-upstream rollout` | `tools/run_model.py` |
+|---|---|---|
+| Containers | This package's own local, Docker or Modal sandbox | Harbor's |
+| Spending limit | None | For each attempt and for the whole trial |
+| After a crash | Only the error is kept | The conversation and its cost are kept, and the code change if the container still answers |
+| On Modal | Results are written when all shards are done | Conversations of running attempts are saved every 20 seconds |
+
 ## Quickstart (Modal)
 
 ```bash

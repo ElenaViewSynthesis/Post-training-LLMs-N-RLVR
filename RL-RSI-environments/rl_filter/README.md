@@ -269,7 +269,7 @@ Results on 2026-12-26 with published images, on Docker 28.3.3 for Linux on Modal
 
 ## Trying a real model
 
-`tools/run_model.py` lets a model work on READY tasks, saves every attempt and reports how often it succeeds. **It has only been tested offline,** with a fake model and a stand-in for containers: no real model has been called yet.
+`tools/run_model.py` lets a model work on READY tasks, saves every attempt and reports how often it succeeds. **It has only been tested offline,** with a fake model and a stand-in for containers: no real model has been called yet. How one attempt works, step by step: [The agent loop](../rsi-upstream/README.md#the-agent-loop).
 
 ```bash
 python3 tools/run_model.py plan   --name first --tasks 20 --attempts 4       # picks the tasks, estimates the cost; free
@@ -282,6 +282,7 @@ python3 tools/run_model.py review --name first --attempt <id> --verdict ok   # o
 * **Budget:** covers the whole trial, including failed attempts and earlier calls. An attempt starts only if the budget still holds when every running attempt costs the most it can ($0.94 by default). The API limit of one attempt is `--attempt-usd`.
 * **Isolation:** the model is called from outside the container, which has no network and never sees the API key.
 * **Errors:** an attempt that breaks has no reward and never counts as 0. It is tried up to three times, and three breaks in a row stop the run.
+* **After a crash:** the conversation and its cost are kept, and so is the code change if the container still answered. On Modal, the conversations of running attempts are saved every 20 seconds, so `fetch` also shows those.
 * **Other models:** any OpenAI-compatible API works, with `--model`, `--base-url`, `--key-env`, `--price-in` and `--price-out`.
 
 ## GPU logistics
