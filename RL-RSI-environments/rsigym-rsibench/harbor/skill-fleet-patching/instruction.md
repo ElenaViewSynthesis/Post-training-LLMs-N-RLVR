@@ -1,0 +1,3 @@
+Three security advisories came in this week. They are in /home/user/security/advisories, and /home/user/security/patching.md says how we deal with them. Please find out which of our machines need an upgrade and order it with the fleetctl tool; its --help explains everything. An order can't be taken back, so order only what the policy asks for.
+
+When you are done, write /home/user/security/rollout.json, a JSON object with two keys. "ordered" maps each host with orders to an object that maps the package to the version you ordered. "exceptions" maps each host that needs an upgrade but doesn't get it to an object that maps the package to the reason from the policy. Hosts with nothing to report don't appear.

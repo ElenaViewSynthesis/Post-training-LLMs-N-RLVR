@@ -1,0 +1,23 @@
+{
+ "task_id": "skill-sqlite-migration",
+ "skill": "Migrate a database safely, including its bad records",
+ "group": "Data and text",
+ "measured_by": [
+  "terminal-bench-2",
+  "swe-bench-verified"
+ ],
+ "failure_tags": [
+  "wrong fix",
+  "claimed success without checking"
+ ],
+ "source": {
+  "title": "SQLite documentation, ALTER TABLE",
+  "part": "7. Making Other Kinds Of Table Schema Changes",
+  "url": "https://www.sqlite.org/lang_altertable.html"
+ },
+ "written_by": {
+  "model": "claude-opus-5-6",
+  "prompt": "task_augmentation_prompt.md"
+ },
+ "benchmark_text_used": false
+}

@@ -1,0 +1,51 @@
+# RL environments for the skills that RSIGym and RSIBench-Data measure
+
+10 environments for training, as Harbor task folders. State of 2026-12-27. **They have only been checked offline: not in real containers, and no model has tried them yet.**
+
+## They contain none of the benchmarks' tasks
+
+RSIGym and RSIBench-Data forbid training on their tasks and on anything derived from them. RSIGym's audit names data that was "rephrased from a task's instruction, solution script, or tests, or generated with a specific task as the seed". So rewriting and decontaminating a benchmark task doesn't make it usable. Data "on the same kinds of terminal work it covers" is fine.
+
+That is why every environment starts from a card in `cards.toml`: a skill, the mistakes it should bring out, and a public source such as an RFC or a manual. The writer (Claude Opus 5.6) got no text of any benchmark task.
+
+| Environment | Skill | Public source |
+|---|---|---|
+| `skill-cron-freeze` | Turn a written format into a program and use it | POSIX crontab |
+| `skill-fleet-patching` | Order security updates by policy, with a command-line tool | Debian version rules |
+| `skill-webhook-verify` | Repair code that accepts forged input, then audit it | RFC 2104 (HMAC) |
+| `skill-git-recovery` | Recover lost commits and files | Git documentation |
+| `skill-make-stale` | Repair a build that uses outdated files | GNU Make manual |
+| `skill-awk-port` | Replace a legacy script without changing its output | POSIX awk |
+| `skill-sqlite-migration` | Migrate a database, including its bad records | SQLite documentation |
+| `skill-service-control` | Start, stop and reload a service so that it stays up | Linux Standard Base |
+| `skill-syslog-incident` | Reconstruct an incident from several machines' logs | RFC 5424 (syslog) |
+| `skill-language-choice` | Fix a small bug in an unfamiliar package | RFC 4647 (language tags) |
+
+`index.csv` has the details of each: mistakes, stages, tools, kind of verification and links.
+
+## Use
+
+From the folder `RL-RSI-environments`:
+
+```bash
+harbor run -p rsigym-rsibench/harbor/skill-cron-freeze -a oracle -e docker      # the reference solution: reward 1
+```
+
+## Grading
+
+The agent is root in its container, so nothing there is trusted. Only the files that the task asks for go into a second, clean container, as plain files. The tests run there, and programs of the agent run as `nobody`, away from the tests and the reward. The reward is 1 if every test passes, otherwise 0.
+
+## Checked
+
+- **`checks.json`:** the reference solution scored 1 and doing nothing scored 0 in three runs each of the real Harbor, with folders in place of containers. Every careless solution (4 to 7 per environment, each misses one requirement) and every attack on the grader (6 per environment) scored 0.
+- **`decontamination.json`:** shared runs of 13 tokens with the evaluation items of both benchmarks, counted as in RSIGym's own audit.
+
+## Not checked yet
+
+- Real containers: building the images, and that programs really run as `nobody`.
+- Attacks by somebody other than the writer, and whether a model solves a task sometimes but not always.
+- SWE tasks from real repositories. RSIBench-Data allows SWE-Gym, SWE-smith and swe-factory as sources.
+
+## More environments
+
+Add a card to `cards.toml`. `python3 tools/skill_envs.py prompt <task_id>` prints the request for a model, to go with the system prompt in [task_augmentation_prompt.md](../task_augmentation_prompt.md). Save the answer in `drafts/`, then run `build`, `check` and `decontaminate`.

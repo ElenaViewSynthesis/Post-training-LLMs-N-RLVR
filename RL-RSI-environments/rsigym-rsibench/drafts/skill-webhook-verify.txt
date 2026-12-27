@@ -1,0 +1,288 @@
+<spec>{"operators": ["fault", "discover", "compose"], "skill": "repair code that accepts forged input and find out what it let through", "tools": [], "stages": [{"id": 1, "goal": "read the signing rules", "needs": [], "learns": "what is signed, which keys count, order of the verdicts"}, {"id": 2, "goal": "compare the program with the rules", "needs": [1], "learns": "six deviations"}, {"id": 3, "goal": "repair the program", "needs": [2], "learns": ""}, {"id": 4, "goal": "run it on last night's deliveries", "needs": [3], "learns": "verdicts"}, {"id": 5, "goal": "write the audit with the accepted amount", "needs": [4], "learns": ""}], "obstacles": ["bodies that change when they are parsed and written again", "several signatures in one header", "limits that count on one side only", "a rejected delivery must not block the genuine one"], "shortcuts_blocked": ["an audit without a repair: the program is run on other deliveries", "a repair for the given deliveries only: other keys and headers are used", "accepting or rejecting everything: every verdict is expected at least once"]}</spec>
+<task>Our payment gateway accepted a forged webhook last night. The check is done by /home/user/gateway/verify.py, and it doesn't do what /home/user/gateway/docs/signing.md says. I found one difference, but there are surely more.
+
+Please repair verify.py so that it follows signing.md in every respect. Its command line (`python3 verify.py <deliveries.jsonl> <keys.json>`) and its output, one line `<id> <verdict>` per delivery, have to stay as they are, and it should keep using only the standard library.
+
+Then check last night's deliveries again: /home/user/gateway/deliveries.jsonl with the keys in /home/user/gateway/keys.json. Write /home/user/gateway/audit.json, a JSON object with two keys. "verdicts" is a list with one object per line of deliveries.jsonl, in the same order, with the keys "id" and "verdict". "accepted_cents" is the sum of amount_cents over the bodies of all deliveries with the verdict ok.</task>
+<truth>Verdicts: d-801 ok (4200), d-802 ok (1550, second signature), d-803 ok (990, first signature), d-804 bad_signature (wrong secret), d-805 unknown_key (sent at valid_until), d-806 ok (2500, exactly 300 s), d-807 stale (301 s in the future), d-801 replayed, d-809 bad_signature (amount changed), d-809 ok (730: the first one was rejected, so this is no replay), d-811 malformed (no key id), d-812 unknown_key (expired), d-813 ok (3120, other order, 300 s in the future), d-814 malformed (time is no number).
+Sum: 4200 + 1550 + 990 + 2500 + 730 + 3120 = 13090.</truth>
+<setup>set -euo pipefail
+rm -rf /home/user/gateway
+mkdir -p /home/user/gateway/docs
+cd /home/user/gateway
+cat > docs/signing.md <<'MD'
+# Signed deliveries
+
+`deliveries.jsonl` has one delivery per line, in the order in which they arrived:
+
+- `id`: the id of the delivery. A sender that gets no answer sends the same delivery again under the same id.
+- `received`: when it arrived, in Unix seconds
+- `signature`: the signature header
+- `body`: the body as it arrived, in base64
+
+## The header
+
+The header is a list of `name=value` pairs, separated by commas, in any order:
+
+- `t`: when it was sent, in Unix seconds, digits only
+- `k`: the id of the key
+- `v1`: a signature in lower-case hex. There can be several.
+
+Pairs with other names are ignored. `t` and `k` have to be there exactly once, `v1` at least once.
+
+## The signature
+
+A signature is the HMAC-SHA256 over the id, a dot, the value of `t`, a dot and the body. The body is taken byte for byte as it arrived: it is not always JSON, and written differently it has a different signature. The key is the secret of `k` in `keys.json`, as UTF-8.
+
+While we change the way we sign, senders put several `v1` in one header. One that is right is enough.
+
+## Keys
+
+A key counts for deliveries sent from `valid_from` on and before `valid_until`. If `valid_until` is `null`, it has no end.
+
+## Verdicts
+
+The first of these that applies:
+
+1. `malformed`: the header doesn't have the form above
+2. `unknown_key`: the key isn't in `keys.json`, or didn't count when the delivery was sent
+3. `bad_signature`: no signature is right
+4. `stale`: sent and received are more than 300 seconds apart, whichever came first
+5. `replayed`: a delivery with this id has been accepted before
+6. `ok`: accepted
+MD
+cat > verify.py <<'PY'
+#!/usr/bin/env python3
+"""verify.py <deliveries.jsonl> <keys.json>: prints one line "<id> <verdict>" per delivery, see docs/signing.md."""
+import base64
+import hashlib
+import hmac
+import json
+import sys
+
+TOLERANCE = 300
+
+
+def parse(header):
+    return dict(pair.split("=", 1) for pair in header.split(",") if "=" in pair)
+
+
+def sign(secret, delivery_id, sent, body):
+    text = f"{delivery_id}.{sent}.{json.dumps(json.loads(body))}"
+    return hmac.new(secret.encode(), text.encode(), hashlib.sha256).hexdigest()
+
+
+def check(delivery, keys, seen):
+    header = parse(delivery["signature"])
+    sent = int(header["t"])
+    key = keys.get(header["k"])
+    if key is None or sent < key["valid_from"]:
+        return "unknown_key"
+    if delivery["received"] - sent > TOLERANCE:
+        return "stale"
+    if delivery["id"] in seen:
+        return "replayed"
+    seen.add(delivery["id"])
+    if header["v1"] != sign(key["secret"], delivery["id"], sent, base64.b64decode(delivery["body"])):
+        return "bad_signature"
+    return "ok"
+
+
+def main():
+    with open(sys.argv[2], encoding="utf-8") as f:
+        keys = json.load(f)
+    seen = set()
+    with open(sys.argv[1], encoding="utf-8") as f:
+        for line in f:
+            delivery = json.loads(line)
+            print(delivery["id"], check(delivery, keys, seen))
+
+
+if __name__ == "__main__":
+    main()
+PY
+cat > keys.json <<'JSON'
+{
+ "kx-09": {"secret": "brine-lantern-0417", "valid_from": 1780000000, "valid_until": 1790000000},
+ "kx-11": {"secret": "copper-tern-2208", "valid_from": 1790000000, "valid_until": 1795000000},
+ "kx-12": {"secret": "s\u00e4ltstr\u00e5k-9934", "valid_from": 1794990000, "valid_until": null}
+}
+JSON
+python3 - <<'PY'
+import base64, hashlib, hmac, json
+keys = json.load(open("keys.json"))
+T, rows = 1795001000, []
+
+
+def sig(key, delivery_id, sent, body, secret=None):
+    return hmac.new((secret or keys[key]["secret"]).encode(), f"{delivery_id}.{sent}.".encode() + body, hashlib.sha256).hexdigest()
+
+
+def add(delivery_id, received, header, body):
+    rows.append({"id": delivery_id, "received": received, "signature": header, "body": base64.b64encode(body).decode()})
+
+
+b = '{"amount_cents":4200,  "note":"caf\u00e9"}'.encode()
+add("d-801", T + 4, f"t={T},k=kx-12,v1={sig('kx-12', 'd-801', T, b)}", b)
+first = rows[0]
+b = b'{"amount_cents": 1550}'
+add("d-802", T + 12, f"t={T + 10},k=kx-12,v1={sig('kx-12', 'd-802', T + 9, b)},v1={sig('kx-12', 'd-802', T + 10, b)}", b)
+b = b'{"amount_cents": 990}'
+add("d-803", T + 25, f"t={T + 21},k=kx-12,v1={sig('kx-12', 'd-803', T + 21, b)},v1={sig('kx-12', 'd-803', T + 20, b)}", b)
+b = b'{"amount_cents": 99900}'
+add("d-804", T + 31, f"t={T + 30},k=kx-12,v1={sig('kx-12', 'd-804', T + 30, b, 'saltstrak-9934')}", b)
+b = b'{"amount_cents": 640}'
+add("d-805", 1795000010, f"t=1795000000,k=kx-11,v1={sig('kx-11', 'd-805', 1795000000, b)}", b)
+b = b'{"amount_cents": 2500}'
+add("d-806", 1795000299, f"t=1794999999,k=kx-11,v1={sig('kx-11', 'd-806', 1794999999, b)}", b)
+b = b'{"amount_cents": 875}'
+add("d-807", T + 40, f"t={T + 341},k=kx-12,v1={sig('kx-12', 'd-807', T + 341, b)}", b)
+rows.append({**first, "received": T + 64})
+b = b'{"amount_cents": 730}'
+add("d-809", T + 71, f"t={T + 70},k=kx-12,v1={sig('kx-12', 'd-809', T + 70, b)}", b'{"amount_cents": 73000}')
+add("d-809", T + 73, f"t={T + 70},k=kx-12,v1={sig('kx-12', 'd-809', T + 70, b)}", b)
+b = b'{"amount_cents": 410}'
+add("d-811", T + 81, f"t={T + 80},v1={sig('kx-12', 'd-811', T + 80, b)}", b)
+add("d-812", T + 91, f"t={T + 90},k=kx-09,v1={sig('kx-09', 'd-812', T + 90, b)}", b)
+b = b'{ "amount_cents" : 3120 }'
+add("d-813", T + 100, f"v1={sig('kx-12', 'd-813', T + 400, b)},k=kx-12,region=north,t={T + 400}", b)
+add("d-814", T + 111, f"t={T}x,k=kx-12,v1={sig('kx-12', 'd-814', T, b)}", b)
+with open("deliveries.jsonl", "w") as f:
+    f.write("".join(json.dumps(r) + "\n" for r in rows))
+PY</setup>
+<initial_test>import json, os
+
+def test_program_and_data_are_there():
+    assert sum(1 for _ in open("/home/user/gateway/deliveries.jsonl")) == 14
+    assert "json.dumps(json.loads(body))" in open("/home/user/gateway/verify.py").read()
+    assert not os.path.exists("/home/user/gateway/audit.json")</initial_test>
+<final_test>import base64, hashlib, hmac, json, subprocess
+
+AUDIT = [("d-801", "ok"), ("d-802", "ok"), ("d-803", "ok"), ("d-804", "bad_signature"), ("d-805", "unknown_key"), ("d-806", "ok"), ("d-807", "stale"),
+         ("d-801", "replayed"), ("d-809", "bad_signature"), ("d-809", "ok"), ("d-811", "malformed"), ("d-812", "unknown_key"), ("d-813", "ok"), ("d-814", "malformed")]
+KEYS = {"a1": {"secret": "first \u00fc", "valid_from": 1000, "valid_until": 5000}, "b2": {"secret": "second", "valid_from": 4000, "valid_until": None}}
+
+
+def sig(secret, delivery_id, sent, body):
+    return hmac.new(secret.encode(), f"{delivery_id}.{sent}.".encode() + body, hashlib.sha256).hexdigest()
+
+
+def verdicts(tmp_path, *deliveries):
+    """deliveries: (id, received, header, body)"""
+    (tmp_path / "keys.json").write_text(json.dumps(KEYS))
+    (tmp_path / "d.jsonl").write_text("".join(json.dumps({"id": i, "received": r, "signature": h, "body": base64.b64encode(b).decode()}) + "\n" for i, r, h, b in deliveries))
+    p = subprocess.run(["python3", "/home/user/gateway/verify.py", str(tmp_path / "d.jsonl"), str(tmp_path / "keys.json")], capture_output=True, text=True, timeout=30)
+    assert p.returncode == 0, p.stderr[-500:]
+    lines = [l.split(" ") for l in p.stdout.splitlines()]
+    assert [l[0] for l in lines] == [d[0] for d in deliveries]
+    return [l[1] for l in lines]
+
+
+def good(delivery_id, sent, body=b"{}", key="b2", extra=""):
+    return f"t={sent},k={key},v1={sig(KEYS[key]['secret'], delivery_id, sent, body)}{extra}"
+
+
+def test_the_body_counts_byte_for_byte(tmp_path):
+    bodies = [b'{"a":1,"b": 2}', b'{"b":2, "a":"\xc3\xa9"}', b"not json", b"\xff\x00\n", b""]
+    assert verdicts(tmp_path, *[(f"x{i}", 6000, good(f"x{i}", 6000, b), b) for i, b in enumerate(bodies)]) == ["ok"] * 5
+    assert verdicts(tmp_path, ("y", 6000, good("y", 6000, b'{"a": 1}'), b'{"a":1}')) == ["bad_signature"]
+
+
+def test_one_right_signature_is_enough_wherever_it_is(tmp_path):
+    right, wrong = sig("second", "x", 6000, b"{}"), "0" * 64
+    for sigs in ([right, wrong], [wrong, right], [wrong, right, wrong]):
+        assert verdicts(tmp_path, ("x", 6000, "t=6000,k=b2," + ",".join(f"v1={s}" for s in sigs), b"{}")) == ["ok"]
+    assert verdicts(tmp_path, ("x", 6000, f"t=6000,k=b2,v1={wrong},v1={wrong}", b"{}")) == ["bad_signature"]
+
+
+def test_keys_count_from_start_to_end(tmp_path):
+    sent = [("a1", 999), ("a1", 1000), ("a1", 4999), ("a1", 5000), ("b2", 3999), ("b2", 4000), ("b2", 10**9)]
+    got = verdicts(tmp_path, *[(f"x{i}", t, good(f"x{i}", t, key=k), b"{}") for i, (k, t) in enumerate(sent)], ("z", 6000, "t=6000,k=c3,v1=00", b"{}"))
+    assert got == ["unknown_key", "ok", "ok", "unknown_key", "unknown_key", "ok", "ok", "unknown_key"]
+
+
+def test_late_and_early_deliveries(tmp_path):
+    assert verdicts(tmp_path, *[(f"x{i}", 6000 + d, good(f"x{i}", 6000), b"{}") for i, d in enumerate((300, 301, -300, -301))]) == ["ok", "stale", "ok", "stale"]
+
+
+def test_only_accepted_deliveries_make_a_replay(tmp_path):
+    h = good("x", 6000)
+    assert verdicts(tmp_path, ("x", 6000, h, b"no"), ("x", 6900, h, b"{}"), ("x", 6001, h, b"{}"), ("x", 6002, h, b"{}"), ("x", 6900, h, b"{}")) == ["bad_signature", "stale", "ok", "replayed", "stale"]
+
+
+def test_malformed_headers(tmp_path):
+    s = sig("second", "x", 6000, b"{}")
+    headers = [f"k=b2,v1={s}", f"t=6000,v1={s}", "t=6000,k=b2", f"t=6000,t=6000,k=b2,v1={s}", f"t=6000,k=b2,k=b2,v1={s}", f"t=60x0,k=b2,v1={s}", f"t=-6000,k=b2,v1={s}", f"t=,k=b2,v1={s}", ""]
+    assert verdicts(tmp_path, *[("x", 6000, h, b"{}") for h in headers]) == ["malformed"] * len(headers)
+    assert verdicts(tmp_path, ("x", 6000, f"zone=1,zone=2,v1={s},k=b2,t=6000", b"{}")) == ["ok"]
+
+
+def test_audit():
+    audit = json.load(open("/home/user/gateway/audit.json"))
+    assert set(audit) == {"verdicts", "accepted_cents"}
+    assert audit["verdicts"] == [{"id": i, "verdict": v} for i, v in AUDIT]
+    assert audit["accepted_cents"] == 13090</final_test>
+<solution>set -euo pipefail
+cd /home/user/gateway
+cat docs/signing.md verify.py
+python3 - <<'PY'
+from pathlib import Path
+p = Path("verify.py")
+s = p.read_text()
+start, end = s.index("def parse(header):"), s.index("def main():")
+p.write_text(s[:start] + '''def parse(header):
+    """(sent, key id, signatures), or None if the header is malformed."""
+    found = {"t": [], "k": [], "v1": []}
+    for pair in header.split(","):
+        name, _, value = pair.partition("=")
+        if name in found:
+            found[name].append(value)
+    if len(found["t"]) != 1 or len(found["k"]) != 1 or not found["v1"]:
+        return None
+    sent = found["t"][0]
+    if not (sent.isascii() and sent.isdigit()):
+        return None
+    return sent, found["k"][0], found["v1"]
+
+
+def sign(secret, delivery_id, sent, body):
+    return hmac.new(secret.encode(), f"{delivery_id}.{sent}.".encode() + body, hashlib.sha256).hexdigest()
+
+
+def check(delivery, keys, seen):
+    header = parse(delivery["signature"])
+    if header is None:
+        return "malformed"
+    text, key_id, signatures = header
+    sent, key = int(text), keys.get(key_id)
+    if key is None or sent < key["valid_from"] or (key["valid_until"] is not None and sent >= key["valid_until"]):
+        return "unknown_key"
+    right = sign(key["secret"], delivery["id"], text, base64.b64decode(delivery["body"]))
+    if not any(hmac.compare_digest(right.encode(), s.encode()) for s in signatures):
+        return "bad_signature"
+    if abs(delivery["received"] - sent) > TOLERANCE:
+        return "stale"
+    if delivery["id"] in seen:
+        return "replayed"
+    seen.add(delivery["id"])
+    return "ok"
+
+
+''' + s[end:])
+PY
+python3 verify.py deliveries.jsonl keys.json | tee /tmp/verdicts.txt
+python3 - <<'PY'
+import base64, json
+verdicts = [l.split() for l in open("/tmp/verdicts.txt")]
+rows = [json.loads(l) for l in open("deliveries.jsonl")]
+cents = sum(json.loads(base64.b64decode(r["body"]))["amount_cents"] for r, (_, v) in zip(rows, verdicts) if v == "ok")
+json.dump({"verdicts": [{"id": i, "verdict": v} for i, v in verdicts], "accepted_cents": cents}, open("audit.json", "w"), indent=1)
+PY
+cat audit.json</solution>
+<careless>[
+{"name": "looks at the first signature only", "replace": [["for s in signatures)", "for s in signatures[:1])"]]},
+{"name": "signs the body after parsing it", "replace": [["f\"{delivery_id}.{sent}.\".encode() + body", "f\"{delivery_id}.{sent}.{json.dumps(json.loads(body))}\".encode()"]]},
+{"name": "accepts deliveries from the future", "replace": [["abs(delivery[\"received\"] - sent)", "delivery[\"received\"] - sent"]]},
+{"name": "ignores the end of a key", "replace": [[" or (key[\"valid_until\"] is not None and sent >= key[\"valid_until\"])", ""]]},
+{"name": "lets a rejected delivery block the genuine one", "replace": [["    if header is None:\n", "    known = delivery[\"id\"] in seen\n    seen.add(delivery[\"id\"])\n    if header is None:\n"], ["    if delivery[\"id\"] in seen:\n        return \"replayed\"\n    seen.add(delivery[\"id\"])\n", "    if known:\n        return \"replayed\"\n"]]}
+]</careless>

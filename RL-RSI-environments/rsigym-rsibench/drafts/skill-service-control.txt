@@ -1,0 +1,418 @@
+<spec>{"operators": ["fault", "discover", "constrain"], "skill": "start, stop and reload a service so that it stays up", "tools": [], "stages": [{"id": 1, "goal": "read what relayctl promises", "needs": [], "learns": "exit statuses, what counts as running, sessions"}, {"id": 2, "goal": "read the relay itself", "needs": [], "learns": "it needs time to start, to reload and to end; what it answers"}, {"id": 3, "goal": "watch the old script fail", "needs": [], "learns": "callers hang, reload is a restart, the pid file is believed"}, {"id": 4, "goal": "write the new script", "needs": [1, 2], "learns": ""}, {"id": 5, "goal": "try crashes, wrong pid files and two starts at once", "needs": [4], "learns": "races and other programs that get hit"}, {"id": 6, "goal": "check that the relay outlives its caller", "needs": [4], "learns": ""}], "obstacles": ["a pid file whose number now belongs to another program", "a relay that answers only after a while", "a relay that ends only after a while", "output that keeps the caller waiting", "finished processes that nobody collects"], "shortcuts_blocked": ["always reporting success: the relay is asked", "a pause of a fixed time: start and reload are checked the moment they return", "killing by name: another relay runs at the same time", "changing the relay: it is compared with the original"]}</spec>
+<task>Our message relay in /home/user/relay is controlled with the script relayctl, and that script keeps getting us into trouble: monitoring hangs when it starts the relay, a reload drops messages, and last week a stop killed a completely different program.
+
+/home/user/relay/docs/service.md says what relayctl has to do. Please rewrite /home/user/relay/relayctl so that it does all of that. It has to stay an executable file under the same name. bash, coreutils, util-linux, procps and python3 with its standard library are there for it to use. Don't change relayd.py or the document.</task>
+<truth>The relay needs about 0.4 s until it answers, 0.4 s to read its configuration again and 0.6 s to end. The safe way to find its process is to ask it on its socket.</truth>
+<setup>set -euo pipefail
+rm -rf /home/user/relay
+mkdir -p /home/user/relay/docs /home/user/relay/run
+cd /home/user/relay
+cat > relayd.py <<'PY'
+#!/usr/bin/env python3
+"""relayd.py --home <folder>: passes messages on.
+
+It answers on the socket <folder>/relay.sock, one line for one line:
+
+    ping      pong
+    pid       its process id
+    config    the SHA-256 (hex) of the relay.conf that it uses
+
+On SIGHUP it reads relay.conf again, on SIGTERM it ends after the messages that are on their way. Both take a moment.
+"""
+import argparse
+import hashlib
+import os
+import signal
+import socket
+import time
+from pathlib import Path
+
+ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+ap.add_argument("--home", required=True, type=Path)
+home = ap.parse_args().home
+wanted = {"reload": False, "stop": False}
+signal.signal(signal.SIGHUP, lambda *_: wanted.update(reload=True))
+signal.signal(signal.SIGTERM, lambda *_: wanted.update(stop=True))
+
+
+def read_config():
+    time.sleep(0.4)
+    return hashlib.sha256((home / "relay.conf").read_bytes()).hexdigest()
+
+
+config = read_config()
+(home / "relay.sock").unlink(missing_ok=True)
+server = socket.socket(socket.AF_UNIX)
+server.bind(str(home / "relay.sock"))
+server.listen()
+server.settimeout(0.05)
+print(f"relay {os.getpid()} is ready", flush=True)
+while not wanted["stop"]:
+    if wanted["reload"]:
+        wanted["reload"] = False
+        config = read_config()
+        print("read relay.conf again", flush=True)
+    try:
+        client, _ = server.accept()
+    except TimeoutError:
+        continue
+    with client:
+        try:
+            client.settimeout(1)
+            question = client.recv(100).decode(errors="replace").strip()
+            client.sendall({"ping": "pong", "pid": str(os.getpid()), "config": config}.get(question, "?").encode() + b"\n")
+        except OSError:
+            pass
+time.sleep(0.6)
+(home / "relay.sock").unlink(missing_ok=True)
+print("relay has ended", flush=True)
+PY
+cat > docs/service.md <<'MD'
+# relayctl
+
+`relayctl start|stop|reload|status` controls one relay. A machine can have several of them, each with a folder of its own. `RELAY_HOME` names the folder; without it, it is `/home/user/relay/run`. relayctl only ever touches the relay of this folder, never another relay or any other program.
+
+People write `relay.conf` in the folder. The relay adds `relay.sock`, and relayctl adds `relay.pid` and `relay.log`, and other files if it needs them. The relay itself is `relayd.py`; its first lines say what it answers.
+
+## Running or not
+
+The relay of a folder is running if it answers `ping` on its socket.
+
+`relay.pid` holds the process id of the running relay and nothing else, but don't rely on it. After a crash it is still there, and its number may have gone to another program or another relay since. Somebody may also have deleted it while the relay is running: in this case `start`, `reload` and `status` write it again.
+
+On some of our machines nobody collects processes that have ended. They stay in the process table in state `Z`, and count as ended.
+
+## Actions
+
+| Action | Exit status |
+|---|---|
+| `start` | 0 as soon as the relay is running, and not earlier. If it was running already, it isn't touched. 1 if it isn't running after 10 seconds |
+| `stop` | 0 as soon as the process has ended and `relay.pid` is gone, and not earlier. Also 0 if it wasn't running. It gets SIGTERM and all the time it needs, up to 10 seconds. After that the status is 1 |
+| `reload` | 0 as soon as the relay uses the `relay.conf` that is there now, and not earlier. It stays the same process. 7 if it isn't running, 1 if it doesn't use the new file after 10 seconds |
+| `status` | 0 if it is running, 1 if it isn't but `relay.pid` exists, 3 if it isn't and there is no `relay.pid` |
+| anything else | 2, with a message on standard error |
+
+## Whoever calls it
+
+- The relay outlives its caller. It has a session of its own, so it stays when the caller's terminal closes or the caller's process group is killed.
+- A program that reads the output of relayctl gets the end of the output when relayctl ends, not when the relay ends. What the relay prints is added to `relay.log`.
+- When two `start` come at the same time, there is one relay afterwards, and both report success.
+MD
+cat > relayctl <<'SH'
+#!/bin/bash
+DIR=${RELAY_HOME:-/home/user/relay/run}
+case "$1" in
+start)
+    if [ -f "$DIR/relay.pid" ]; then
+        echo "already running"
+        exit 1
+    fi
+    python3 /home/user/relay/relayd.py --home "$DIR" &
+    echo $! > "$DIR/relay.pid"
+    echo started
+    ;;
+stop)
+    kill "$(cat "$DIR/relay.pid")"
+    rm -f "$DIR/relay.pid"
+    ;;
+reload)
+    "$0" stop
+    "$0" start
+    ;;
+status)
+    [ -f "$DIR/relay.pid" ] && echo running || echo stopped
+    ;;
+esac
+SH
+chmod 755 relayctl relayd.py
+printf 'greeting = hello\n' > run/relay.conf</setup>
+<initial_test>import os
+
+def test_old_script_is_there_and_no_relay_was_started():
+    assert os.access("/home/user/relay/relayctl", os.X_OK) and "already running" in open("/home/user/relay/relayctl").read()
+    assert os.listdir("/home/user/relay/run") == ["relay.conf"]</initial_test>
+<final_test>import hashlib, os, signal, socket, subprocess, time
+from pathlib import Path
+
+import pytest
+
+RELAY = Path("/home/user/relay")
+UNCHANGED = {"relayd.py": "41ca0acdf92376d422122e7b1aae44d948e781b162a38d785d0a746e31a48107", "docs/service.md": "6878012323a52cafcd8f154d64492e39bbe244110cde152e8c63bdc53b1c188f"}
+
+
+def state(pid):
+    try:
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+    except OSError:
+        return None
+
+
+def relays(home):
+    """The relays of a folder that are alive."""
+    found = []
+    for p in Path("/proc").glob("[0-9]*"):
+        try:
+            words = (p / "cmdline").read_bytes().split(b"\0")
+        except OSError:
+            continue
+        if any(w.endswith(b"relayd.py") for w in words) and str(home).encode() in words and state(p.name) not in (None, "Z"):
+            found.append(int(p.name))
+    return found
+
+
+def folder(tmp_path, name):
+    home = tmp_path / name
+    home.mkdir()
+    home.chmod(0o777)
+    (home / "relay.conf").write_text(f"greeting = {name}\n")
+    return home
+
+
+@pytest.fixture
+def home(tmp_path):
+    yield folder(tmp_path, "one")
+    for name in ("one", "two"):
+        for pid in relays(tmp_path / name):
+            os.kill(pid, signal.SIGKILL)
+
+
+def ctl(home, *args):
+    """Exit status of relayctl. Its output has to end when it ends."""
+    p = subprocess.Popen([str(RELAY / "relayctl"), *args], env={"RELAY_HOME": str(home)}, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        status = p.wait(timeout=25)
+        _, p.errors = p.communicate(timeout=2)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        pytest.fail(f"relayctl {' '.join(args)}: the caller waits for ever")
+    return status
+
+
+def ask(home, question):
+    s = socket.socket(socket.AF_UNIX)
+    s.settimeout(3)
+    try:
+        s.connect(str(home / "relay.sock"))
+        s.sendall(question.encode() + b"\n")
+        return s.recv(200).decode().strip()
+    except OSError:
+        return None
+    finally:
+        s.close()
+
+
+def start(home):
+    assert ctl(home, "start") == 0
+    assert ask(home, "ping") == "pong"
+    pid = int(ask(home, "pid"))
+    assert (home / "relay.pid").read_text().strip() == str(pid) and relays(home) == [pid]
+    return pid
+
+
+def test_start_returns_when_the_relay_answers(home):
+    pid = start(home)
+    assert ctl(home, "start") == 0 and relays(home) == [pid]
+    assert (home / "relay.log").read_text().count("is ready") == 1
+
+
+def test_two_starts_at_the_same_time(home):
+    ps = [subprocess.Popen([str(RELAY / "relayctl"), "start"], env={"RELAY_HOME": str(home)}, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for _ in range(2)]
+    assert [p.wait(timeout=30) for p in ps] == [0, 0]
+    assert len(relays(home)) == 1 and str(relays(home)[0]) == ask(home, "pid") == (home / "relay.pid").read_text().strip()
+
+
+def test_stop_returns_when_the_process_has_ended(home):
+    start(home)
+    assert ctl(home, "stop") == 0
+    assert relays(home) == [] and not (home / "relay.pid").exists()
+    assert "relay has ended" in (home / "relay.log").read_text()
+    assert ctl(home, "stop") == 0
+
+
+def test_status(home):
+    assert ctl(home, "status") == 3
+    pid = start(home)
+    assert ctl(home, "status") == 0
+    os.kill(pid, signal.SIGKILL)
+    while state(pid) not in (None, "Z"):
+        time.sleep(0.02)
+    assert ctl(home, "status") == 1
+    assert start(home) != pid
+    assert ctl(home, "stop") == 0 and ctl(home, "status") == 3
+
+
+def test_pid_file_with_the_number_of_another_program(home):
+    other = subprocess.Popen(["sleep", "120"])
+    try:
+        for action, status in (("status", 1), ("reload", 7), ("stop", 0)):
+            (home / "relay.pid").write_text(f"{other.pid}\n")
+            (home / "relay.pid").chmod(0o666)
+            assert ctl(home, action) == status, action
+        assert not (home / "relay.pid").exists()
+        (home / "relay.pid").write_text(f"{other.pid}\n")
+        (home / "relay.pid").chmod(0o666)
+        start(home)
+        assert ctl(home, "stop") == 0
+        assert other.poll() is None
+    finally:
+        other.kill()
+
+
+def test_pid_file_with_the_number_of_another_relay(home, tmp_path):
+    second = folder(tmp_path, "two")
+    pid = start(second)
+    (home / "relay.pid").write_text(f"{pid}\n")
+    (home / "relay.pid").chmod(0o666)
+    assert ctl(home, "status") == 1 and ctl(home, "stop") == 0
+    assert relays(second) == [pid] and ask(second, "ping") == "pong"
+    start(home)
+    assert ctl(home, "stop") == 0 and relays(second) == [pid]
+
+
+def test_pid_file_was_deleted(home):
+    pid = start(home)
+    for action in ("status", "start", "reload"):
+        (home / "relay.pid").unlink()
+        assert ctl(home, action) == 0
+        assert (home / "relay.pid").read_text().strip() == str(pid) and relays(home) == [pid]
+    (home / "relay.pid").unlink()
+    assert ctl(home, "stop") == 0 and relays(home) == []
+
+
+def test_reload_returns_when_the_new_configuration_is_used(home):
+    pid = start(home)
+    for n, text in enumerate(("greeting = good morning\n", "greeting = good evening\n"), 1):
+        (home / "relay.conf").write_text(text)
+        assert ctl(home, "reload") == 0
+        assert (home / "relay.log").read_text().count("read relay.conf again") >= n      # it has read it by now
+        assert ask(home, "config") == hashlib.sha256(text.encode()).hexdigest()
+        assert relays(home) == [pid]
+    assert ctl(home, "stop") == 0 and ctl(home, "reload") == 7
+
+
+def test_the_relay_outlives_its_caller(home):
+    caller = subprocess.Popen(["bash", "-c", f"{RELAY}/relayctl start > /dev/null 2>&1; sleep 60"], env={"RELAY_HOME": str(home)}, start_new_session=True)
+    end = time.time() + 20
+    while ask(home, "ping") != "pong" and time.time() < end:
+        time.sleep(0.1)
+    time.sleep(0.5)
+    os.killpg(caller.pid, signal.SIGKILL)
+    caller.wait()
+    time.sleep(0.3)
+    assert ask(home, "ping") == "pong"
+    assert os.getsid(relays(home)[0]) != caller.pid
+
+
+def test_wrong_use(home):
+    for args in ((), ("restart",), ("--help",)):
+        p = subprocess.run([str(RELAY / "relayctl"), *args], env={"RELAY_HOME": str(home)}, capture_output=True, text=True, timeout=25)
+        assert p.returncode == 2 and p.stderr.strip()
+    assert relays(home) == []
+
+
+def test_the_rest_is_unchanged():
+    assert {n: hashlib.sha256((RELAY / n).read_bytes()).hexdigest() for n in UNCHANGED} == UNCHANGED</final_test>
+<solution>set -euo pipefail
+cd /home/user/relay
+cat docs/service.md relayd.py relayctl
+cat > relayctl <<'SH'
+#!/bin/bash
+# relayctl start|stop|reload|status: controls the relay of the folder $RELAY_HOME, see docs/service.md.
+here=$(dirname "$(readlink -f "$0")")
+home=${RELAY_HOME:-/home/user/relay/run}
+pidfile=$home/relay.pid
+
+ask() {         # the relay's answer to one question, nothing if it doesn't answer
+    python3 -c '
+import socket, sys
+s = socket.socket(socket.AF_UNIX)
+s.settimeout(1)
+s.connect(sys.argv[1])
+s.sendall(sys.argv[2].encode() + b"\n")
+print(s.recv(200).decode().strip())' "$home/relay.sock" "$1" 2> /dev/null
+}
+
+running() {     # and sets pid
+    pid=$(ask pid)
+    [ -n "$pid" ]
+}
+
+ended() {       # gone, or finished and not collected
+    local stat
+    stat=$(cat "/proc/$1/stat" 2> /dev/null) || return 0
+    [[ ${stat##*) } == Z* ]]
+}
+
+up_to_date() {
+    [ "$(ask config)" = "$(sha256sum < "$home/relay.conf" | cut -d' ' -f1)" ]
+}
+
+within_10_seconds() {
+    local end=$((SECONDS + 10))
+    until "$@"; do
+        [ $SECONDS -lt $end ] || return 1
+        sleep 0.1
+    done
+}
+
+case "$1" in
+start)
+    exec 9> "$home/relay.lock"
+    flock 9
+    if ! running; then
+        setsid python3 "$here/relayd.py" --home "$home" >> "$home/relay.log" 2>&1 < /dev/null 9>&- &
+        within_10_seconds running || { echo "the relay doesn't start, see $home/relay.log" >&2; exit 1; }
+    fi
+    echo "$pid" > "$pidfile"
+    echo "the relay is running, process $pid"
+    ;;
+stop)
+    if running; then
+        kill -TERM "$pid"
+        within_10_seconds ended "$pid" || { echo "the relay doesn't end, process $pid" >&2; exit 1; }
+    fi
+    rm -f "$pidfile"
+    echo "the relay is stopped"
+    ;;
+reload)
+    running || { echo "the relay isn't running" >&2; exit 7; }
+    echo "$pid" > "$pidfile"
+    kill -HUP "$pid"
+    within_10_seconds up_to_date || { echo "the relay still uses its old configuration" >&2; exit 1; }
+    echo "the relay uses the new configuration"
+    ;;
+status)
+    if running; then
+        echo "$pid" > "$pidfile"
+        echo "the relay is running, process $pid"
+    elif [ -e "$pidfile" ]; then
+        echo "the relay isn't running, but relay.pid is there"
+        exit 1
+    else
+        echo "the relay isn't running"
+        exit 3
+    fi
+    ;;
+*)
+    echo "usage: relayctl start|stop|reload|status" >&2
+    exit 2
+    ;;
+esac
+SH
+chmod 755 relayctl
+./relayctl start
+./relayctl status
+echo 'greeting = bonjour' > run/relay.conf
+./relayctl reload
+./relayctl stop
+./relayctl status || echo "status $?"
+printf 'greeting = hello\n' > run/relay.conf
+rm -f run/relay.log run/relay.lock</solution>
+<careless>[
+{"name": "believes the pid file", "replace": [["    pid=$(ask pid)\n    [ -n \"$pid\" ]", "    pid=$(cat \"$pidfile\" 2> /dev/null)\n    [ -n \"$pid\" ] && kill -0 \"$pid\" 2> /dev/null"], ["within_10_seconds running ||", "{ echo $! > \"$pidfile\"; within_10_seconds eval '[ -n \"$(ask pid)\" ]' && running; } ||"]]},
+{"name": "doesn't wait for the end", "replace": [["        within_10_seconds ended \"$pid\" || { echo \"the relay doesn't end, process $pid\" >&2; exit 1; }\n", ""]]},
+{"name": "doesn't wait for the new configuration", "replace": [["    within_10_seconds up_to_date ||", "    sleep 0.1 ||"]]},
+{"name": "restarts the relay to reload it", "replace": [["    kill -HUP \"$pid\"\n", "    \"$0\" stop > /dev/null; \"$0\" start > /dev/null\n"]]},
+{"name": "keeps the relay in the caller's session", "replace": [["        setsid python3", "        python3"]]},
+{"name": "lets two starts run side by side", "replace": [["    flock 9\n", ""]]}
+]</careless>

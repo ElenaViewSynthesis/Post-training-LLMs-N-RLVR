@@ -1,0 +1,64 @@
+{
+ "method": "cl100k, 13 tokens, normalised as in RSIGym's training_data_contamination.py",
+ "evaluation_items": {
+  "swe-bench-verified": 500,
+  "terminal-bench-2": 89,
+  "aime-2024-2025": 60,
+  "gpqa-diamond": 198,
+  "skillsbench": 87,
+  "swe-bench-pro": 731
+ },
+ "ngrams": 3528969,
+ "environments": {
+  "skill-cron-freeze": {
+   "tokens": 2883,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-fleet-patching": {
+   "tokens": 2139,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-webhook-verify": {
+   "tokens": 2671,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-git-recovery": {
+   "tokens": 2091,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-make-stale": {
+   "tokens": 1855,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-awk-port": {
+   "tokens": 2174,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-sqlite-migration": {
+   "tokens": 3444,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-service-control": {
+   "tokens": 2562,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-syslog-incident": {
+   "tokens": 2096,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-language-choice": {
+   "tokens": 3145,
+   "shared_13grams": 0,
+   "shared_text": []
+  }
+ }
+}

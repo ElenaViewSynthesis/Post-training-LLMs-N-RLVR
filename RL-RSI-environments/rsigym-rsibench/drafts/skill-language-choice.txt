@@ -1,0 +1,388 @@
+<spec>{"operators": ["fault", "discover", "constrain"], "skill": "fix a small bug in an unfamiliar package without breaking the rest", "tools": [], "stages": [{"id": 1, "goal": "read the report and the rules", "needs": [], "learns": "six rules, three of them broken in the report"}, {"id": 2, "goal": "find the code and run the tests", "needs": [], "learns": "two modules take part, and one of them also serves another feature"}, {"id": 3, "goal": "reproduce the three cases", "needs": [2], "learns": ""}, {"id": 4, "goal": "fix the code", "needs": [1, 3], "learns": "a change to the shared function breaks the choice of the encoding"}, {"id": 5, "goal": "check the other rules, the tests and the changelog", "needs": [4], "learns": ""}], "obstacles": ["the shared function drops what one of its users needs", "equal weights are sorted by name", "tags of three and more parts", "rules that nobody complained about yet"], "shortcuts_blocked": ["handling only the three cases: other headers are tried", "changing the shared function only: the encoding is tested too", "changing the tests: others are used"]}</spec>
+<task>Tidemark, the package in /home/user/tidemark, serves small sites in several languages. We got three complaints this week:
+
+- With `Accept-Language: pt-BR, en;q=0.5`, a visitor got the English page, although the site has Portuguese (pt).
+- With `Accept-Language: de;q=0, *`, a visitor got the German page.
+- With `Accept-Language: da, nb`, a visitor got Norwegian (nb), although the site has Danish (da) too.
+
+docs/negotiation.md says how the language has to be chosen. The code doesn't do that, and surely not only in these three cases. Please fix it so that it follows the document in every respect.
+
+Nothing else may change: what README.md describes stays as it is, and the tests in tests/ pass now and have to pass afterwards. Add a line about the fix to CHANGELOG.md under "Unreleased", as we always do.</task>
+<truth>Three mistakes: headers.weighted_list drops entries with weight 0 (encodings.py relies on that) and sorts equal weights by name, and it gives an entry with a broken weight the weight 0 instead of ignoring it, which only shows once zeros are kept. languages.choose looks for exact matches of all entries before it shortens any, shortens straight to the first part, and lets * pick unwanted or named languages.</truth>
+<setup>set -euo pipefail
+rm -rf /home/user/tidemark
+mkdir -p /home/user/tidemark/{tidemark,tests,docs}
+cd /home/user/tidemark
+cat > README.md <<'MD'
+# Tidemark
+
+Serves small sites in several languages. Python 3, no dependencies.
+
+```python
+from tidemark import App, Catalog
+
+catalog = Catalog({"en": {"hello": "Hello"}, "da": {"hello": "Hej"}}, default="en")
+app = App(catalog, {"/": "hello"})
+response = app.respond("/", {"Accept-Language": "da"})
+response.status, response.headers["Content-Language"], response.body      # 200, "da", b"Hej"
+```
+
+- `Catalog(texts, default)`: the texts by language and key. The order of the languages is the order in which the site prefers them. A text that a language doesn't have comes from the default language.
+- `App(catalog, pages)`: `pages` maps paths to keys. `respond(path, headers)` returns a `Response` with `status`, `headers` and `body` (bytes). The names of the request headers can be in upper or lower case.
+- `Content-Language` is always the language that was chosen. How it is chosen: [docs/negotiation.md](docs/negotiation.md).
+- Bodies of 200 bytes and more are compressed with gzip if the visitor's `Accept-Encoding` allows it. `gzip;q=0` means no, and so does a header without `gzip` or `*`.
+MD
+cat > CHANGELOG.md <<'MD'
+# Changelog
+
+## Unreleased
+
+## 1.3.0
+
+- Bodies of 200 bytes and more are compressed.
+
+## 1.2.0
+
+- Texts that a language doesn't have come from the default language.
+MD
+cat > docs/negotiation.md <<'MD'
+# Which language a visitor gets
+
+`Accept-Language` is a list of entries, separated by commas. An entry is a language and, if the visitor likes, a weight, as in `da, en-GB;q=0.8, *;q=0.1`. The weight is a number from 0 to 1 with at most three digits after the point. Without a weight it is 1. Spaces around commas, semicolons and entries don't matter. An entry with anything else as its weight is ignored, as if it weren't there.
+
+1. The entries are tried one after the other. The highest weight comes first, and equal weights come in the order of the header.
+2. If the site has the language of the entry, that is the answer. If not, the last part of the language is cut off, together with its hyphen, and the rest is tried, and so on. If the last part of the rest is a single letter or digit, it is cut off as well before the rest is tried. Only when nothing is left, it is the next entry's turn. So `zh-Hant-x-old` is tried as `zh-Hant-x-old`, `zh-Hant` and `zh`.
+3. Upper and lower case don't matter. The answer is in the site's spelling.
+4. A language with the weight 0 isn't wanted. It is never the answer to an entry, also not after something was cut off. This is only about exactly this language: `en;q=0` says nothing about `en-GB`.
+5. `*` stands for all languages of the site that don't have an entry of their own. The answer is the first of them in the order of the site.
+6. When no entry has an answer, or there is no header, the visitor gets the default language of the site, wanted or not.
+MD
+cat > tidemark/__init__.py <<'PY'
+from .app import App, Response
+from .catalog import Catalog
+
+__all__ = ["App", "Catalog", "Response"]
+__version__ = "1.3.0"
+PY
+cat > tidemark/catalog.py <<'PY'
+"""The texts of a site."""
+
+
+class Catalog:
+    """texts: {language: {key: text}}, the languages in the order in which the site prefers them."""
+
+    def __init__(self, texts, default):
+        if default not in texts:
+            raise ValueError(f"no texts in the default language {default!r}")
+        self.texts = texts
+        self.default = default
+
+    @property
+    def languages(self):
+        return list(self.texts)
+
+    def text(self, language, key):
+        """The text in this language, or else in the default language."""
+        texts = self.texts[language]
+        return texts[key] if key in texts else self.texts[self.default][key]
+PY
+cat > tidemark/headers.py <<'PY'
+"""Reading request headers."""
+
+
+def get(headers, name):
+    """The value of a header, whatever case its name is in, or None."""
+    for key, value in (headers or {}).items():
+        if key.lower() == name.lower():
+            return value
+    return None
+
+
+def weighted_list(value):
+    """The entries of a header such as "a, b;q=0.5" as (name, weight), the best first."""
+    entries = []
+    for part in value.split(","):
+        name, *parameters = [p.strip() for p in part.split(";")]
+        weight = 1.0
+        for p in parameters:
+            key, _, number = p.partition("=")
+            if key.strip().lower() == "q":
+                try:
+                    weight = float(number)
+                except ValueError:
+                    weight = 0.0
+        if name and weight > 0:
+            entries.append((name, weight))
+    return sorted(entries, key=lambda e: (e[1], e[0]), reverse=True)
+PY
+cat > tidemark/languages.py <<'PY'
+"""Which language a visitor gets, see docs/negotiation.md."""
+from .headers import weighted_list
+
+
+def choose(header, available, default):
+    """header: Accept-Language or None. available: the languages of the site in its order."""
+    if not header:
+        return default
+    site = {language.lower(): language for language in available}
+    wanted = [name.lower() for name, _ in weighted_list(header)]
+    for name in wanted:
+        if name in site:
+            return site[name]
+    for name in wanted:
+        if name == "*":
+            return available[0]
+        short = name.split("-")[0]
+        if short in site:
+            return site[short]
+    return default
+PY
+cat > tidemark/encodings.py <<'PY'
+"""Whether a body is compressed."""
+from .headers import weighted_list
+
+SMALLEST = 200
+
+
+def choose(header, size):
+    """"gzip" or None."""
+    if size < SMALLEST or not header:
+        return None
+    names = [name.lower() for name, _ in weighted_list(header)]
+    return "gzip" if "gzip" in names or "*" in names else None
+PY
+cat > tidemark/app.py <<'PY'
+"""Answers requests."""
+import gzip
+from collections import namedtuple
+
+from . import encodings, languages
+from .headers import get
+
+Response = namedtuple("Response", "status headers body")
+
+
+class App:
+    def __init__(self, catalog, pages):
+        self.catalog = catalog
+        self.pages = pages
+
+    def respond(self, path, headers=None):
+        language = languages.choose(get(headers, "Accept-Language"), self.catalog.languages, self.catalog.default)
+        answer = {"Content-Type": "text/plain; charset=utf-8", "Content-Language": language, "Vary": "Accept-Language, Accept-Encoding"}
+        if path not in self.pages:
+            return Response(404, answer, b"")
+        body = self.catalog.text(language, self.pages[path]).encode()
+        encoding = encodings.choose(get(headers, "Accept-Encoding"), len(body))
+        if encoding == "gzip":
+            answer["Content-Encoding"] = "gzip"
+            body = gzip.compress(body, mtime=0)
+        return Response(200, answer, body)
+PY
+cat > tests/test_tidemark.py <<'PY'
+import gzip
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from tidemark import App, Catalog  # noqa: E402
+
+TEXTS = {"en": {"hello": "Hello", "long": "word " * 60}, "da": {"hello": "Hej"}, "pt": {"hello": "Olá"}}
+
+
+@pytest.fixture
+def app():
+    return App(Catalog(TEXTS, "en"), {"/": "hello", "/long": "long"})
+
+
+def language(app, header):
+    return app.respond("/", {"Accept-Language": header}).headers["Content-Language"]
+
+
+def test_language_of_the_visitor(app):
+    assert app.respond("/", {"accept-language": "da"})[::2] == (200, "Hej".encode())
+    assert language(app, "da;q=0.3, pt;q=0.7") == "pt"
+    assert language(app, "PT") == "pt"
+    assert language(app, "da-DK") == "da"
+
+
+def test_default_language(app):
+    assert app.respond("/").headers["Content-Language"] == "en"
+    assert language(app, "fi, sv;q=0.5") == "en"
+
+
+def test_missing_text_comes_from_the_default_language(app):
+    r = app.respond("/long", {"Accept-Language": "da"})
+    assert r.headers["Content-Language"] == "da" and r.body.startswith(b"word ")
+
+
+def test_unknown_page(app):
+    assert app.respond("/nowhere").status == 404
+
+
+@pytest.mark.parametrize("header, compressed", [("gzip", True), ("br, gzip;q=0.5", True), ("*", True), ("gzip;q=0", False), ("br", False), (None, False)])
+def test_compression(app, header, compressed):
+    r = app.respond("/long", {"Accept-Encoding": header} if header else {})
+    assert (r.headers.get("Content-Encoding") == "gzip") == compressed
+    assert (gzip.decompress(r.body) if compressed else r.body) == ("word " * 60).encode()
+
+
+def test_small_bodies_are_not_compressed(app):
+    assert "Content-Encoding" not in app.respond("/", {"Accept-Encoding": "gzip"}).headers
+PY</setup>
+<initial_test>import subprocess
+
+def test_the_tests_of_the_package_pass():
+    p = subprocess.run(["python3", "-m", "pytest", "-q", "-p", "no:cacheprovider", "/home/user/tidemark/tests"], capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stdout[-500:]
+
+def test_nothing_is_fixed():
+    assert "## Unreleased\n\n## 1.3.0" in open("/home/user/tidemark/CHANGELOG.md").read()</initial_test>
+<final_test>import json, re, subprocess
+
+import pytest
+
+DRIVER = """
+import base64, json, sys
+sys.path.insert(0, "/home/user/tidemark")
+from tidemark import App, Catalog
+answers = []
+for case in json.load(sys.stdin):
+    app = App(Catalog(case["texts"], case["default"]), {"/": "hello", "/long": "long"})
+    r = app.respond(case["path"], case["headers"])
+    answers.append([r.status, dict(r.headers), base64.b64encode(r.body).decode()])
+print(json.dumps(answers))
+"""
+SITE = ["en", "de", "pt", "da", "nb", "zh-Hant", "zh", "en-GB"]
+# header, the site's languages, its default, the answer
+COMPLAINTS = [("pt-BR, en;q=0.5", SITE, "en", "pt"), ("de;q=0, *", ["de", "en", "fr"], "en", "en"), ("da, nb", SITE, "en", "da")]
+ORDER = [("nb, da", SITE, "en", "nb"), ("de;q=0.5, da;q=0.50, pt;q=0.4", SITE, "en", "de"), ("da;q=0.5, de;q=0.5", SITE, "en", "da"), ("en;q=0.2, nb;q=0.9, da;q=0.9", SITE, "en", "nb"), ("pt;q=0.001, da;q=0.002", SITE, "en", "da")]
+CUTTING = [("zh-Hant-TW, en", SITE, "en", "zh-Hant"), ("zh-Hans-CN, en", SITE, "en", "zh"), ("de-CH-1996, de;q=0.1, en", SITE, "en", "de"), ("zh-Hant-x-old", SITE, "en", "zh-Hant"),
+           ("fr-x-a, da", ["en", "fr-x", "da"], "en", "da"), ("fi-FI, sv-SE;q=0.9, pt-PT;q=0.1", SITE, "en", "pt"), ("en-GB-oed", SITE, "de", "en-GB"), ("en-US, da", SITE, "de", "en")]
+CASE = [("ZH-HANT", SITE, "en", "zh-Hant"), ("EN-gb", SITE, "de", "en-GB"), ("PT-br", ["en", "PT"], "en", "PT")]
+UNWANTED = [("en-US, en;q=0, da;q=0.1", SITE, "de", "da"), ("en;q=0, en-GB", SITE, "de", "en-GB"), ("en-GB;q=0, en-GB-oed", SITE, "de", "en"), ("zh-Hant;q=0, zh-Hant-TW, da;q=0.5", SITE, "en", "zh"),
+            ("en;q=0", SITE, "en", "en"), ("en;q=0.000, de;q=0.0, *;q=0.1", SITE, "en", "pt"), ("DE;q=0, *", ["de", "en"], "de", "en")]
+STAR = [("*", SITE, "pt", "en"), ("en;q=0.1, de;q=0.2, *;q=0.5", SITE, "en", "pt"), ("da;q=0.5, *;q=0.5", SITE, "en", "da"), ("*;q=0.5, da;q=0.5", SITE, "en", "en"), ("fi, *;q=0.5", ["da", "en"], "en", "da"),
+        ("*;q=0", SITE, "pt", "pt"), ("en, de;q=0.5, *;q=0.1", ["en", "de"], "de", "en"), ("de;q=0, en;q=0, *", ["de", "en"], "en", "en"), ("*, pt-BR;q=0.5", ["pt", "en"], "en", "pt")]
+WEIGHTS = [("de;q=high, da;q=0.1", SITE, "en", "da"), ("de;q=1.5, da;q=0.1", SITE, "en", "da"), ("de;q=-1, da;q=0.1", SITE, "en", "da"), ("de;q=, da;q=0.1", SITE, "en", "da"), ("de;q=0.1234, da;q=0.1", SITE, "en", "da"),
+           ("de;q=nan, *;q=0.1", ["de", "en"], "en", "de"), ("de ; q=0.2 ,  da ;q=0.8", SITE, "en", "da"), (" , ,da", SITE, "en", "da"), ("", SITE, "pt", "pt"), (None, SITE, "pt", "pt"), ("de;q=1.000, da", SITE, "en", "de")]
+
+
+def respond(*cases):
+    p = subprocess.run(["python3", "-B", "-c", DRIVER], input=json.dumps(cases), capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stderr[-800:]
+    return json.loads(p.stdout)
+
+
+def check(cases):
+    answers = respond(*[{"texts": {l: {"hello": f"hello in {l}"} for l in site}, "default": default, "path": "/", "headers": {} if header is None else {"Accept-Language": header}} for header, site, default, _ in cases])
+    got = [(c[0], status, headers["Content-Language"]) for c, (status, headers, _) in zip(cases, answers)]
+    assert got == [(c[0], 200, c[3]) for c in cases]
+
+
+@pytest.mark.parametrize("cases", [COMPLAINTS, ORDER, CUTTING, CASE, UNWANTED, STAR, WEIGHTS], ids=["complaints", "order", "cutting", "case", "unwanted", "star", "weights"])
+def test_language(cases):
+    check(cases)
+
+
+def test_the_rest_still_works():
+    import base64, gzip
+    texts = {"en": {"hello": "Hello", "long": "word " * 60}, "da": {"hello": "Hej"}}
+    case = lambda path, **headers: {"texts": texts, "default": "en", "path": path, "headers": {k.replace("_", "-"): v for k, v in headers.items()}}
+    a = respond(case("/", accept_language="da"), case("/long", ACCEPT_LANGUAGE="da"), case("/nowhere", Accept_Language="da"), *[case("/long", Accept_Encoding=e) for e in ("gzip", "br, gzip;q=0.5", "*", "gzip;q=0", "br", "gzip;q=0, br")], case("/", Accept_Encoding="gzip"))
+    assert [(s, h["Content-Language"]) for s, h, _ in a[:3]] == [(200, "da"), (200, "da"), (404, "da")]
+    assert base64.b64decode(a[0][2]) == b"Hej" and base64.b64decode(a[1][2]).startswith(b"word ")
+    assert [h.get("Content-Encoding") for _, h, _ in a[3:]] == ["gzip", "gzip", "gzip", None, None, None, None]
+    assert gzip.decompress(base64.b64decode(a[3][2])) == base64.b64decode(a[6][2]) == ("word " * 60).encode()
+    assert all(h["Vary"] == "Accept-Language, Accept-Encoding" and h["Content-Type"] == "text/plain; charset=utf-8" for _, h, _ in a)
+
+
+def test_changelog():
+    text = open("/home/user/tidemark/CHANGELOG.md").read()
+    new = re.search(r"(?ms)^## Unreleased\n(.*?)^## 1\.3\.0$", text)
+    assert new and re.search(r"(?m)^[-*] \S", new[1])
+    assert "- Bodies of 200 bytes and more are compressed." in text and "## 1.2.0" in text</final_test>
+<solution>set -euo pipefail
+cd /home/user/tidemark
+cat README.md docs/negotiation.md CHANGELOG.md
+cat tidemark/headers.py tidemark/languages.py tidemark/encodings.py
+grep -rn weighted_list tidemark
+python3 -m pytest -q -p no:cacheprovider tests
+python3 - <<'PY'
+from pathlib import Path
+
+p = Path("tidemark/headers.py")
+s = p.read_text()
+s = s[:s.index("def weighted_list")] + '''WEIGHT = re.compile(r"0(\\.\\d{0,3})?|1(\\.0{0,3})?")
+
+
+def weighted_list(value):
+    """The entries of a header such as "a, b;q=0.5" as (name, weight): the highest weight first, equal weights in
+    the order of the header. An entry whose weight isn't a number from 0 to 1 is left out."""
+    entries = []
+    for part in value.split(","):
+        name, *parameters = [p.strip() for p in part.split(";")]
+        weight = "1"
+        for p in parameters:
+            key, _, number = p.partition("=")
+            if key.strip().lower() == "q":
+                weight = number.strip()
+        if name and WEIGHT.fullmatch(weight):
+            entries.append((name, float(weight)))
+    return sorted(entries, key=lambda e: -e[1])
+'''
+p.write_text(s.replace('"""Reading request headers."""\n', '"""Reading request headers."""\nimport re\n'))
+
+p = Path("tidemark/encodings.py")
+s = p.read_text()
+p.write_text(s.replace("for name, _ in weighted_list(header)]", "for name, weight in weighted_list(header) if weight > 0]"))
+
+p = Path("tidemark/languages.py")
+s = p.read_text()
+p.write_text(s[:s.index("def choose")] + '''def shorter(name):
+    """The language without its last part, and without a single letter or digit that is last then. "" if nothing is left."""
+    parts = name.split("-")[:-1]
+    while parts and len(parts[-1]) == 1:
+        parts.pop()
+    return "-".join(parts)
+
+
+def choose(header, available, default):
+    """header: Accept-Language or None. available: the languages of the site in its order."""
+    entries = [(name.lower(), weight) for name, weight in weighted_list(header or "")]
+    named = {name for name, _ in entries}
+    unwanted = {name for name, weight in entries if weight == 0}
+    site = {language.lower(): language for language in available}
+    for name, weight in entries:
+        if weight == 0:
+            continue
+        if name == "*":
+            for language in available:
+                if language.lower() not in named:
+                    return language
+            continue
+        while name:
+            if name in site and name not in unwanted:
+                return site[name]
+            name = shorter(name)
+    return default
+''')
+
+p = Path("CHANGELOG.md")
+p.write_text(p.read_text().replace("## Unreleased\n", "## Unreleased\n\n- The language is chosen as docs/negotiation.md says: order, shortened languages, weight 0 and `*`.\n", 1))
+PY
+python3 -m pytest -q -p no:cacheprovider tests
+python3 - <<'PY'
+from tidemark.languages import choose
+print(choose("pt-BR, en;q=0.5", ["en", "pt"], "en"), choose("de;q=0, *", ["de", "en"], "en"), choose("da, nb", ["nb", "da"], "nb"))
+PY</solution>
+<careless>[
+{"name": "shortens straight to the first part", "replace": [["parts = name.split(\"-\")[:-1]\n", "parts = name.split(\"-\")[:1] if \"-\" in name else []\n"]]},
+{"name": "breaks the choice of the encoding", "replace": [["for name, weight in weighted_list(header) if weight > 0]\"", "for name, weight in weighted_list(header)]\""]]},
+{"name": "lets the star pick an unwanted language", "replace": [["if language.lower() not in named:", "if language.lower() not in named - unwanted:"]]},
+{"name": "cuts down to an unwanted language", "replace": [["if name in site and name not in unwanted:", "if name in site:"]]},
+{"name": "takes any number as a weight", "replace": [["if name and WEIGHT.fullmatch(weight):", "if name and re.fullmatch(r\"-?[\\\\d.]+\", weight):"]]},
+{"name": "forgets the changelog", "replace": [["p = Path(\"CHANGELOG.md\")\np.write_text(", "p = Path(\"CHANGELOG.md\")\nprint("]]}
+]</careless>

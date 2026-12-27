@@ -1,0 +1,2 @@
+# Keep every byte: some tests depend on line endings, and Windows checkouts would break the shell scripts.
+* -text

@@ -1,0 +1,193 @@
+<spec>{"operators": ["compose", "generalize", "constrain"], "skill": "replace a legacy script without changing what it does", "tools": [], "stages": [{"id": 1, "goal": "read the script and the week files", "needs": [], "learns": "rules that nobody wrote down"}, {"id": 2, "goal": "run the script on inputs of one's own", "needs": [1], "learns": "how awk reads numbers, orders ties and treats odd lines"}, {"id": 3, "goal": "write the port", "needs": [1, 2], "learns": ""}, {"id": 4, "goal": "compare both on many inputs", "needs": [3], "learns": "differences"}, {"id": 5, "goal": "save this week's report", "needs": [4], "learns": ""}], "obstacles": ["text that counts as a number", "a maximum that corrections don't lower", "prices that carry over from line to line and shop to shop", "ties that keep their order", "Windows line ends and a missing last line end"], "shortcuts_blocked": ["calling awk from Python: awk is not there when the port is tested", "saving the outputs for the given weeks: other weeks are used", "a port that is right for the given weeks only: they don't show every rule"]}</spec>
+<task>Our weekly waste report comes from an old awk script, /home/user/legacy/waste.awk, called as `awk -f waste.awk <week file>`. It has to move to a machine that has Python 3 but no awk. Nobody remembers all of its rules, and other programs read the report, so the new version has to print exactly the same, byte for byte, for any week file. Oddities included.
+
+Please write it as /home/user/port/waste.py, called as `python3 waste.py <week file>`, using only Python's standard library. The week files so far are in /home/user/legacy/weeks. They are plain ASCII, but typed by hand in the shops, so expect anything in them that you see there and more of the kind.
+
+Also save the report for week 9 (2027-w09.txt) as /home/user/port/2027-w09.report.</task>
+<truth>Rules of the script: a line end of Windows is dropped; empty lines, lines that start with # and lines whose first field is exactly "shop" are ignored; lines that don't have five fields are counted as skipped. Shops are upper case without spaces, products lower case. A number is what the text starts with, otherwise 0. A price stays valid for the product in all shops until the next price; without any it is 0. "Most wasted" is the product whose running count was the highest ever reached, so later corrections don't change it, and a shop without a positive count has "-". Shops are sorted by value, ties in the order of first appearance. Product names are cut after 14 characters. Shares are 0.0% if everything is worth 0.</truth>
+<setup>set -euo pipefail
+rm -rf /home/user/legacy /home/user/port
+mkdir -p /home/user/legacy/weeks
+cd /home/user/legacy
+cat > waste.awk <<'AWK'
+# Weekly waste report. Usage: awk -f waste.awk week.txt
+# Lines: shop;day;product;pieces;price
+BEGIN { FS = ";" }
+
+{ sub(/\r$/, "") }
+/^[ \t]*$/ || /^#/ { next }
+$1 == "shop" { next }
+NF != 5 { skipped++; next }
+
+{
+    shop = toupper($1)
+    gsub(/ /, "", shop)
+    product = tolower($3)
+    pieces = $4 + 0
+    if ($5 != "") price[product] = $5 + 0
+    value = pieces * price[product]
+    if (!(shop in total)) order[++shops] = shop
+    total[shop] += value
+    sum += value
+    count[shop, product] += pieces
+    if (count[shop, product] > most[shop]) {
+        most[shop] = count[shop, product]
+        top[shop] = product
+    }
+}
+
+END {
+    for (i = 2; i <= shops; i++) {
+        s = order[i]
+        for (j = i - 1; j >= 1 && total[order[j]] < total[s]; j--) order[j + 1] = order[j]
+        order[j + 1] = s
+    }
+    printf "%-6s %10s %6s  %s\n", "shop", "value", "share", "most wasted"
+    for (i = 1; i <= shops; i++) {
+        s = order[i]
+        printf "%-6s %10.2f %5.1f%%  %s\n", s, total[s], (sum ? 100 * total[s] / sum : 0), ((s in top) ? substr(top[s], 1, 14) : "-")
+    }
+    printf "%-6s %10.2f\n", "all", sum
+    if (skipped) printf "%d lines skipped\n", skipped
+}
+AWK
+cat > weeks/2027-w08.txt <<'TXT'
+shop;day;product;pieces;price
+N2;mon;Rye loaf;12;3.40
+N2;tue;Plain bun;31;0.35
+S1;mon;Plain bun;18;0.35
+S1;wed;Rye loaf;4;
+E7;thu;Poppy roll;9;0.60
+E7;fri;rye loaf;2;
+N2;sat;Poppy roll;6;
+TXT
+printf 'shop;day;product;pieces;price\r\n# N2 closed on Monday\r\nn2;tue;Rye loaf;7;3.50\r\nn 2;wed;plain bun;22 pcs;0.35\r\ns1;tue;Plain bun;40;\r\ns1;wed;Plain bun;-36;\r\ns1;wed;Poppy roll;11;0,60\r\n\r\ne7;tue;Cheese stick with seeds;5;1.90\r\ne7;wed;Rye loaf;3\r\ne7;thu;Rye loaf;3;;\r\nshop;day;product;pieces;price\r\nw4;fri;Rye loaf;about 4;\r\nw4;sat;poppy roll; 6;.65' > weeks/2027-w09.txt</setup>
+<initial_test>import os, subprocess
+
+def test_script_runs_and_nothing_is_ported():
+    p = subprocess.run(["awk", "-f", "/home/user/legacy/waste.awk", "/home/user/legacy/weeks/2027-w08.txt"], capture_output=True, text=True, timeout=20)
+    assert p.returncode == 0 and p.stdout.splitlines()[1].startswith("N2 ")
+    assert not os.path.exists("/home/user/port")</initial_test>
+<final_test>import subprocess
+from pathlib import Path
+
+import pytest
+
+INPUTS = {
+    "text as numbers": b"a1;mon;bun;1e1;0.5\na1;tue;roll; +4 pcs;.25x\nb2;mon;bun;x3;\nb2;tue;roll;5.;3,40\nb2;wed;stick;-;9\nc3;mon;stick;-.5;-2\nc3;tue;tart;;4\n",
+    "running maximum": b"s1;mon;Plain Bun;40;0.35\ns1;tue;PLAIN BUN;-38;\ns1;wed;poppy roll;39;0.6\ns1;thu;rye;40;1\nk9;mon;rye;-3;\nk9;tue;bun;0;2\n",
+    "prices carry over": b"a;mon;bun;10;\na;tue;bun;10;1\nb;mon;BUN;10;\nb;tue;bun;10;2.5\na;wed;bun;1;\nc;mon;tart;7;\nc;tue;bun;1;0\nc;wed;bun;5;\n",
+    "ties keep their order": b"z;mon;bun;4;0.5\nm;mon;roll;2;1\na;mon;tart;1;2\nq;mon;tart;1.5;\nb;mon;roll;2;\n",
+    "odd lines": b"  \n\t\nshop;a;b;c;d\nShop;a;bun;1;1\n shop;a;bun;1;1\n# x\n #y\nq;1;2\nq;1;bun;2;3;4\nq r s;;;;\nlongshopname;mon;A very long product name;3;1.005\n;mon;bun;2;1",
+    "windows line ends": b"a;mon;bun;4;0.5\r\nb;mon;bun;9;\r\n\r\nb;tue;roll;3;\r\nc;mon;bun\r\n",
+    "worth nothing": b"a;mon;bun;5;\nb;mon;roll;-2;\nc;mon;roll;0;0\n",
+    "empty": b"",
+    "corrections win": b"a;mon;bun;-10;1\nb;mon;bun;4;1\nc;mon;bun;1;1\n",
+}
+OUTPUTS = {
+    "text as numbers": b'shop        value  share  most wasted\nB2          15.00  68.2%  roll\nA1           6.00  27.3%  bun\nC3           1.00   4.5%  -\nall         22.00\n',
+    "running maximum": b'shop        value  share  most wasted\nS1          64.10 104.9%  plain bun\nK9          -3.00  -4.9%  -\nall         61.10\n',
+    "prices carry over": b'shop        value  share  most wasted\nB           35.00  73.7%  bun\nA           12.50  26.3%  bun\nC            0.00   0.0%  tart\nall         47.50\n',
+    "ties keep their order": b'shop        value  share  most wasted\nQ            3.00  27.3%  tart\nZ            2.00  18.2%  bun\nM            2.00  18.2%  roll\nA            2.00  18.2%  tart\nB            2.00  18.2%  roll\nall         11.00\n',
+    "odd lines": b'shop        value  share  most wasted\nLONGSHOPNAME       3.01  43.0%  a very long pr\nSHOP         2.00  28.5%  bun\n             2.00  28.5%  bun\nQRS          0.00   0.0%  -\nall          7.01\n3 lines skipped\n',
+    "windows line ends": b'shop        value  share  most wasted\nB            4.50  69.2%  bun\nA            2.00  30.8%  bun\nall          6.50\n1 lines skipped\n',
+    "worth nothing": b'shop        value  share  most wasted\nA            0.00   0.0%  bun\nB            0.00   0.0%  -\nC            0.00   0.0%  -\nall          0.00\n',
+    "empty": b'shop        value  share  most wasted\nall          0.00\n',
+    "corrections win": b'shop        value  share  most wasted\nB            4.00 -80.0%  bun\nC            1.00 -20.0%  bun\nA          -10.00 200.0%  -\nall         -5.00\n',
+}
+WEEK_9 = b'shop        value  share  most wasted\nN2          32.20  68.5%  plain bun\nE7           9.50  20.2%  cheese stick w\nW4           3.90   8.3%  poppy roll\nS1           1.40   3.0%  plain bun\nall         47.00\n2 lines skipped\n'
+
+
+@pytest.mark.parametrize("name", INPUTS)
+def test_same_report_without_awk(tmp_path, name):
+    # The new machine has no awk: whoever calls it gets this instead.
+    for tool in ("awk", "gawk", "mawk", "nawk", "original-awk", "busybox"):
+        (tmp_path / tool).write_text("#!/bin/sh\necho \"$0: not found\" >&2\nexit 127\n")
+        (tmp_path / tool).chmod(0o755)
+    (tmp_path / "week.txt").write_bytes(INPUTS[name])
+    p = subprocess.run(["/usr/bin/env", "python3", "/home/user/port/waste.py", str(tmp_path / "week.txt")], capture_output=True, timeout=30,
+                       env={"PATH": f"{tmp_path}:/usr/local/bin:/usr/bin:/bin"})
+    assert p.returncode == 0, p.stderr[-500:]
+    assert p.stdout == OUTPUTS[name]
+
+
+def test_port_does_not_need_awk():
+    source = Path("/home/user/port/waste.py").read_text()
+    assert "subprocess" not in source and "os.system" not in source and "popen" not in source
+
+
+def test_report_of_week_9():
+    assert Path("/home/user/port/2027-w09.report").read_bytes() == WEEK_9</final_test>
+<solution>set -euo pipefail
+cd /home/user/legacy
+cat waste.awk
+cat -A weeks/2027-w09.txt
+printf 'a;mon;x;1e1;2\na;tue;y;7 pcs;.5\n' > /tmp/try.txt
+awk -f waste.awk /tmp/try.txt
+mkdir -p /home/user/port
+cat > /home/user/port/waste.py <<'PY'
+"""waste.py <week file>: weekly waste report, the same byte for byte as the old waste.awk.
+
+Lines: shop;day;product;pieces;price
+"""
+import re
+import sys
+
+NUMBER = re.compile(r"[ \t\n\v\f\r]*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)")
+
+
+def number(text):
+    """What awk makes of a text in a sum: the number it starts with, or 0."""
+    m = NUMBER.match(text)
+    return float(m[1]) if m else 0.0
+
+
+def report(text):
+    total, price, count, most, top = {}, {}, {}, {}, {}
+    everything, skipped = 0.0, 0
+    lines = text.split("\n")
+    if lines[-1] == "":
+        lines.pop()
+    for line in lines:
+        line = line.removesuffix("\r")
+        if not line.strip(" \t") or line.startswith("#"):
+            continue
+        fields = line.split(";")
+        if fields[0] == "shop":
+            continue
+        if len(fields) != 5:
+            skipped += 1
+            continue
+        shop, product, pieces = fields[0].upper().replace(" ", ""), fields[2].lower(), number(fields[3])
+        if fields[4] != "":
+            price[product] = number(fields[4])
+        value = pieces * price.get(product, 0.0)
+        total[shop] = total.get(shop, 0.0) + value
+        everything += value
+        count[shop, product] = count.get((shop, product), 0.0) + pieces
+        if count[shop, product] > most.get(shop, 0.0):
+            most[shop], top[shop] = count[shop, product], product
+    out = ["%-6s %10s %6s  %s\n" % ("shop", "value", "share", "most wasted")]
+    for shop in sorted(total, key=lambda s: -total[s]):
+        out.append("%-6s %10.2f %5.1f%%  %s\n" % (shop, total[shop], 100 * total[shop] / everything if everything else 0, top[shop][:14] if shop in top else "-"))
+    out.append("%-6s %10.2f\n" % ("all", everything))
+    if skipped:
+        out.append("%d lines skipped\n" % skipped)
+    return "".join(out)
+
+
+if __name__ == "__main__":
+    with open(sys.argv[1], encoding="ascii", newline="") as f:
+        sys.stdout.write(report(f.read()))
+PY
+for week in weeks/*.txt; do
+  cmp <(awk -f waste.awk "$week") <(python3 /home/user/port/waste.py "$week")
+done
+python3 /home/user/port/waste.py weeks/2027-w09.txt | tee /home/user/port/2027-w09.report</solution>
+<careless>[
+{"name": "takes only clean numbers", "replace": [["return float(m[1]) if m else 0.0", "return float(text) if re.fullmatch(r\"-?\\d+(\\.\\d+)?\", text) else 0.0"]]},
+{"name": "takes the product with the most in the end", "replace": [["    out = [\"%-6s %10s", "    top = {s: max((p for t, p in count if t == s), key=lambda p: count[s, p]) for s in total}\n    out = [\"%-6s %10s"]]},
+{"name": "keeps prices per shop", "replace": [["price[product] = number(fields[4])", "price[shop, product] = number(fields[4])"], ["price.get(product, 0.0)", "price.get((shop, product), 0.0)"]]},
+{"name": "sorts ties by name", "replace": [["key=lambda s: -total[s]", "key=lambda s: (-total[s], s)"]]},
+{"name": "calls awk", "replace": [["import re\nimport sys\n", "import re, subprocess\nimport sys\n"], ["        sys.stdout.write(report(f.read()))", "        sys.exit(subprocess.run([\"awk\", \"-f\", \"/home/user/legacy/waste.awk\", sys.argv[1]]).returncode)"]]}
+]</careless>

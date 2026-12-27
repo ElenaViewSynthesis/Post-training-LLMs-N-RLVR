@@ -1,0 +1,22 @@
+{
+ "task_id": "skill-git-recovery",
+ "skill": "Recover lost work from a repository's object database",
+ "group": "Git and repo recovery",
+ "measured_by": [
+  "terminal-bench-2"
+ ],
+ "failure_tags": [
+  "wrong fix",
+  "claimed success without checking"
+ ],
+ "source": {
+  "title": "Git documentation",
+  "part": "git-fsck and git-interpret-trailers",
+  "url": "https://git-scm.com/docs/git-fsck"
+ },
+ "written_by": {
+  "model": "claude-opus-5-6",
+  "prompt": "task_augmentation_prompt.md"
+ },
+ "benchmark_text_used": false
+}

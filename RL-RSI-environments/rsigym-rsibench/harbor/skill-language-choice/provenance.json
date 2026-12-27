@@ -1,0 +1,24 @@
+{
+ "task_id": "skill-language-choice",
+ "skill": "Fix a small bug in an unfamiliar package without breaking the rest",
+ "group": "Small fixes in a code base",
+ "measured_by": [
+  "swe-bench-verified",
+  "swe-bench-pro",
+  "swe-bench-multilingual"
+ ],
+ "failure_tags": [
+  "wrong fix",
+  "claimed success without checking"
+ ],
+ "source": {
+  "title": "RFC 4647, Matching of Language Tags",
+  "part": "3.4 Lookup",
+  "url": "https://www.rfc-editor.org/rfc/rfc4647"
+ },
+ "written_by": {
+  "model": "claude-opus-5-6",
+  "prompt": "task_augmentation_prompt.md"
+ },
+ "benchmark_text_used": false
+}

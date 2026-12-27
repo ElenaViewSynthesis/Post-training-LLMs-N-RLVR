@@ -1,0 +1,49 @@
+[
+ {
+  "name": "rsigym-rsibench-skills",
+  "version": "0.1.0",
+  "description": "RL environments for skills that RSIGym and RSIBench-Data measure",
+  "tasks": [
+   {
+    "name": "skill-cron-freeze",
+    "path": "rsigym-rsibench/harbor/skill-cron-freeze"
+   },
+   {
+    "name": "skill-fleet-patching",
+    "path": "rsigym-rsibench/harbor/skill-fleet-patching"
+   },
+   {
+    "name": "skill-webhook-verify",
+    "path": "rsigym-rsibench/harbor/skill-webhook-verify"
+   },
+   {
+    "name": "skill-git-recovery",
+    "path": "rsigym-rsibench/harbor/skill-git-recovery"
+   },
+   {
+    "name": "skill-make-stale",
+    "path": "rsigym-rsibench/harbor/skill-make-stale"
+   },
+   {
+    "name": "skill-awk-port",
+    "path": "rsigym-rsibench/harbor/skill-awk-port"
+   },
+   {
+    "name": "skill-sqlite-migration",
+    "path": "rsigym-rsibench/harbor/skill-sqlite-migration"
+   },
+   {
+    "name": "skill-service-control",
+    "path": "rsigym-rsibench/harbor/skill-service-control"
+   },
+   {
+    "name": "skill-syslog-incident",
+    "path": "rsigym-rsibench/harbor/skill-syslog-incident"
+   },
+   {
+    "name": "skill-language-choice",
+    "path": "rsigym-rsibench/harbor/skill-language-choice"
+   }
+  ]
+ }
+]

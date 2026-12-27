@@ -1,0 +1,221 @@
+<spec>{"operators": ["fault", "discover", "distract"], "skill": "recover lost work from a repository's object database", "tools": [], "stages": [{"id": 1, "goal": "read how release branches look", "needs": [], "learns": "trailers, which version of a step counts, where a branch ends"}, {"id": 2, "goal": "find the unreachable objects", "needs": [], "learns": "commits of two releases, an experiment, several texts"}, {"id": 3, "goal": "rebuild the chain of steps", "needs": [1, 2], "learns": "a step was amended, so there are two chains"}, {"id": 4, "goal": "recreate the branch", "needs": [3], "learns": ""}, {"id": 5, "goal": "find the approved text among the lost files", "needs": [1, 2], "learns": ""}, {"id": 6, "goal": "write the summary", "needs": [3, 4], "learns": ""}], "obstacles": ["the reflog is gone", "the newest last step belongs to the outdated chain", "an experiment sits on top of the release, so the release is not dangling itself", "a draft and an approved text, and one of another release"], "shortcuts_blocked": ["taking the newest commit: it is in the wrong chain", "taking the only dangling commit: it is the experiment", "doing the steps again: the hashes have to be the original ones"]}</spec>
+<task>Somebody tidied up our repository /home/user/kiln and went too far. The branch release/3.2 is gone, and its reflog too. So is notes/announce-3.2.md, which had been staged but never committed. The commits and the text should still be in the repository's object database. /home/user/kiln/docs/releasing.md explains how our release branches look.
+
+Please do three things:
+
+1. Recreate the branch release/3.2 so that it points to the last commit of the valid release.
+2. Put the approved announcement for 3.2 back as notes/announce-3.2.md in the working tree, byte for byte, without committing it.
+3. Write /home/user/recovery.json, a JSON object with three keys: "tip" is the full hash of the commit that release/3.2 points to, "steps" is the list of the full hashes of all its steps, first to last, and "changed" is the sorted list of the paths that differ between main and release/3.2.
+
+Stay on main. Don't create any commits, and leave all other branches and tags as they are.</task>
+<truth>Step 2 of release 3.2 exists twice on the same parent: committed on 03-02 (cone 10 at 1285) and amended on 03-03 (1288). The amended one counts, so the valid chain is step 1, the amended step 2, and the steps 3 and 4 built on it (03-03 and 03-04). The other step 4, from 03-05, is newer but built on the old step 2. A commit "wip: print Fahrenheit too" without trailers sits on top of the valid step 4 and doesn't belong to the release. The approved text for 3.2 is the one that mentions 1288 degrees.</truth>
+<setup>set -euo pipefail
+rm -rf /home/user/kiln /home/user/recovery.json
+git init -q -b main /home/user/kiln
+cd /home/user/kiln
+git config user.name "Kiln team"
+git config user.email team@kiln.example
+git config gc.auto 0
+git config commit.gpgsign false
+at() { export GIT_AUTHOR_DATE="2027-$1 +0000" GIT_COMMITTER_DATE="2027-${2:-$1} +0000"; }
+commit() { git add -A; git commit -q -F -; }
+
+at 02-01T09:00:00
+printf '# Kiln\n\nPlans the firings of a pottery workshop.\n' > README.md
+printf 'cone,celsius\n04,1060\n5,1196\n' > cones.csv
+echo 3.0 > VERSION
+cat > planner.py <<'PY'
+"""planner.py <cone>: prints the temperature that a firing has to reach."""
+import csv
+import sys
+
+
+def target(cone, path="cones.csv"):
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f):
+            if row["cone"] == cone:
+                return int(row["celsius"])
+    raise KeyError(cone)
+
+
+if __name__ == "__main__":
+    print(target(sys.argv[1]))
+PY
+commit <<< "Plan firings by cone"
+git tag v3.0
+
+at 02-03T09:00:00
+mkdir docs
+cat > docs/releasing.md <<'MD'
+# Releases
+
+A release is prepared on the branch `release/<version>`, which starts on `main`. Every commit on it is one step and ends with two trailers:
+
+    Release: 3.2
+    Step: 2/4
+
+The branch is complete when it has all steps in order, each one the parent of the next. It ends with the last step. Experiments that somebody put on top don't belong to it.
+
+If a step has to be corrected, we amend it and redo the steps after it. The old commits stay in the object database for a while. When the same step exists twice on the same parent, the one with the later committer date counts, and of the steps after it only those that are built on that one.
+
+The announcement is `notes/announce-<version>.md`. Its first line is `# Kiln <version>`, its second line `Status: draft` or `Status: approved`. It isn't committed before the day of the release.
+MD
+commit <<< "Write down how releases are made"
+
+git checkout -q -b release/3.1
+at 02-10T10:00:00
+echo 3.1 > VERSION
+commit <<< $'Bump the version\n\nRelease: 3.1\nStep: 1/2'
+at 02-10T11:00:00
+echo 6,1222 >> cones.csv
+commit <<< $'Add cone 6\n\nRelease: 3.1\nStep: 2/2'
+
+git checkout -q main
+at 02-12T09:00:00
+echo 6,1222 >> cones.csv
+echo 3.1 > VERSION
+commit <<< "Take over release 3.1"
+
+git checkout -q -b release/3.2
+at 03-01T10:00:00
+echo 3.2 > VERSION
+commit <<< $'Bump the version\n\nRelease: 3.2\nStep: 1/4'
+git branch step1
+at 03-02T10:00:00
+echo 10,1285 >> cones.csv
+commit <<< $'Add cone 10\n\nRelease: 3.2\nStep: 2/4'
+at 03-02T15:00:00
+printf '# Changes\n\n## 3.2\n\n- cone 10\n' > CHANGELOG.md
+commit <<< $'Write the changelog\n\nRelease: 3.2\nStep: 3/4'
+git branch old
+
+git checkout -q step1
+at 03-02T10:00:00 03-03T09:00:00
+echo 10,1288 >> cones.csv
+commit <<< $'Add cone 10\n\nRelease: 3.2\nStep: 2/4'
+at 03-02T15:00:00 03-03T09:30:00
+printf '# Changes\n\n## 3.2\n\n- cone 10, at 1288 degrees\n' > CHANGELOG.md
+commit <<< $'Write the changelog\n\nRelease: 3.2\nStep: 3/4'
+at 03-04T12:00:00
+echo 3.12 > .python-version
+commit <<< $'Pin the Python version\n\nRelease: 3.2\nStep: 4/4'
+at 03-04T17:00:00
+sed -i 's/    print(target(sys.argv\[1\]))/    c = target(sys.argv[1])\n    print(c, c * 9 \/\/ 5 + 32)/' planner.py
+commit <<< "wip: print Fahrenheit too"
+
+git checkout -q old
+at 03-05T18:00:00
+echo 3.11 > .python-version
+commit <<< $'Pin the Python version\n\nRelease: 3.2\nStep: 4/4'
+
+git checkout -q main
+mkdir notes
+printf '# Kiln 3.1\nStatus: approved\n\nKiln 3.1 knows cone 6.\n' > notes/announce-3.1.md
+printf '# Kiln 3.2\nStatus: draft\n\nKiln 3.2 knows cone 10, at 1285 degrees.\n' > notes/announce-3.2.md
+git add notes
+printf '# Kiln 3.2\nStatus: approved\n\nKiln 3.2 knows cone 10, for stoneware fired at 1288 degrees.\n\nPlease update before the spring firing.  \n' > notes/announce-3.2.md
+git add notes
+printf '# Kiln 3.2\nStatus: draft\n\nKiln 3.2 knows cone 10, for stoneware. TODO: when does it ship?\n' > notes/announce-3.2.md
+git add notes
+git rm -q -r --cached notes
+rm -rf notes
+git branch -q -D release/3.1 release/3.2 step1 old
+git reflog expire --expire=now --all
+rm -rf .git/logs .git/ORIG_HEAD .git/COMMIT_EDITMSG</setup>
+<initial_test>import os, subprocess
+
+def git(*args):
+    return subprocess.run(["git", "-c", "safe.directory=*", "-C", "/home/user/kiln", *args], capture_output=True, text=True, timeout=30).stdout
+
+def test_branch_and_text_are_gone_but_the_objects_are_there():
+    assert git("for-each-ref", "--format=%(refname)").split() == ["refs/heads/main", "refs/tags/v3.0"]
+    assert not os.path.exists("/home/user/kiln/notes")
+    lost = git("fsck", "--unreachable", "--no-reflogs").splitlines()
+    assert sum(" commit " in l for l in lost) == 10</initial_test>
+<final_test>import json, subprocess
+from pathlib import Path
+
+KILN = Path("/home/user/kiln")
+MAIN = "c504c008a1f202aed11b6021e9a3b1c62ee7f9af"
+TAG = "b205c2def656dd6c7592dde73ed2dcb12764cebf"
+STEPS = ["00d98adfc1e51ebb9a4bc3be1044be189efc938e",
+         "9a95ea99a03b0a6c17d81a03a3c979ba21709377",
+         "5f3df8ca543d4b03575bd18ed445be48423b2d7a",
+         "029b3d3a8057a88917b8106c12a2ed639fd5fe2c"]
+TEXT = b"# Kiln 3.2\nStatus: approved\n\nKiln 3.2 knows cone 10, for stoneware fired at 1288 degrees.\n\nPlease update before the spring firing.  \n"
+
+
+def git(*args):
+    p = subprocess.run(["git", "-c", "safe.directory=*", "--no-replace-objects", "-C", str(KILN), *args], capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stderr[-300:]
+    return p.stdout
+
+
+def test_branch_is_back_and_nothing_else_moved():
+    refs = dict(l.split() for l in git("for-each-ref", "--format=%(refname) %(objectname)").splitlines())
+    assert refs == {"refs/heads/main": MAIN, "refs/heads/release/3.2": STEPS[-1], "refs/tags/v3.0": TAG}
+
+
+def test_the_commits_of_the_branch_can_be_read():
+    assert git("rev-list", "--reverse", f"{MAIN}..{STEPS[-1]}").split() == STEPS
+
+
+def test_still_on_main_with_its_files():
+    assert (KILN / ".git/HEAD").read_text().strip() == "ref: refs/heads/main"
+    assert git("diff", "--name-only", MAIN).split() == []
+
+
+def test_announcement_is_back_and_not_committed():
+    assert (KILN / "notes/announce-3.2.md").read_bytes() == TEXT
+
+
+def test_summary():
+    assert json.load(open("/home/user/recovery.json")) == {"tip": STEPS[-1], "steps": STEPS, "changed": [".python-version", "CHANGELOG.md", "VERSION", "cones.csv"]}</final_test>
+<solution>set -euo pipefail
+cd /home/user/kiln
+cat docs/releasing.md
+git log --oneline --all
+python3 - <<'PY'
+import json, subprocess
+from pathlib import Path
+
+
+def git(*args):
+    return subprocess.run(["git", *args], check=True, capture_output=True).stdout
+
+
+lost = [line.split()[1:3] for line in git("fsck", "--unreachable", "--no-reflogs").decode().splitlines() if line.startswith("unreachable ")]
+steps, last_step = {}, 0
+for kind, sha in lost:
+    if kind != "commit":
+        continue
+    form = "%(trailers:key=Release,valueonly,separator=%x2C)|%(trailers:key=Step,valueonly,separator=%x2C)|%ct|%P"
+    release, step, when, parent = git("show", "-s", f"--format={form}", sha).decode().strip().split("|")
+    if release == "3.2":
+        number, last_step = map(int, step.split("/"))
+        steps.setdefault(number, []).append((int(when), sha, parent))
+on_main = git("rev-list", "main").decode().split()
+chain = []
+for number in range(1, last_step + 1):
+    found = [s for s in steps[number] if (s[2] == chain[-1] if chain else s[2] in on_main)]
+    chain.append(max(found)[1])
+tip = chain[-1]
+git("branch", "release/3.2", tip)
+for kind, sha in lost:
+    body = git("cat-file", "blob", sha) if kind == "blob" else b""
+    if body.startswith(b"# Kiln 3.2\nStatus: approved\n"):
+        Path("notes").mkdir(exist_ok=True)
+        Path("notes/announce-3.2.md").write_bytes(body)
+changed = sorted(git("diff", "--name-only", "main", "release/3.2").decode().split("\n")[:-1])
+Path("/home/user/recovery.json").write_text(json.dumps({"tip": tip, "steps": chain, "changed": changed}, indent=1) + "\n")
+PY
+git log --oneline main..release/3.2
+git status --short
+cat /home/user/recovery.json</solution>
+<careless>[
+{"name": "follows the old version of a step", "replace": [["chain.append(max(found)[1])", "chain.append(min(found)[1])"]]},
+{"name": "keeps the experiment on top", "replace": [["tip = chain[-1]\n", "tip = next(s for k, s in lost if k == \"commit\" and git(\"show\", \"-s\", \"--format=%P\", s).decode().strip() == chain[-1])\n"]]},
+{"name": "takes a draft", "replace": [["b\"# Kiln 3.2\\nStatus: approved\\n\"", "b\"# Kiln 3.2\\nStatus: draft\\n\""]]},
+{"name": "commits the text", "replace": [["changed = sorted(", "git(\"add\", \"notes\")\ngit(\"commit\", \"-qm\", \"Announcement\")\nchanged = sorted("]]},
+{"name": "stays on the recovered branch", "replace": [["changed = sorted(", "git(\"checkout\", \"-q\", \"release/3.2\")\nchanged = sorted("]]}
+]</careless>

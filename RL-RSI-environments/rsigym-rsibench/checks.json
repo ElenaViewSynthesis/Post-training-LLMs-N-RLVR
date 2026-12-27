@@ -1,0 +1,315 @@
+{
+ "date": "2026-12-27",
+ "harbor": "0.31.0",
+ "containers": "played by folders and user namespaces",
+ "environments": {
+  "skill-cron-freeze": {
+   "task_sha256": "77abd812820ad114ae5811ee83f26524d5e379ffb45d5d48cba08496dcdbc256",
+   "careless": {
+    "wants both day fields to match": 0,
+    "ignores the pauses": 0,
+    "counts the retired machine": 0,
+    "leaves out the last minute": 0,
+    "forgets that 7 is Sunday": 0,
+    "accepts ranges that run backwards": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-fleet-patching": {
+   "task_sha256": "c87c8216e38d4ef7c6db9bb4584ab49ef4dd11478a705277b09ff1ea92236543",
+   "careless": {
+    "reads only the first page": 0,
+    "compares versions as text": 0,
+    "gives up when the inventory is locked": 0,
+    "still uses the replaced advisory": 0,
+    "orders for frozen hosts": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-webhook-verify": {
+   "task_sha256": "0496160f21e0c89390089e8e44b8071ae95e7ab9d41de9efb96317e388a50e05",
+   "careless": {
+    "looks at the first signature only": 0,
+    "signs the body after parsing it": 0,
+    "accepts deliveries from the future": 0,
+    "ignores the end of a key": 0,
+    "lets a rejected delivery block the genuine one": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-git-recovery": {
+   "task_sha256": "116c6c5e25d6ef7f0655164f90f27645123dc62f32ef76fe6165417f23cefc87",
+   "careless": {
+    "follows the old version of a step": 0,
+    "keeps the experiment on top": 0,
+    "takes a draft": 0,
+    "commits the text": 0,
+    "stays on the recovered branch": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-make-stale": {
+   "task_sha256": "623831da0dfb482e08cd065cee649fe8ba99a831dfcbe52929f327ff7c40baff",
+   "careless": {
+    "forgets the header inside a header": 0,
+    "lists today's headers by hand": 0,
+    "rebuilds everything for a new version": 0,
+    "leaves half a table behind": 0,
+    "makes the folder a normal prerequisite": 0,
+    "builds everything every time": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-awk-port": {
+   "task_sha256": "a957eb36c98c1e2e7ddc360f86b00662413db6c7659edbf1752c64c2a5ae9903",
+   "careless": {
+    "takes only clean numbers": 0,
+    "takes the product with the most in the end": 0,
+    "keeps prices per shop": 0,
+    "sorts ties by name": 0,
+    "calls awk": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-sqlite-migration": {
+   "task_sha256": "858b90fc67899aa46e6f9445d1e270baca82d035a5bde72cce37804a22e8cdde",
+   "careless": {
+    "cuts minutes off": 0,
+    "keeps the date of the member that stays": 0,
+    "believes the old seats": 0,
+    "doesn't enter the corrections": 0,
+    "only turns dates around": 0,
+    "creates a database that isn't there": 0,
+    "commits before it is done": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-service-control": {
+   "task_sha256": "95a1b717a1b80713b537c6fbb59c7e0cd30917ddc7d4019d2198fce8c15c1434",
+   "careless": {
+    "believes the pid file": 0,
+    "doesn't wait for the end": 0,
+    "doesn't wait for the new configuration": 0,
+    "restarts the relay to reload it": 0,
+    "keeps the relay in the caller's session": 0,
+    "lets two starts run side by side": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-syslog-incident": {
+   "task_sha256": "5782bdadfc014e68231dd7df56cae81e6070f893d6f4304854434b6874a4d31d",
+   "careless": {
+    "believes the clocks": 0,
+    "corrects the clocks the wrong way": 0,
+    "counts messages twice": 0,
+    "leaves out the old logs": 0,
+    "searches the text for ids": 0,
+    "forgets that customers try again": 0,
+    "takes any sale": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-language-choice": {
+   "task_sha256": "1a8e1fb1ecf6c140f0fd3e86a9aed351c68daf7e23722fe8cdc487f3cffd9087",
+   "careless": {
+    "shortens straight to the first part": 0,
+    "breaks the choice of the encoding": 0,
+    "lets the star pick an unwanted language": 0,
+    "cuts down to an unwanted language": 0,
+    "takes any number as a weight": 0,
+    "forgets the changelog": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

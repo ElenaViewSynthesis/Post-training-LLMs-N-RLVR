@@ -1,0 +1,22 @@
+{
+ "task_id": "skill-make-stale",
+ "skill": "Repair a build that uses outdated files",
+ "group": "Debug, build and migrate",
+ "measured_by": [
+  "terminal-bench-2"
+ ],
+ "failure_tags": [
+  "wrong fix",
+  "claimed success without checking"
+ ],
+ "source": {
+  "title": "GNU Make manual",
+  "part": "4.14 Generating Prerequisites Automatically",
+  "url": "https://www.gnu.org/software/make/manual/html_node/Automatic-Prerequisites.html"
+ },
+ "written_by": {
+  "model": "claude-opus-5-6",
+  "prompt": "task_augmentation_prompt.md"
+ },
+ "benchmark_text_used": false
+}

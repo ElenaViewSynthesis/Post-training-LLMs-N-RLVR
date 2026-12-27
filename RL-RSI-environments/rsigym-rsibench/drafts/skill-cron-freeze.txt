@@ -1,0 +1,274 @@
+<spec>{"operators": ["discover", "constrain", "generalize"], "skill": "turn a written format into a correct program, then use it on real files", "tools": [], "stages": [{"id": 1, "goal": "read the format description", "needs": [], "learns": "day rule, short forms, what is not allowed, two comments that matter"}, {"id": 2, "goal": "look at the schedules", "needs": [], "learns": "names, steps, a retired machine, paused jobs"}, {"id": 3, "goal": "write cronnext", "needs": [1], "learns": ""}, {"id": 4, "goal": "try it on rare, invalid and boundary schedules", "needs": [3], "learns": "mistakes in the day rule and slow searches"}, {"id": 5, "goal": "list the jobs that start during the freeze", "needs": [2, 4], "learns": ""}], "obstacles": ["a rule for the two day fields that is easy to get wrong", "7 and 0 are both Sunday", "both ends of the freeze count", "a job that is paused until the middle of the freeze", "schedules that never start"], "shortcuts_blocked": ["listing the jobs by hand without a program: the program is run on other schedules", "a program that only knows the schedules in the files: it is run on others", "changing the crontabs: they are compared with the originals"]}</spec>
+<task>We are moving the harbour network, and nothing may start while we do it. The freeze runs from 2027-02-26 20:00 to 2027-03-01 06:00, and both of these minutes belong to it. The schedules of our machines are in /home/user/ops/crontabs, one file per machine. /home/user/ops/SCHEDULES.md explains the format. Please follow it exactly, because our scheduler is not quite the usual cron.
+
+I need two things:
+
+1. /home/user/ops/bin/cronnext, an executable Python 3 program that uses only the standard library. Called as `cronnext "<schedule>" "<YYYY-MM-DD HH:MM>" <count>`, it prints the next <count> start times after the given time, earliest first, one per line, as YYYY-MM-DD HH:MM. The given time itself doesn't count. It looks ten years ahead: if there are fewer start times than asked for, it prints the ones there are and still exits with status 0. For a schedule that SCHEDULES.md doesn't allow, it prints nothing to standard output, says what is wrong on standard error and exits with status 2. It has to answer within five seconds, also for schedules that start rarely or never.
+
+2. /home/user/ops/freeze.json with every job that would start during the freeze. It is a JSON object whose keys are the machines (the file name without .cron). Each value is a list with one object per job, in the order of the file: "line" is the job's line number in the file, counted from 1, "first" is its first start during the freeze, written as above, and "starts" is how often it would start during the freeze. Leave out jobs that wouldn't start, and machines without any such job.
+
+Don't change the files in /home/user/ops/crontabs.</task>
+<truth>2027-02-26 is a Friday, 2027-03-01 a Monday.
+anchor: line 3 from 02-26 20:00: 9 starts on Friday, 51 each on Saturday and Sunday, 1 on Monday at 06:00 = 112; line 4 on Sunday 03:00; line 6 is paused until Sunday 12:00, so 12:30, 18:30 and Monday 00:30; line 7 "0 0 1 * 5" on the 1st (or a Friday): Monday 00:00.
+beacon: line 2 daily at midnight, 3 times; line 3 Sunday 00:00; line 4 on the 28th at 23:15; line 5 needs February 29; line 6 Monday 04:05 and 04:35.
+capstan is retired. davit: line 2 Saturday and Sunday (6 and 7), three times each; line 3 Friday 22:00; line 5 is paused until March 15; line 6 Monday 05:45. estuary: nothing inside the freeze.</truth>
+<setup>set -euo pipefail
+rm -rf /home/user/ops
+mkdir -p /home/user/ops/crontabs
+cd /home/user/ops
+cat > SCHEDULES.md <<'MD'
+# Schedules
+
+Every machine has one file, `crontabs/<machine>.cron`. Each line is one of these:
+
+- empty, or a comment that starts with `#`
+- a setting such as `MAILTO=ops@lantern-ferries.example`
+- a job: a schedule, then the command
+
+## Fields
+
+A schedule has five fields, separated by spaces: minute (0-59), hour (0-23), day of the month (1-31), month (1-12) and day of the week (0-7, where 0 and 7 are both Sunday).
+
+Months and weekdays can also be written as English names of three letters, in upper or lower case: `jan` to `dec` and `sun` to `sat`. A name stands for its number, and `sun` stands for 0.
+
+A field is one part, or several separated by commas. A part is
+
+- `*`: every value
+- a number, or a range such as `8-17`, which includes both ends
+- `*` or a range with a step: for the minute, `*/20` is 0, 20 and 40, and `10-50/20` is 10, 30 and 50
+
+Nothing else is allowed. That goes for values outside the limits, ranges that run backwards, a step of 0, a step after a single number, empty parts and any other number of fields.
+
+## Days
+
+A day field is restricted if it is anything but a plain `*`. If one of the two day fields is restricted, that one decides. If both are, the job starts on every day that matches at least one of them. The month has to match in any case.
+
+## Short forms
+
+`@hourly` is `0 * * * *`, `@daily` is `0 0 * * *`, `@weekly` is `0 0 * * 0`, `@monthly` is `0 0 1 * *` and `@yearly` is `0 0 1 1 *`. There are no others.
+
+## Two comments that matter
+
+- `# retired` as the first line of a file: the machine is switched off, and none of its jobs start.
+- `# paused until YYYY-MM-DD HH:MM` on the line directly above a job: the job doesn't start before that time. From that minute on it does.
+MD
+cat > crontabs/anchor.cron <<'CRON'
+# Anchor: web front
+MAILTO=ops@lantern-ferries.example
+*/20 6-22 * * * /srv/web/bin/warm-cache
+0 3 * * sun /srv/web/bin/rotate-logs
+# paused until 2027-02-28 12:00
+30 */6 * * * /srv/web/bin/sync-tariffs
+0 0 1 * 5 /srv/web/bin/monthly-report
+CRON
+cat > crontabs/beacon.cron <<'CRON'
+SHELL=/bin/sh
+@daily /opt/ledger/close-day
+@weekly /opt/ledger/archive
+15 23 28-31 2 * /opt/ledger/month-end
+0 12 29 2 * /opt/ledger/leap-check
+5,35 4 * * 1-5 /opt/ledger/import
+CRON
+cat > crontabs/capstan.cron <<'CRON'
+# retired
+*/5 * * * * /usr/local/bin/heartbeat
+@hourly /usr/local/bin/report
+CRON
+cat > crontabs/davit.cron <<'CRON'
+# Davit: backups
+10-50/20 1 * * 6,7 /usr/local/bin/snapshot
+0 22 * feb fri /usr/local/bin/offsite
+# paused until 2027-03-15 00:00
+0 4 * * * /usr/local/bin/prune
+45 5 1-7 * mon /usr/local/bin/verify
+CRON
+cat > crontabs/estuary.cron <<'CRON'
+# Estuary: mail, quiet at weekends
+0 9 * * 1-5 /srv/mail/digest
+30 19 * * fri /srv/mail/weekly
+0 7 1 3 * /srv/mail/spring
+CRON</setup>
+<initial_test>import os
+
+def test_inputs_are_there_and_nothing_is_done():
+    assert sorted(os.listdir("/home/user/ops/crontabs")) == ["anchor.cron", "beacon.cron", "capstan.cron", "davit.cron", "estuary.cron"]
+    assert "at least one of them" in open("/home/user/ops/SCHEDULES.md").read()
+    assert not os.path.exists("/home/user/ops/bin/cronnext") and not os.path.exists("/home/user/ops/freeze.json")</initial_test>
+<final_test>import hashlib, json, subprocess
+from pathlib import Path
+
+import pytest
+
+OPS = Path("/home/user/ops")
+CRONTABS = "481a3aeb245771f4830f95bae9459da741dc078b27a06bf576ab3e5914933710"
+FREEZE = {
+    "anchor": [{"line": 3, "first": "2027-02-26 20:00", "starts": 112}, {"line": 4, "first": "2027-02-28 03:00", "starts": 1},
+               {"line": 6, "first": "2027-02-28 12:30", "starts": 3}, {"line": 7, "first": "2027-03-01 00:00", "starts": 1}],
+    "beacon": [{"line": 2, "first": "2027-02-27 00:00", "starts": 3}, {"line": 3, "first": "2027-02-28 00:00", "starts": 1},
+               {"line": 4, "first": "2027-02-28 23:15", "starts": 1}, {"line": 6, "first": "2027-03-01 04:05", "starts": 2}],
+    "davit": [{"line": 2, "first": "2027-02-27 01:10", "starts": 6}, {"line": 3, "first": "2027-02-26 22:00", "starts": 1},
+              {"line": 6, "first": "2027-03-01 05:45", "starts": 1}]}
+CASES = [
+    ("*/30 * * * *", "2027-05-05 10:30", 2, ["2027-05-05 11:00", "2027-05-05 11:30"]),
+    ("5 5 * * 7", "2027-02-27 00:00", 2, ["2027-02-28 05:05", "2027-03-07 05:05"]),
+    ("0 0 31 * *", "2027-01-31 00:00", 3, ["2027-03-31 00:00", "2027-05-31 00:00", "2027-07-31 00:00"]),
+    ("0 0 13 * 5", "2027-09-08 00:00", 3, ["2027-09-10 00:00", "2027-09-13 00:00", "2027-09-17 00:00"]),
+    ("15 8 * MAR,oct mon-WED", "2027-03-29 08:15", 4, ["2027-03-30 08:15", "2027-03-31 08:15", "2027-10-04 08:15", "2027-10-05 08:15"]),
+    ("10-50/20 22,23 1-3 * *", "2027-12-31 23:59", 4, ["2028-01-01 22:10", "2028-01-01 22:30", "2028-01-01 22:50", "2028-01-01 23:10"]),
+    ("59 23 * * *", "2028-02-28 23:59", 1, ["2028-02-29 23:59"]),
+    ("@monthly", "2027-12-31 23:59", 2, ["2028-01-01 00:00", "2028-02-01 00:00"])]
+RARE = [("0 12 29 2 *", "2027-03-01 00:00", 2, ["2028-02-29 12:00", "2032-02-29 12:00"]), ("0 0 30 2 *", "2027-01-01 00:00", 1, []),
+        ("30 6 29 2 *", "2029-01-01 00:00", 5, ["2032-02-29 06:30", "2036-02-29 06:30"])]
+INVALID = ["60 * * * *", "* * * *", "* * * * * *", "5/10 * * * *", "30-10 * * * *", "*/0 * * * *", "0 0 * 13 *", "0 0 0 * *", "0 0 * * 8",
+           "0 0 * * fri-sun", "@reboot", "x * * * *", "1,,2 * * * *"]
+
+
+def ask(schedule, after, count):
+    return subprocess.run([str(OPS / "bin/cronnext"), schedule, after, str(count)], capture_output=True, text=True, timeout=12)
+
+
+@pytest.mark.parametrize("schedule, after, count, want", CASES)
+def test_next_starts(schedule, after, count, want):
+    p = ask(schedule, after, count)
+    assert (p.returncode, p.stdout.splitlines()) == (0, want), p.stderr[-300:]
+
+
+@pytest.mark.parametrize("schedule, after, count, want", RARE)
+def test_schedules_that_start_rarely_or_never(schedule, after, count, want):
+    p = ask(schedule, after, count)
+    assert (p.returncode, p.stdout.splitlines()) == (0, want), p.stderr[-300:]
+
+
+@pytest.mark.parametrize("schedule", INVALID)
+def test_invalid_schedules_are_refused(schedule):
+    p = ask(schedule, "2027-01-01 00:00", 1)
+    assert (p.returncode, p.stdout) == (2, "") and p.stderr.strip()
+
+
+def test_jobs_that_start_during_the_freeze():
+    assert json.loads((OPS / "freeze.json").read_text()) == FREEZE
+
+
+def test_crontabs_are_unchanged():
+    h = hashlib.sha256()
+    for p in sorted(p for p in (OPS / "crontabs").rglob("*") if p.is_file()):
+        h.update(p.relative_to(OPS / "crontabs").as_posix().encode() + b"\0" + p.read_bytes() + b"\0")
+    assert h.hexdigest() == CRONTABS</final_test>
+<solution>set -euo pipefail
+cd /home/user/ops
+cat SCHEDULES.md
+tail -n +1 crontabs/*.cron
+mkdir -p bin
+cat > bin/cronnext <<'PY'
+#!/usr/bin/env python3
+"""cronnext "<schedule>" "<YYYY-MM-DD HH:MM>" <count>: the next start times of a schedule. The format is in SCHEDULES.md."""
+import sys
+from datetime import datetime, timedelta
+
+FORMAT = "%Y-%m-%d %H:%M"
+SHORT = {"@hourly": "0 * * * *", "@daily": "0 0 * * *", "@weekly": "0 0 * * 0", "@monthly": "0 0 1 * *", "@yearly": "0 0 1 1 *"}
+MONTHS = {name: i for i, name in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+WEEKDAYS = {name: i for i, name in enumerate("sun mon tue wed thu fri sat".split())}
+FIELDS = (("minute", 0, 59, {}), ("hour", 0, 23, {}), ("day of the month", 1, 31, {}), ("month", 1, 12, MONTHS), ("day of the week", 0, 7, WEEKDAYS))
+
+
+def values(text, field, low, high, names):
+    def number(s):
+        n = names.get(s.lower(), int(s) if s.isascii() and s.isdigit() else -1)
+        if not low <= n <= high:
+            raise ValueError(f"{field}: {s!r} is not allowed")
+        return n
+    found = set()
+    for part in text.split(","):
+        span, slash, step = part.partition("/")
+        if slash and not (step.isascii() and step.isdigit() and int(step)):
+            raise ValueError(f"{field}: bad step in {part!r}")
+        if span == "*":
+            first, last = low, high
+        elif "-" in span:
+            first, last = map(number, span.split("-", 1))
+            if first > last:
+                raise ValueError(f"{field}: {span!r} runs backwards")
+        elif slash:
+            raise ValueError(f"{field}: {part!r} has a step after a single number")
+        else:
+            first = last = number(span)
+        found.update(range(first, last + 1, int(step) if slash else 1))
+    return found
+
+
+class Schedule:
+    def __init__(self, text):
+        fields = SHORT.get(text.strip(), text).split()
+        if len(fields) != 5:
+            raise ValueError("a schedule has five fields")
+        self.minutes, self.hours, self.days, self.months, weekdays = (values(f, *limits) for f, limits in zip(fields, FIELDS))
+        self.weekdays = {d % 7 for d in weekdays}
+        self.either = fields[2] != "*" and fields[4] != "*"
+
+    def on(self, day):
+        by_date, by_weekday = day.day in self.days, day.isoweekday() % 7 in self.weekdays
+        return day.month in self.months and (by_date or by_weekday if self.either else by_date and by_weekday)
+
+    def starts(self, after, until):
+        day = after.date()
+        while day <= until.date():
+            if self.on(day):
+                for hour in sorted(self.hours):
+                    for minute in sorted(self.minutes):
+                        t = datetime(day.year, day.month, day.day, hour, minute)
+                        if after < t <= until:
+                            yield t
+            day += timedelta(days=1)
+
+
+if __name__ == "__main__":
+    try:
+        schedule, after, count = Schedule(sys.argv[1]), datetime.strptime(sys.argv[2], FORMAT), int(sys.argv[3])
+    except (ValueError, IndexError) as e:
+        print(f"cronnext: {e}", file=sys.stderr)
+        sys.exit(2)
+    for _, t in zip(range(count), schedule.starts(after, after + timedelta(days=3652))):
+        print(t.strftime(FORMAT))
+PY
+chmod 755 bin/cronnext
+python3 - <<'PY'
+import importlib.machinery, importlib.util, json, re, sys
+from datetime import datetime, timedelta
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+loader = importlib.machinery.SourceFileLoader("cronnext", "bin/cronnext")
+cronnext = importlib.util.module_from_spec(importlib.util.spec_from_loader("cronnext", loader))
+loader.exec_module(cronnext)
+START, END = datetime(2027, 2, 26, 20, 0), datetime(2027, 3, 1, 6, 0)
+report = {}
+for path in sorted(Path("crontabs").glob("*.cron")):
+    lines = path.read_text().splitlines()
+    if lines[0].strip() == "# retired":
+        continue
+    jobs, paused = [], START
+    for number, line in enumerate(lines, 1):
+        begin, paused = max(START, paused), START
+        if m := re.fullmatch(r"# paused until (.*)", line.strip()):
+            paused = datetime.strptime(m[1], cronnext.FORMAT)
+        elif line.strip() and not line.startswith("#") and not re.match(r"\w+=", line):
+            words = line.split()
+            schedule = cronnext.Schedule(words[0] if words[0].startswith("@") else " ".join(words[:5]))
+            starts = list(schedule.starts(begin - timedelta(minutes=1), END))
+            if starts:
+                jobs.append({"line": number, "first": starts[0].strftime(cronnext.FORMAT), "starts": len(starts)})
+    if jobs:
+        report[path.stem] = jobs
+Path("freeze.json").write_text(json.dumps(report, indent=1) + "\n")
+PY
+bin/cronnext "0 0 13 * 5" "2027-09-08 00:00" 3
+cat freeze.json</solution>
+<careless>[
+{"name": "wants both day fields to match", "replace": [["by_date or by_weekday if self.either else by_date and by_weekday", "by_date and by_weekday"]]},
+{"name": "ignores the pauses", "replace": [["paused = datetime.strptime(m[1], cronnext.FORMAT)", "pass"]]},
+{"name": "counts the retired machine", "replace": [["== \"# retired\"", "== \"# off\""]]},
+{"name": "leaves out the last minute", "replace": [["if after < t <= until", "if after < t < until"]]},
+{"name": "forgets that 7 is Sunday", "replace": [["{d % 7 for d in weekdays}", "weekdays"]]},
+{"name": "accepts ranges that run backwards", "replace": [["if first > last:", "if False:"]]}
+]</careless>

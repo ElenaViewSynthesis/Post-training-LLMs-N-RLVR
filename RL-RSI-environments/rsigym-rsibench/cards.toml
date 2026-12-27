@@ -1,0 +1,132 @@
+# One card per environment: the only thing its writer gets. A card names a kind of work and a public source for it, never a benchmark task.
+# measured_by: the benchmarks of RSIGym and RSIBench-Data that test this kind of work.
+
+[skill-cron-freeze]
+skill = "Turn a written format into a correct program, then use it on real files"
+group = "Data and text"
+measured_by = ["terminal-bench-2"]
+failure_tags = ["wrong fix", "claimed success without checking"]
+persona = "operations engineer"
+operators = ["discover", "constrain", "generalize"]
+stages = 5
+tools = "bash only"
+verification = "behavioural"
+deliverables = ["/home/user/ops"]
+source = { title = "POSIX.1-2024, crontab", part = "INPUT FILES", url = "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/crontab.html" }
+
+[skill-fleet-patching]
+skill = "Find the machines that need a security update and order it by policy"
+group = "Security"
+measured_by = ["terminal-bench-2"]
+failure_tags = ["bad tool call", "claimed success without checking"]
+persona = "security analyst"
+operators = ["tool_mediate", "discover", "distract"]
+stages = 6
+tools = "bash plus 1 command-line tool"
+verification = "exact artifact"
+deliverables = ["/var/lib/fleetctl/state.json", "/home/user/security/rollout.json"]
+source = { title = "Debian Policy Manual", part = "5.6.12 Version", url = "https://www.debian.org/doc/debian-policy/ch-controlfields.html#version" }
+
+[skill-webhook-verify]
+skill = "Repair code that accepts forged input and find out what it let through"
+group = "Security"
+measured_by = ["terminal-bench-2", "swe-bench-verified"]
+failure_tags = ["wrong fix", "claimed success without checking"]
+persona = "backend developer"
+operators = ["fault", "discover", "compose"]
+stages = 5
+tools = "bash only"
+verification = "behavioural"
+deliverables = ["/home/user/gateway/verify.py", "/home/user/gateway/audit.json"]
+source = { title = "RFC 2104, HMAC: Keyed-Hashing for Message Authentication", part = "sections 2 and 5", url = "https://www.rfc-editor.org/rfc/rfc2104" }
+
+[skill-git-recovery]
+skill = "Recover lost work from a repository's object database"
+group = "Git and repo recovery"
+measured_by = ["terminal-bench-2"]
+failure_tags = ["wrong fix", "claimed success without checking"]
+persona = "release manager"
+operators = ["fault", "discover", "distract"]
+stages = 6
+tools = "bash only"
+verification = "exact artifact"
+deliverables = ["/home/user/kiln", "/home/user/recovery.json"]
+source = { title = "Git documentation", part = "git-fsck and git-interpret-trailers", url = "https://git-scm.com/docs/git-fsck" }
+
+[skill-make-stale]
+skill = "Repair a build that uses outdated files"
+group = "Debug, build and migrate"
+measured_by = ["terminal-bench-2"]
+failure_tags = ["wrong fix", "claimed success without checking"]
+persona = "firmware developer"
+operators = ["fault", "constrain", "discover"]
+stages = 6
+tools = "bash only"
+verification = "behavioural"
+deliverables = ["/home/user/gauge"]
+source = { title = "GNU Make manual", part = "4.14 Generating Prerequisites Automatically", url = "https://www.gnu.org/software/make/manual/html_node/Automatic-Prerequisites.html" }
+
+[skill-awk-port]
+skill = "Replace a legacy script without changing what it does"
+group = "Debug, build and migrate"
+measured_by = ["terminal-bench-2"]
+failure_tags = ["claimed success without checking", "wrong fix"]
+persona = "data engineer"
+operators = ["compose", "generalize", "constrain"]
+stages = 5
+tools = "bash only"
+verification = "behavioural"
+deliverables = ["/home/user/port"]
+source = { title = "POSIX.1-2024, awk", part = "Expressions in awk", url = "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html" }
+
+[skill-sqlite-migration]
+skill = "Migrate a database safely, including its bad records"
+group = "Data and text"
+measured_by = ["terminal-bench-2", "swe-bench-verified"]
+failure_tags = ["wrong fix", "claimed success without checking"]
+persona = "volunteer who runs a club's software"
+operators = ["compose", "fault", "generalize"]
+stages = 7
+tools = "bash only"
+verification = "behavioural"
+deliverables = ["/home/user/club/migrate.py", "/home/user/club/club.db"]
+source = { title = "SQLite documentation, ALTER TABLE", part = "7. Making Other Kinds Of Table Schema Changes", url = "https://www.sqlite.org/lang_altertable.html" }
+
+[skill-service-control]
+skill = "Start, stop and reload a service so that it stays up"
+group = "Services that must stay up"
+measured_by = ["terminal-bench-2"]
+failure_tags = ["killed a running service", "lost shell state", "claimed success without checking"]
+persona = "site reliability engineer"
+operators = ["fault", "discover", "constrain"]
+stages = 6
+tools = "bash only"
+verification = "behavioural"
+deliverables = ["/home/user/relay"]
+source = { title = "Linux Standard Base Core Specification 5.0", part = "22.2 Init Script Actions", url = "https://refspecs.linuxfoundation.org/LSB_5.0.0/LSB-Core-generic/LSB-Core-generic/iniscrptact.html" }
+
+[skill-syslog-incident]
+skill = "Reconstruct an incident from the logs of several machines"
+group = "Data and text"
+measured_by = ["terminal-bench-2"]
+failure_tags = ["truncated output", "claimed success without checking"]
+persona = "site reliability engineer"
+operators = ["compose", "discover", "distract"]
+stages = 7
+tools = "bash only"
+verification = "exact artifact"
+deliverables = ["/home/user/incident/incident.json"]
+source = { title = "RFC 5424, The Syslog Protocol", part = "section 6", url = "https://www.rfc-editor.org/rfc/rfc5424" }
+
+[skill-language-choice]
+skill = "Fix a small bug in an unfamiliar package without breaking the rest"
+group = "Small fixes in a code base"
+measured_by = ["swe-bench-verified", "swe-bench-pro", "swe-bench-multilingual"]
+failure_tags = ["wrong fix", "claimed success without checking"]
+persona = "maintainer of an open-source package"
+operators = ["fault", "discover", "constrain"]
+stages = 5
+tools = "bash only"
+verification = "behavioural"
+deliverables = ["/home/user/tidemark"]
+source = { title = "RFC 4647, Matching of Language Tags", part = "3.4 Lookup", url = "https://www.rfc-editor.org/rfc/rfc4647" }
