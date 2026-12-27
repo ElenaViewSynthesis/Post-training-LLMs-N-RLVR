@@ -13,7 +13,7 @@ Three families live here:
 - **Embedding fine-tuning** (`EmbeddingGemma300M`, `Qwen3Embedding4B`) — a lighter
   `finetune → train → training_logs` loop over financial-QA datasets.
 - **RL environments** (`RL-RSI-environments`) — turns public coding benchmarks into
-  cheat-resistant training environments: decontamination → filtering → hardened graders →
+  reward-hacking-resistant training environments: decontamination → filtering → hardened graders →
   checks in the real containers.
 
 ## Projects at a glance
