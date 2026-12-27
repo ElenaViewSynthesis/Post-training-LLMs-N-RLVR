@@ -9,8 +9,13 @@ Which tasks are ready to use: [rl_filter/README.md](rl_filter/README.md#results)
 ```
 RL-RSI-environments/
 ├── README.md
-├── inspect_environments_prompt.md   # read-only review prompt for an environments/ folder (none is published yet)
+├── inspect_environments_prompt.md   # read-only review prompt for the environments/ folder
 ├── task_augmentation_prompt.md      # prompt that turns a seed task into a harder, multi-step one
+│
+├── environments/                    # the environments themselves; start with its README.md
+│   ├── index.csv                    # one row per task: status, reason, folders
+│   ├── ready/                       # 161 hardened and checked tasks, for Harbor and for verifiers
+│   └── original/                    # all 1,486 tasks before filtering and hardening
 │
 ├── docs/
 │   ├── NEXT_STEPS.md                # open steps, GPU plan and costs
@@ -97,6 +102,6 @@ rsi-upstream bench-derive --sources ../bench/sources.json --out ../out/release \
   --release-canary 0f7a6a07-a881-4409-a38a-a741fdbc5489 --registry-root .
 ```
 
-`out/release/harbor/` should then hold 1,486 task folders plus `registry.json`. The built release, the hardened tasks, the run results and the fetched benchmarks are not committed here.
+`out/release/harbor/` should then hold 1,486 task folders plus `registry.json`. A copy of the built tasks is in [environments/](environments/README.md). The run results and the fetched benchmarks are not committed here.
 
 On Windows (Git Bash), set `MSYS_NO_PATHCONV=1` for the fetch and `PYTHONUTF8=1` for `bench-derive`. Check out the `harbor-datasets` repos in cone mode with a sparse index (`git config index.sparse true`), because that repo contains file names with `:` that Windows rejects.
