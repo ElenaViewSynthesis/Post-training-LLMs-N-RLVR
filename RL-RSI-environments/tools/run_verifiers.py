@@ -22,6 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from rl_filter.harden import HIDE_HISTORY, healthcheck  # noqa: E402
 from rl_filter.plan import paths  # noqa: E402
 
 VERIFIERS = "verifiers[harbor]==0.5.2"
@@ -48,23 +49,31 @@ def built_image(task):
     return f"rsi/{task.name}:{hashlib.sha256((task / 'environment/Dockerfile').read_bytes()).hexdigest()[:12]}"
 
 
-def reset_line(task):
-    """The Dockerfile's `git reset` as a healthcheck: `verifiers` runs that in the agent's and in the grading container
-    before anything else happens there."""
+def reset_command(task):
+    """The Dockerfile's `git reset`, for images that are used without building the Dockerfile."""
     found = re.findall(r"(?m)^RUN (set -e && git reset --hard [0-9a-f]{40} && [^\n\"\\\\]+)$", (task / "environment/Dockerfile").read_text(encoding="utf-8"))
     if len(found) != 1:
         raise ValueError(f"{task.name}: expected one git reset in the Dockerfile, found {len(found)}")
-    return f'healthcheck = {{ command = "cd /app && {found[0]}", timeout_sec = 120.0 }}\n'
+    return f"cd /app && {found[0]}"
 
 
 def copy_task(task, dest, image, script=None):
-    """The task plus its image and, for a published image, the reset; for a check, also what the stand-in agent will run."""
+    """The task plus its image and, for a published image, the reset; for a check, also what the stand-in agent will run.
+    `verifiers` runs the healthcheck of [environment] in the agent's container and that of [verifier.environment] in the grading
+    container, before anything else happens there. Only the agent's also hides the upstream fix."""
     toml = (task / "task.toml").read_text(encoding="utf-8")
-    if re.search(r"(?m)^(docker_image|healthcheck)\s*=|^\[environment\.healthcheck\]", toml) or len(re.findall(r"(?m)^\[environment\]\n", toml)) != 1:
+    hides = healthcheck(HIDE_HISTORY) in toml
+    toml = toml.replace(healthcheck(HIDE_HISTORY), "", 1)
+    if re.search(r"(?m)^(docker_image|healthcheck)\s*=|^\[(verifier\.)?environment\.healthcheck\]", toml) or \
+            [len(re.findall(rf"(?m)^\[{t}\]\n", toml)) for t in ("environment", r"verifier\.environment")] != [1, int(hides)]:
         raise ValueError(f"{task.name}: can't add docker_image safely")
-    more = f'docker_image = "{image}"\n' + (reset_line(task) if image != built_image(task) else "")
+    reset = reset_command(task) if image != built_image(task) else ""
+    agent = healthcheck(f"{{ {reset}; }} || exit 1\n{HIDE_HISTORY}" if reset else HIDE_HISTORY) if hides else healthcheck(reset) if reset else ""
+    toml = re.sub(r"(?m)^\[environment\]\n", lambda m: f'{m[0]}docker_image = "{image}"\n{agent}', toml)
+    if hides and reset:
+        toml = re.sub(r"(?m)^\[verifier\.environment\]\n", lambda m: m[0] + healthcheck(reset), toml)
     shutil.copytree(task, dest)
-    (dest / "task.toml").write_text(re.sub(r"(?m)^\[environment\]\n", lambda m: m[0] + more, toml), encoding="utf-8", newline="\n")
+    (dest / "task.toml").write_text(toml, encoding="utf-8", newline="\n")
     if script is not None:
         (dest / "solution/solve.sh").write_text(script, encoding="utf-8", newline="\n")
     return dest
@@ -94,6 +103,8 @@ def judge(row, expected, base):
         bad.append("the image is not a clean checkout of the base commit: " + "; ".join(look)[:300])
     if any(l.startswith("visible") for l in look):
         bad.append("the agent can see tests or the solution")
+    if "commits 1" not in look:
+        bad.append("the agent can find the upstream fix in the git history: " + "; ".join(l for l in look if l.startswith("commits")))
     if saw.get("network_before") != ["direct open", "proxy open"]:
         bad.append(f"network cut not proven, before it: {saw.get('network_before')}")
     if saw.get("network_during") != ["direct blocked", "proxy blocked"]:

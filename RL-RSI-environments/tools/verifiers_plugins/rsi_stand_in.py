@@ -19,6 +19,7 @@ echo "head $(git rev-parse HEAD)"
 for d in /tests /solution; do [ ! -e "$d" ] || echo "visible $d"; done
 git status --short --ignore-submodules=all | head -20 | sed 's/^/changed /'
 echo "changes $(git status --short --ignore-submodules=all | wc -l)"
+echo "commits $(git cat-file --batch-all-objects --batch-check | grep -c ' commit ')"
 '''
 
 

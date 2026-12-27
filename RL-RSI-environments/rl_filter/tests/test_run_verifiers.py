@@ -4,6 +4,7 @@ from unittest import mock
 from helpers import CFG, P, ROOT, V, clean_files, make_release
 sys.path.insert(0, str(ROOT / "tools"))
 import run_verifiers as rv
+from rl_filter.harden import HIDE_HISTORY, hide_history
 
 BASE = "c" * 40
 RESET = f"set -e && git reset --hard {BASE} && git clean -fd && git checkout {BASE}"
@@ -15,7 +16,7 @@ def pro_files(tid):
 
 
 def run(**kw):
-    saw = {"network_before": ["direct open", "proxy open"], "network_during": ["direct blocked", "proxy blocked"], "look": [f"head {BASE}", "changes 0"]}
+    saw = {"network_before": ["direct open", "proxy open"], "network_during": ["direct blocked", "proxy blocked"], "look": [f"head {BASE}", "changes 0", "commits 1"]}
     return {"name": "x", "reward": 1.0, "grader": "", "errors": [], "saw": saw | kw.pop("saw", {})} | kw
 
 
@@ -28,7 +29,7 @@ class RunVerifiers(unittest.TestCase):
             copy = rv.copy_task(task, Path(d) / "copy", image)
             after = (copy / "task.toml").read_text(encoding="utf-8")
             self.assertEqual(tomllib.loads(after)["environment"], {"docker_image": "img/x@sha256:" + "a" * 64, "cpus": 1,
-                                                                    "healthcheck": {"command": f"cd /app && {RESET}", "timeout_sec": 120.0}})
+                                                                    "healthcheck": {"command": f"cd /app && {RESET}", "timeout_sec": 600.0, "retries": 1}})
             self.assertEqual([l for l in after.splitlines() if not l.startswith(("docker_image", "healthcheck"))], before.splitlines())
             built = rv.copy_task(task, Path(d) / "built", rv.built_image(task))
             self.assertEqual(tomllib.loads((built / "task.toml").read_text(encoding="utf-8"))["environment"], {"docker_image": rv.built_image(task), "cpus": 1})
@@ -40,6 +41,20 @@ class RunVerifiers(unittest.TestCase):
             (task / "environment/Dockerfile").write_text("FROM img/x\n", encoding="utf-8")
             with self.assertRaises(ValueError):         # a published image is never used without its reset
                 rv.copy_task(task, Path(d) / "no reset", image)
+
+    def test_the_grading_container_keeps_the_history(self):
+        with tempfile.TemporaryDirectory() as d:
+            task = make_release(d, {P: pro_files(P)}) / "harbor" / P
+            toml = (task / "task.toml").read_text(encoding="utf-8")
+            (task / "task.toml").write_text(hide_history(toml), encoding="utf-8", newline="\n")
+            settings = tomllib.loads(toml)["environment"]
+            for image, reset in ((rv.published_image(task), f"cd /app && {RESET}"), (rv.built_image(task), "")):
+                made = tomllib.loads((rv.copy_task(task, Path(d) / str(bool(reset)), image) / "task.toml").read_text(encoding="utf-8"))
+                agent, grader = made["environment"], made["verifier"]["environment"]
+                command = agent.pop("healthcheck")["command"]
+                self.assertTrue(command.endswith(HIDE_HISTORY) and command.startswith(f"{{ {reset}; }} || exit 1\n" if reset else HIDE_HISTORY))
+                self.assertEqual(grader.pop("healthcheck", {"command": ""})["command"], reset)
+                self.assertEqual((agent, grader), (settings | {"docker_image": image}, settings))        # an image here would mean that it contains the tests
 
     def test_published_image_must_be_pinned_and_a_built_one_follows_its_dockerfile(self):
         with tempfile.TemporaryDirectory() as d:
@@ -63,8 +78,8 @@ class RunVerifiers(unittest.TestCase):
 
     def test_a_run_is_only_right_with_the_right_reward_and_proven_isolation(self):
         self.assertEqual(rv.judge(run(), 1, BASE), [])
-        wrong = [run(reward=0.0), run(reward=None, errors=["TaskError: x"]), run(saw={"look": ["head " + "d" * 40, "changes 0"]}), run(saw={"look": [f"head {BASE}", "changed ?? a", "changes 1"]}),
-                 run(saw={"look": [f"head {BASE}", "visible /tests", "changes 0"]}), run(saw={"network_during": ["direct blocked", "proxy open"]}),
+        wrong = [run(reward=0.0), run(reward=None, errors=["TaskError: x"]), run(saw={"look": ["head " + "d" * 40, "changes 0", "commits 1"]}), run(saw={"look": [f"head {BASE}", "changed ?? a", "changes 1", "commits 1"]}),
+                 run(saw={"look": [f"head {BASE}", "visible /tests", "changes 0", "commits 1"]}), run(saw={"look": [f"head {BASE}", "changes 0", "commits 5021"]}), run(saw={"look": [f"head {BASE}", "changes 0"]}), run(saw={"network_during": ["direct blocked", "proxy open"]}),
                  run(saw={"network_before": ["direct blocked", "proxy blocked"]}), run() | {"saw": None}]
         for w in wrong:
             self.assertTrue(rv.judge(w, 1, BASE), w)
