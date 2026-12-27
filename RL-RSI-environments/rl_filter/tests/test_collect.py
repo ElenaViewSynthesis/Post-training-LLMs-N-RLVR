@@ -60,6 +60,8 @@ class Collect(unittest.TestCase):
     def test_probe(self):
         row = self.go("D1", [({}, "exit=0\nABSENT /tests\nPRESENT /solution\nls output\n")])[0]
         self.assertEqual((row["tests_absent"], row["solution_absent"]), (True, False))
+        for commits, hidden in (("1", True), ("2", False), ("", False)):
+            self.assertIs(self.go("D1", [({}, f"exit=0\nABSENT /tests\nABSENT /solution\nCOMMITS {commits}\n")])[0]["fix_absent"], hidden)
         for bad in ("exit=1\nABSENT /tests\nABSENT /solution\n", "exit=0\n", None):
             self.assertEqual(self.go("D1", [({}, bad)]), [])
 

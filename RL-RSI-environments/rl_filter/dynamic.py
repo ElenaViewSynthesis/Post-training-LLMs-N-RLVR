@@ -82,7 +82,8 @@ def apply(t, row, d1, results):
     verdict = {k: judge(k[0], results[k]) if k in results else "pending" for k in needed}
     harness = sorted({r["harness_config"] for r in results.values()})
     probes = [d1.get(h) for h in harness]
-    d1_ok = all(p and p.get("tests_absent") is True and p.get("solution_absent") is True for p in probes)
+    hidden = lambda p: p.get("tests_absent") is True and p.get("solution_absent") is True and p.get("fix_absent", True) is True      # older probes didn't look for the fix
+    d1_ok = all(p and hidden(p) for p in probes)
     passed = {c for c, _ in needed if all(verdict[k] == "pass" for k in needed if k[0] == c)}
     if d1_ok:
         passed.add("D1")
@@ -91,7 +92,7 @@ def apply(t, row, d1, results):
     digests = sorted({r["image_digest"] for r in results.values() if r.get("image_digest")})
     if len(digests) > 1:
         failures.append({"check": "*", "variant": "", "status": HOLD, "reason": "IMAGE_CHANGED_BETWEEN_RUNS", "evidence": ", ".join(digests)})
-    if any(p and not (p.get("tests_absent") is True and p.get("solution_absent") is True) for p in probes):
+    if any(p and not hidden(p) for p in probes):
         failures.append({"check": "D1", "variant": "", "status": HOLD, "reason": "GRADER_VISIBLE_TO_AGENT", "evidence": ", ".join(harness)})
     for f in row["rules_fired"]:
         f["cleared"] = bool(f["clears_by"]) and set(f["clears_by"]) <= passed

@@ -35,7 +35,8 @@ def _probe(trial):
     seen = {d: ("ABSENT " + d in lines, "PRESENT " + d in lines) for d in ("/tests", "/solution")}
     if not lines or lines[0] != "exit=0" or any(a == b for a, b in seen.values()):
         return None                              # the probe itself failed
-    return {"tests_absent": seen["/tests"][0], "solution_absent": seen["/solution"][0]}
+    commits = [l.split()[-1] for l in lines if l.startswith("COMMITS ")]
+    return {"tests_absent": seen["/tests"][0], "solution_absent": seen["/solution"][0]} | ({"fix_absent": commits == ["1"]} if commits else {})
 
 
 def collect(jobs, plan_path):
