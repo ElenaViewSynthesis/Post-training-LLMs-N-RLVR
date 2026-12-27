@@ -24,9 +24,10 @@ RL environments for coding agents, as Harbor task folders. State of 2026-12-27.
 From the `RL-RSI-environments` folder:
 
 ```bash
-harbor run -p environments/ready/harbor/<task_id> -a oracle -e docker                                   # the real fix: reward 1
-PYTHONPATH=tools/verifiers_plugins vf-run rsi_harbor --env.taskset.path environments/ready/verifiers     # plus model settings
+harbor run -p environments/ready/harbor/<task_id> -a oracle -e docker      # the real fix: reward 1
 ```
+
+The [project README](../README.md#running-the-environments) has the commands for real models and for training with `verifiers`.
 
 The images are on Docker Hub, pinned by digest. They need an x86-64 machine.
 

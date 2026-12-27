@@ -75,7 +75,143 @@ $PY tools/run_model_modal.py stop   --name first                      # to end i
 
 The small machine that controls the trial costs about $0.15 an hour on top of the budget.
 
-For Prime Intellect's `verifiers` library, see [environments/README.md](environments/README.md#use). Before training on these tasks, read [its warnings](environments/README.md#before-training-on-them).
+### Training with `verifiers` and `prime-rl`
+
+Prime Intellect's [`verifiers`](https://github.com/PrimeIntellect-ai/verifiers) runs the tasks in `environments/ready/verifiers/`, and its trainer [`prime-rl`](https://github.com/PrimeIntellect-ai/prime-rl) learns from the rewards. Both start the task containers with Docker on the machine they run on.
+
+**No training has been run yet.** The settings below were validated on 2026-12-27 with `verifiers` 0.5.2 and the config classes of `prime-rl`, without starting a container or a GPU. Read the [warnings](environments/README.md#before-training-on-them) first.
+
+#### 1. Install `verifiers`
+
+```bash
+uv venv --python 3.12 ~/.venvs/verifiers
+uv pip install --python ~/.venvs/verifiers/bin/python "verifiers[harbor]==0.5.2"
+
+export PATH="$HOME/.venvs/verifiers/bin:$PATH"
+export PYTHONPATH="$PWD/tools/verifiers_plugins"        # adds rsi_harbor, which reads tasks from a folder
+TASK=orig-swe-bench-pro-02d4a8e000                      # any folder in environments/ready/verifiers
+```
+
+#### 2. Check one task, without a model
+
+Free. A stand-in agent applies the real fix, so the reward should be 1.
+
+```bash
+NO_MODEL=unused vf-run rsi_harbor --env.taskset.path environments/ready/verifiers --env.taskset.tasks $TASK \
+  --env.agent.runtime.type docker --env.agent.harness.id rsi_stand_in \
+  --client.base-url http://127.0.0.1:9/v1 --client.api-key-var NO_MODEL -m none -o out/verifiers
+```
+
+#### 3. Let a model try one task
+
+**Costs API money.** There is no limit in dollars here, only in tokens and turns.
+
+```bash
+export OPENROUTER_API_KEY=<key>
+
+vf-run rsi_harbor --env.taskset.path environments/ready/verifiers --env.taskset.tasks $TASK \
+  --env.agent.runtime.type docker --env.agent.harness.id bash \
+  --env.agent.max-turns 100 --env.agent.max-total-tokens 3000000 \
+  --client.base-url https://openrouter.ai/api/v1 --client.api-key-var OPENROUTER_API_KEY \
+  -m prime-intellect/intellect-4 -r 1 -c 1 -o out/verifiers
+```
+
+Every attempt is saved in `out/verifiers/<run>/traces.jsonl`. Add `--dry-run` to only check the settings.
+
+#### 4. Split the tasks
+
+By project, so that validation uses code the model never trained on. This example keeps openlibrary and NodeBB for validation: 123 tasks to train, 37 to validate.
+
+```bash
+mkdir -p out/train out/validation
+awk -F, '$2 == "READY" { print ($5 == "openlibrary" || $5 == "NodeBB") ? "validation" : "train", $13 }' environments/index.csv |
+  while read -r part folder; do ln -sfn "$PWD/$folder" "out/$part/$(basename "$folder")"; done
+```
+
+#### 5. Write the training config
+
+For Qwen3-8B with LoRA on 4x H100: two GPUs train, two answer.
+
+```bash
+cat > out/train.toml <<EOF
+max_steps = 50
+seq_len = 40960                       # the most Qwen3-8B can read
+
+[model]
+name = "Qwen/Qwen3-8B"
+
+[trainer.model.lora]
+rank = 32
+alpha = 64
+
+[trainer.optim]
+lr = 1e-5
+
+[deployment]
+num_train_gpus = 2
+num_infer_gpus = 2
+
+[inference.vllm]
+max_model_len = 40960
+tool_call_parser = "hermes"
+reasoning_parser = "qwen3"
+
+[orchestrator]
+batch_size = 32                       # attempts per step
+
+[orchestrator.train]
+group_size = 4                        # attempts per task
+
+[[orchestrator.train.source]]
+name = "train"
+env.taskset.id = "rsi_harbor"
+env.taskset.path = "$PWD/out/train"
+env.agent.harness.id = "bash"
+env.agent.runtime.type = "docker"
+env.agent.timeout.rollout = 3600      # seconds
+
+[orchestrator.eval]
+interval = 10                         # steps
+
+[[orchestrator.eval.source]]
+name = "validation"
+env.taskset.id = "rsi_harbor"
+env.taskset.path = "$PWD/out/validation"
+env.agent.harness.id = "bash"
+env.agent.runtime.type = "docker"
+env.agent.timeout.rollout = 3600
+
+[ckpt]
+interval = 10                         # steps
+keep_last = 3
+EOF
+```
+
+The learning rate, LoRA size and batch size are starting points, not tested values.
+
+#### 6. Train
+
+On a rented x86-64 GPU server with Docker, 64 or more CPU cores, 256 GB of memory and 1 TB of disk; the task images alone are 219 GB. **This costs GPU money.** Set a spending limit with the provider first.
+
+```bash
+HERE=$PWD                             # this folder; PYTHONPATH from step 1 must still be set
+git clone https://github.com/PrimeIntellect-ai/prime-rl.git ~/prime-rl
+cd ~/prime-rl
+git submodule update --init -- deps/verifiers deps/renderers deps/prime-envs deps/pydantic-config
+uv sync --all-extras
+
+# checks the settings only
+uv run rl @ $HERE/out/train.toml --output-dir $HERE/out/training --dry-run
+
+# one small step on 2 GPUs, to see that everything works together
+uv run rl @ $HERE/out/train.toml --output-dir $HERE/out/training --max-steps 1 --orchestrator.batch-size 8 \
+  --deployment.num-train-gpus 1 --deployment.num-infer-gpus 1
+
+# the real run, on 4 GPUs
+uv run rl @ $HERE/out/train.toml --output-dir $HERE/out/training
+```
+
+Stop if the reward suddenly jumps, and read those attempts: that is what a newly found cheat looks like. The planned stages, their cost and when to go on are in [NEXT_STEPS.md](docs/NEXT_STEPS.md#gpu-plan).
 
 ## Folder structure
 

@@ -242,7 +242,7 @@ The checks above were done before this was added. **On 2026-12-27 it ran in all 
 
 ## Using the tasks with `verifiers`
 
-Prime Intellect's [`verifiers`](https://github.com/PrimeIntellect-ai/verifiers) library can run hardened tasks, with the separate grading container and the network block intact. It doesn't build Dockerfiles, so each task must name an image it can download. `tools/run_verifiers.py` makes copies that do, and checks them:
+Prime Intellect's [`verifiers`](https://github.com/PrimeIntellect-ai/verifiers) library can run hardened tasks, with the separate grading container and the network block intact. This section is about making and checking the copies; the commands for models and training are in the [project README](../README.md#training-with-verifiers-and-prime-rl). It doesn't build Dockerfiles, so each task must name an image it can download. `tools/run_verifiers.py` makes copies that do, and checks them:
 
 ```bash
 pip install "verifiers[harbor]==0.5.2"      # Python 3.12+

@@ -7,7 +7,7 @@ As of 2026-12-27, 160 SWE-bench Pro tasks are READY. That is enough to try a rea
 | **1. Check the 73 new tasks in `verifiers`** (done 2026-12-26) | Nothing new; the task copies are ready | 656 of 657 runs gave the expected reward. The other showed that `f08cfccd27` is flaky, so it was taken out | About $3.30 on Modal |
 | **2. Try a real model** (runner written and tested offline, not run yet) | [`tools/run_model.py`](../rl_filter/README.md#trying-a-real-model): 10–20 READY tasks, several attempts each, every attempt saved | We know how often it succeeds, and every attempt that scored 1 has been read for cheating | About $27, no GPUs (see the GPU plan) |
 | **3. Package the training set** | The folder with all 160 tasks exists (`rl_filter pack`). Still open: the split into training and validation by repository | It loads in `verifiers`, no repository is in both parts, and the agent can't find the fix | Almost nothing |
-| **4. Small training run** | A short `prime-rl` run on the tasks the model solves only sometimes | The score rises on validation tasks, not just training ones | About $510 in three stages (see the GPU plan) |
+| **4. Small training run** | A short `prime-rl` run on the tasks the model solves only sometimes; commands and a first config are in the [project README](../README.md#training-with-verifiers-and-prime-rl) | The score rises on validation tasks, not just training ones | About $510 in three stages (see the GPU plan) |
 | **5. More Pro tasks** | See below | The same checks as the 160 | A few dollars on Modal |
 | **6. Terminal-Bench 2** | A different grading design | All 55 candidates pass the real-fix and cheat checks | Unknown until designed |
 
