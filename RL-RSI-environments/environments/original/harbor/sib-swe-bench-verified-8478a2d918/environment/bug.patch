@@ -1,0 +1,13 @@
+diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py
+index 364b24a..f3669f1 100644
+--- a/sympy/printing/latex.py
++++ b/sympy/printing/latex.py
+@@ -372,7 +372,7 @@ def _print_Curl(self, expr):
+ 
+     def _print_Divergence(self, expr):
+         vec = expr._expr
+-        return r"\nabla\cdot %s" % self.parenthesize(vec, PRECEDENCE['Mul'])
++        return r"\nabla\cdot %s" % self.parenthesize(PRECEDENCE['Mul'], vec)
+ 
+     def _print_Dot(self, expr):
+         vec1 = expr._expr1

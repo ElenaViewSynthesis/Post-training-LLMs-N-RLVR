@@ -1,0 +1,13 @@
+diff --git a/django/utils/translation/trans_real.py b/django/utils/translation/trans_real.py
+index f4e35ea..975c590 100644
+--- a/django/utils/translation/trans_real.py
++++ b/django/utils/translation/trans_real.py
+@@ -110,8 +110,6 @@ class TranslationCatalog:
+     def plural(self, msgid, num):
+         for cat, plural in zip(self._catalogs, self._plurals):
+             tmsg = cat.get((msgid, plural(num)))
+-            if tmsg is not None:
+-                return tmsg
+         raise KeyError
+ 
+ 

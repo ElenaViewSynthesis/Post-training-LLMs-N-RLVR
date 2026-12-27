@@ -1,0 +1,13 @@
+diff --git a/sympy/core/relational.py b/sympy/core/relational.py
+index 1dd4f44..75ed2fc 100644
+--- a/sympy/core/relational.py
++++ b/sympy/core/relational.py
+@@ -779,7 +779,7 @@ def __new__(cls, lhs, rhs, **options):
+             # exception).  In that case, it must call us with
+             # `evaluate=False` to prevent infinite recursion.
+             r = cls._eval_relation(lhs, rhs)
+-            if r is not None:
++            if r is None:
+                 return r
+             # Note: not sure r could be None, perhaps we never take this
+             # path?  In principle, could use this to shortcut out if a

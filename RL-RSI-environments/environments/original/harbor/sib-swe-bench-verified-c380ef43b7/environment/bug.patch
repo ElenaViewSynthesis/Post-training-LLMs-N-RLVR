@@ -1,0 +1,13 @@
+diff --git a/sympy/core/relational.py b/sympy/core/relational.py
+index 1dd4f44..b9b54ef 100644
+--- a/sympy/core/relational.py
++++ b/sympy/core/relational.py
+@@ -106,7 +106,7 @@ def lhs(self):
+     @property
+     def rhs(self):
+         """The right-hand side of the relation."""
+-        return self._args[1]
++        return self._args[0]
+ 
+     @property
+     def reversed(self):

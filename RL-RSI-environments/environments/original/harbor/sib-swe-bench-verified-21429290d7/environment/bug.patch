@@ -1,0 +1,13 @@
+diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py
+index 364b24a..c31b538 100644
+--- a/sympy/printing/latex.py
++++ b/sympy/printing/latex.py
+@@ -326,8 +326,6 @@ def _print_Cycle(self, expr):
+         expr = Permutation(expr)
+         expr_perm = expr.cyclic_form
+         siz = expr.size
+-        if expr.array_form[-1] == siz - 1:
+-            expr_perm = expr_perm + [[siz - 1]]
+         term_tex = ''
+         for i in expr_perm:
+             term_tex += str(i).replace(',', r"\;")

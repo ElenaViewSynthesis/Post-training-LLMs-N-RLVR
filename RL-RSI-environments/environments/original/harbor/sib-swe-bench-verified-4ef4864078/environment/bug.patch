@@ -1,0 +1,13 @@
+diff --git a/src/_pytest/skipping.py b/src/_pytest/skipping.py
+index 591a65d..afe7494 100644
+--- a/src/_pytest/skipping.py
++++ b/src/_pytest/skipping.py
+@@ -179,7 +179,7 @@ def evaluate_skip_marks(item: Item) -> Optional[Skip]:
+         if "reason" in mark.kwargs:
+             reason = mark.kwargs["reason"]
+         elif mark.args:
+-            reason = mark.args[0]
++            reason = mark.args[1]
+         else:
+             reason = "unconditional skip"
+         return Skip(reason)

@@ -1,0 +1,32 @@
+{
+ "task_id": "hint-swe-bench-multilingual-1acfb9ebd2",
+ "derivation": "hinted",
+ "source_benchmark": "swe-bench-multilingual",
+ "source_item": "fluent__fluentd-3641",
+ "provenance": {
+  "source": "benchmark-derived:hinted",
+  "source_id": "fluent__fluentd-3641",
+  "upstream_license": "SWE-bench Multilingual (MIT); repository code under each repo's license",
+  "generator": {
+   "derivation": "hinted"
+  },
+  "parents": [
+   "fluent__fluentd-3641"
+  ],
+  "notes": "swe-bench-multilingual derive split; harbor dir fluent__fluentd-3641"
+ },
+ "canary": [
+  "0f7a6a07-a881-4409-a38a-a741fdbc5489"
+ ],
+ "holdout_gate": {
+  "passed": true,
+  "reasons": [],
+  "flags": [
+   "ngram_review"
+  ],
+  "ngram_hits": {
+   "swe-bench-multilingual:fluent__fluentd-3608": 3
+  },
+  "shingler": "words:10"
+ }
+}

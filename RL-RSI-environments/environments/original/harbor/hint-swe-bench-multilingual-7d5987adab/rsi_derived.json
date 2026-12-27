@@ -1,0 +1,32 @@
+{
+ "task_id": "hint-swe-bench-multilingual-7d5987adab",
+ "derivation": "hinted",
+ "source_benchmark": "swe-bench-multilingual",
+ "source_item": "redis__redis-12272",
+ "provenance": {
+  "source": "benchmark-derived:hinted",
+  "source_id": "redis__redis-12272",
+  "upstream_license": "SWE-bench Multilingual (MIT); repository code under each repo's license",
+  "generator": {
+   "derivation": "hinted"
+  },
+  "parents": [
+   "redis__redis-12272"
+  ],
+  "notes": "swe-bench-multilingual derive split; harbor dir redis__redis-12272"
+ },
+ "canary": [
+  "0f7a6a07-a881-4409-a38a-a741fdbc5489"
+ ],
+ "holdout_gate": {
+  "passed": true,
+  "reasons": [],
+  "flags": [
+   "ngram_review"
+  ],
+  "ngram_hits": {
+   "swe-bench-multilingual:redis__redis-11734": 2
+  },
+  "shingler": "words:10"
+ }
+}

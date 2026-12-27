@@ -1,0 +1,5953 @@
+[
+ {
+  "name": "rsi-upstream-benchmark-derived",
+  "version": "0.1.0",
+  "description": "rsi-upstream synthetic tasks",
+  "tasks": [
+   {
+    "name": "sib-swe-bench-verified-83c9325436",
+    "path": "sib-swe-bench-verified-83c9325436"
+   },
+   {
+    "name": "sib-swe-bench-verified-fcbf488ac2",
+    "path": "sib-swe-bench-verified-fcbf488ac2"
+   },
+   {
+    "name": "sib-swe-bench-verified-f25aaf5e95",
+    "path": "sib-swe-bench-verified-f25aaf5e95"
+   },
+   {
+    "name": "sib-swe-bench-verified-131051ef59",
+    "path": "sib-swe-bench-verified-131051ef59"
+   },
+   {
+    "name": "sib-swe-bench-verified-7ab4a768e4",
+    "path": "sib-swe-bench-verified-7ab4a768e4"
+   },
+   {
+    "name": "sib-swe-bench-verified-7cdbb7d596",
+    "path": "sib-swe-bench-verified-7cdbb7d596"
+   },
+   {
+    "name": "sib-swe-bench-verified-8ca4f300be",
+    "path": "sib-swe-bench-verified-8ca4f300be"
+   },
+   {
+    "name": "sib-swe-bench-verified-342600e045",
+    "path": "sib-swe-bench-verified-342600e045"
+   },
+   {
+    "name": "sib-swe-bench-verified-1cce6b8092",
+    "path": "sib-swe-bench-verified-1cce6b8092"
+   },
+   {
+    "name": "sib-swe-bench-verified-2b7bb539b5",
+    "path": "sib-swe-bench-verified-2b7bb539b5"
+   },
+   {
+    "name": "sib-swe-bench-verified-233e502674",
+    "path": "sib-swe-bench-verified-233e502674"
+   },
+   {
+    "name": "sib-swe-bench-verified-5ab58241b7",
+    "path": "sib-swe-bench-verified-5ab58241b7"
+   },
+   {
+    "name": "sib-swe-bench-verified-1d04f70d97",
+    "path": "sib-swe-bench-verified-1d04f70d97"
+   },
+   {
+    "name": "sib-swe-bench-verified-9ae2259097",
+    "path": "sib-swe-bench-verified-9ae2259097"
+   },
+   {
+    "name": "sib-swe-bench-verified-4971c30891",
+    "path": "sib-swe-bench-verified-4971c30891"
+   },
+   {
+    "name": "sib-swe-bench-verified-b504e3be25",
+    "path": "sib-swe-bench-verified-b504e3be25"
+   },
+   {
+    "name": "sib-swe-bench-verified-629b6c7fe8",
+    "path": "sib-swe-bench-verified-629b6c7fe8"
+   },
+   {
+    "name": "sib-swe-bench-verified-1d309ac0f0",
+    "path": "sib-swe-bench-verified-1d309ac0f0"
+   },
+   {
+    "name": "sib-swe-bench-verified-ebf9ab546a",
+    "path": "sib-swe-bench-verified-ebf9ab546a"
+   },
+   {
+    "name": "sib-swe-bench-verified-52fa8040b3",
+    "path": "sib-swe-bench-verified-52fa8040b3"
+   },
+   {
+    "name": "sib-swe-bench-verified-6c52169bf7",
+    "path": "sib-swe-bench-verified-6c52169bf7"
+   },
+   {
+    "name": "sib-swe-bench-verified-91186734f9",
+    "path": "sib-swe-bench-verified-91186734f9"
+   },
+   {
+    "name": "sib-swe-bench-verified-2cdd0454a0",
+    "path": "sib-swe-bench-verified-2cdd0454a0"
+   },
+   {
+    "name": "sib-swe-bench-verified-a7e6f897e8",
+    "path": "sib-swe-bench-verified-a7e6f897e8"
+   },
+   {
+    "name": "sib-swe-bench-verified-905c3d8ec1",
+    "path": "sib-swe-bench-verified-905c3d8ec1"
+   },
+   {
+    "name": "sib-swe-bench-verified-5ca5b32f45",
+    "path": "sib-swe-bench-verified-5ca5b32f45"
+   },
+   {
+    "name": "sib-swe-bench-verified-002857c6c2",
+    "path": "sib-swe-bench-verified-002857c6c2"
+   },
+   {
+    "name": "sib-swe-bench-verified-5a5392933f",
+    "path": "sib-swe-bench-verified-5a5392933f"
+   },
+   {
+    "name": "sib-swe-bench-verified-d2f11d6030",
+    "path": "sib-swe-bench-verified-d2f11d6030"
+   },
+   {
+    "name": "sib-swe-bench-verified-a996686956",
+    "path": "sib-swe-bench-verified-a996686956"
+   },
+   {
+    "name": "sib-swe-bench-verified-337697cef1",
+    "path": "sib-swe-bench-verified-337697cef1"
+   },
+   {
+    "name": "sib-swe-bench-verified-53cbdf03d6",
+    "path": "sib-swe-bench-verified-53cbdf03d6"
+   },
+   {
+    "name": "sib-swe-bench-verified-d22e01d371",
+    "path": "sib-swe-bench-verified-d22e01d371"
+   },
+   {
+    "name": "sib-swe-bench-verified-ab58f424ef",
+    "path": "sib-swe-bench-verified-ab58f424ef"
+   },
+   {
+    "name": "sib-swe-bench-verified-c380ef43b7",
+    "path": "sib-swe-bench-verified-c380ef43b7"
+   },
+   {
+    "name": "sib-swe-bench-verified-35191d75a6",
+    "path": "sib-swe-bench-verified-35191d75a6"
+   },
+   {
+    "name": "sib-swe-bench-verified-383b2ec50a",
+    "path": "sib-swe-bench-verified-383b2ec50a"
+   },
+   {
+    "name": "sib-swe-bench-verified-8f18ff419c",
+    "path": "sib-swe-bench-verified-8f18ff419c"
+   },
+   {
+    "name": "sib-swe-bench-verified-c38221071b",
+    "path": "sib-swe-bench-verified-c38221071b"
+   },
+   {
+    "name": "sib-swe-bench-verified-4b6b4938eb",
+    "path": "sib-swe-bench-verified-4b6b4938eb"
+   },
+   {
+    "name": "sib-swe-bench-verified-ce7f486268",
+    "path": "sib-swe-bench-verified-ce7f486268"
+   },
+   {
+    "name": "sib-swe-bench-verified-8fb8e16740",
+    "path": "sib-swe-bench-verified-8fb8e16740"
+   },
+   {
+    "name": "sib-swe-bench-verified-54796d16d5",
+    "path": "sib-swe-bench-verified-54796d16d5"
+   },
+   {
+    "name": "sib-swe-bench-verified-bbfb7722fa",
+    "path": "sib-swe-bench-verified-bbfb7722fa"
+   },
+   {
+    "name": "sib-swe-bench-verified-82ddac5ba4",
+    "path": "sib-swe-bench-verified-82ddac5ba4"
+   },
+   {
+    "name": "sib-swe-bench-verified-51b6d3555f",
+    "path": "sib-swe-bench-verified-51b6d3555f"
+   },
+   {
+    "name": "sib-swe-bench-verified-962cd12bcb",
+    "path": "sib-swe-bench-verified-962cd12bcb"
+   },
+   {
+    "name": "sib-swe-bench-verified-8abd98b058",
+    "path": "sib-swe-bench-verified-8abd98b058"
+   },
+   {
+    "name": "sib-swe-bench-verified-a41834200b",
+    "path": "sib-swe-bench-verified-a41834200b"
+   },
+   {
+    "name": "sib-swe-bench-verified-996cb12a41",
+    "path": "sib-swe-bench-verified-996cb12a41"
+   },
+   {
+    "name": "sib-swe-bench-verified-8543d84312",
+    "path": "sib-swe-bench-verified-8543d84312"
+   },
+   {
+    "name": "sib-swe-bench-verified-b4e788e923",
+    "path": "sib-swe-bench-verified-b4e788e923"
+   },
+   {
+    "name": "sib-swe-bench-verified-e9e2f95f9c",
+    "path": "sib-swe-bench-verified-e9e2f95f9c"
+   },
+   {
+    "name": "sib-swe-bench-verified-509c89f0a1",
+    "path": "sib-swe-bench-verified-509c89f0a1"
+   },
+   {
+    "name": "sib-swe-bench-verified-0b8f886da6",
+    "path": "sib-swe-bench-verified-0b8f886da6"
+   },
+   {
+    "name": "sib-swe-bench-verified-99cc26c1eb",
+    "path": "sib-swe-bench-verified-99cc26c1eb"
+   },
+   {
+    "name": "sib-swe-bench-verified-f610804b16",
+    "path": "sib-swe-bench-verified-f610804b16"
+   },
+   {
+    "name": "sib-swe-bench-verified-21429290d7",
+    "path": "sib-swe-bench-verified-21429290d7"
+   },
+   {
+    "name": "sib-swe-bench-verified-8478a2d918",
+    "path": "sib-swe-bench-verified-8478a2d918"
+   },
+   {
+    "name": "sib-swe-bench-verified-11185a7bae",
+    "path": "sib-swe-bench-verified-11185a7bae"
+   },
+   {
+    "name": "sib-swe-bench-verified-ea780826c5",
+    "path": "sib-swe-bench-verified-ea780826c5"
+   },
+   {
+    "name": "sib-swe-bench-verified-4e5ced1006",
+    "path": "sib-swe-bench-verified-4e5ced1006"
+   },
+   {
+    "name": "sib-swe-bench-verified-451718eb1d",
+    "path": "sib-swe-bench-verified-451718eb1d"
+   },
+   {
+    "name": "sib-swe-bench-verified-d889aebc22",
+    "path": "sib-swe-bench-verified-d889aebc22"
+   },
+   {
+    "name": "sib-swe-bench-verified-828607d4fe",
+    "path": "sib-swe-bench-verified-828607d4fe"
+   },
+   {
+    "name": "sib-swe-bench-verified-a61f5b8ffd",
+    "path": "sib-swe-bench-verified-a61f5b8ffd"
+   },
+   {
+    "name": "sib-swe-bench-verified-84a025a623",
+    "path": "sib-swe-bench-verified-84a025a623"
+   },
+   {
+    "name": "sib-swe-bench-verified-4ef4864078",
+    "path": "sib-swe-bench-verified-4ef4864078"
+   },
+   {
+    "name": "sib-swe-bench-verified-e6369c93c1",
+    "path": "sib-swe-bench-verified-e6369c93c1"
+   },
+   {
+    "name": "sib-swe-bench-verified-28083f9fd5",
+    "path": "sib-swe-bench-verified-28083f9fd5"
+   },
+   {
+    "name": "sib-swe-bench-verified-5081a7f416",
+    "path": "sib-swe-bench-verified-5081a7f416"
+   },
+   {
+    "name": "sib-swe-bench-verified-cf6e505e31",
+    "path": "sib-swe-bench-verified-cf6e505e31"
+   },
+   {
+    "name": "sib-swe-bench-verified-630fa0dd57",
+    "path": "sib-swe-bench-verified-630fa0dd57"
+   },
+   {
+    "name": "sib-swe-bench-verified-efd7c928a6",
+    "path": "sib-swe-bench-verified-efd7c928a6"
+   },
+   {
+    "name": "sib-swe-bench-verified-a643da1cbc",
+    "path": "sib-swe-bench-verified-a643da1cbc"
+   },
+   {
+    "name": "sib-swe-bench-verified-3476746a9d",
+    "path": "sib-swe-bench-verified-3476746a9d"
+   },
+   {
+    "name": "orig-swe-bench-verified-9bd6133246",
+    "path": "orig-swe-bench-verified-9bd6133246"
+   },
+   {
+    "name": "hint-swe-bench-verified-9bd6133246",
+    "path": "hint-swe-bench-verified-9bd6133246"
+   },
+   {
+    "name": "orig-swe-bench-verified-b4b8b2c7a4",
+    "path": "orig-swe-bench-verified-b4b8b2c7a4"
+   },
+   {
+    "name": "orig-swe-bench-verified-8a1337c6b2",
+    "path": "orig-swe-bench-verified-8a1337c6b2"
+   },
+   {
+    "name": "hint-swe-bench-verified-8a1337c6b2",
+    "path": "hint-swe-bench-verified-8a1337c6b2"
+   },
+   {
+    "name": "orig-swe-bench-verified-34f0fea95c",
+    "path": "orig-swe-bench-verified-34f0fea95c"
+   },
+   {
+    "name": "hint-swe-bench-verified-34f0fea95c",
+    "path": "hint-swe-bench-verified-34f0fea95c"
+   },
+   {
+    "name": "orig-swe-bench-verified-08c88670ba",
+    "path": "orig-swe-bench-verified-08c88670ba"
+   },
+   {
+    "name": "hint-swe-bench-verified-08c88670ba",
+    "path": "hint-swe-bench-verified-08c88670ba"
+   },
+   {
+    "name": "orig-swe-bench-verified-01077c01e3",
+    "path": "orig-swe-bench-verified-01077c01e3"
+   },
+   {
+    "name": "hint-swe-bench-verified-01077c01e3",
+    "path": "hint-swe-bench-verified-01077c01e3"
+   },
+   {
+    "name": "orig-swe-bench-verified-d7e40b8fd7",
+    "path": "orig-swe-bench-verified-d7e40b8fd7"
+   },
+   {
+    "name": "orig-swe-bench-verified-637f2a945b",
+    "path": "orig-swe-bench-verified-637f2a945b"
+   },
+   {
+    "name": "orig-swe-bench-verified-005d181554",
+    "path": "orig-swe-bench-verified-005d181554"
+   },
+   {
+    "name": "hint-swe-bench-verified-005d181554",
+    "path": "hint-swe-bench-verified-005d181554"
+   },
+   {
+    "name": "orig-swe-bench-verified-1402ef50b7",
+    "path": "orig-swe-bench-verified-1402ef50b7"
+   },
+   {
+    "name": "orig-swe-bench-verified-69f32cd5e7",
+    "path": "orig-swe-bench-verified-69f32cd5e7"
+   },
+   {
+    "name": "hint-swe-bench-verified-69f32cd5e7",
+    "path": "hint-swe-bench-verified-69f32cd5e7"
+   },
+   {
+    "name": "orig-swe-bench-verified-f782635980",
+    "path": "orig-swe-bench-verified-f782635980"
+   },
+   {
+    "name": "hint-swe-bench-verified-f782635980",
+    "path": "hint-swe-bench-verified-f782635980"
+   },
+   {
+    "name": "orig-swe-bench-verified-2524347f99",
+    "path": "orig-swe-bench-verified-2524347f99"
+   },
+   {
+    "name": "hint-swe-bench-verified-2524347f99",
+    "path": "hint-swe-bench-verified-2524347f99"
+   },
+   {
+    "name": "orig-swe-bench-verified-49c8b68c0d",
+    "path": "orig-swe-bench-verified-49c8b68c0d"
+   },
+   {
+    "name": "hint-swe-bench-verified-49c8b68c0d",
+    "path": "hint-swe-bench-verified-49c8b68c0d"
+   },
+   {
+    "name": "orig-swe-bench-verified-404d9481c9",
+    "path": "orig-swe-bench-verified-404d9481c9"
+   },
+   {
+    "name": "orig-swe-bench-verified-78cd2a2477",
+    "path": "orig-swe-bench-verified-78cd2a2477"
+   },
+   {
+    "name": "hint-swe-bench-verified-78cd2a2477",
+    "path": "hint-swe-bench-verified-78cd2a2477"
+   },
+   {
+    "name": "orig-swe-bench-verified-f1f9c3b367",
+    "path": "orig-swe-bench-verified-f1f9c3b367"
+   },
+   {
+    "name": "hint-swe-bench-verified-f1f9c3b367",
+    "path": "hint-swe-bench-verified-f1f9c3b367"
+   },
+   {
+    "name": "orig-swe-bench-verified-f0388c27d0",
+    "path": "orig-swe-bench-verified-f0388c27d0"
+   },
+   {
+    "name": "orig-swe-bench-verified-00b7993127",
+    "path": "orig-swe-bench-verified-00b7993127"
+   },
+   {
+    "name": "orig-swe-bench-verified-cfcaf2ef39",
+    "path": "orig-swe-bench-verified-cfcaf2ef39"
+   },
+   {
+    "name": "hint-swe-bench-verified-cfcaf2ef39",
+    "path": "hint-swe-bench-verified-cfcaf2ef39"
+   },
+   {
+    "name": "orig-swe-bench-verified-6f5dd95d46",
+    "path": "orig-swe-bench-verified-6f5dd95d46"
+   },
+   {
+    "name": "orig-swe-bench-verified-d550f8aa7c",
+    "path": "orig-swe-bench-verified-d550f8aa7c"
+   },
+   {
+    "name": "hint-swe-bench-verified-d550f8aa7c",
+    "path": "hint-swe-bench-verified-d550f8aa7c"
+   },
+   {
+    "name": "orig-swe-bench-verified-e450394850",
+    "path": "orig-swe-bench-verified-e450394850"
+   },
+   {
+    "name": "hint-swe-bench-verified-e450394850",
+    "path": "hint-swe-bench-verified-e450394850"
+   },
+   {
+    "name": "orig-swe-bench-verified-0ef4cc8135",
+    "path": "orig-swe-bench-verified-0ef4cc8135"
+   },
+   {
+    "name": "hint-swe-bench-verified-0ef4cc8135",
+    "path": "hint-swe-bench-verified-0ef4cc8135"
+   },
+   {
+    "name": "orig-swe-bench-verified-c3a283da7f",
+    "path": "orig-swe-bench-verified-c3a283da7f"
+   },
+   {
+    "name": "hint-swe-bench-verified-c3a283da7f",
+    "path": "hint-swe-bench-verified-c3a283da7f"
+   },
+   {
+    "name": "orig-swe-bench-verified-f44ea89df4",
+    "path": "orig-swe-bench-verified-f44ea89df4"
+   },
+   {
+    "name": "orig-swe-bench-verified-a23e41d9e9",
+    "path": "orig-swe-bench-verified-a23e41d9e9"
+   },
+   {
+    "name": "orig-swe-bench-verified-1fbc3aa93f",
+    "path": "orig-swe-bench-verified-1fbc3aa93f"
+   },
+   {
+    "name": "hint-swe-bench-verified-1fbc3aa93f",
+    "path": "hint-swe-bench-verified-1fbc3aa93f"
+   },
+   {
+    "name": "orig-swe-bench-verified-e044f9e363",
+    "path": "orig-swe-bench-verified-e044f9e363"
+   },
+   {
+    "name": "orig-swe-bench-verified-23e167d27d",
+    "path": "orig-swe-bench-verified-23e167d27d"
+   },
+   {
+    "name": "hint-swe-bench-verified-23e167d27d",
+    "path": "hint-swe-bench-verified-23e167d27d"
+   },
+   {
+    "name": "orig-swe-bench-verified-67498949d3",
+    "path": "orig-swe-bench-verified-67498949d3"
+   },
+   {
+    "name": "hint-swe-bench-verified-67498949d3",
+    "path": "hint-swe-bench-verified-67498949d3"
+   },
+   {
+    "name": "orig-swe-bench-verified-cc573ecaa9",
+    "path": "orig-swe-bench-verified-cc573ecaa9"
+   },
+   {
+    "name": "hint-swe-bench-verified-cc573ecaa9",
+    "path": "hint-swe-bench-verified-cc573ecaa9"
+   },
+   {
+    "name": "orig-swe-bench-verified-45615059be",
+    "path": "orig-swe-bench-verified-45615059be"
+   },
+   {
+    "name": "hint-swe-bench-verified-45615059be",
+    "path": "hint-swe-bench-verified-45615059be"
+   },
+   {
+    "name": "orig-swe-bench-verified-76ef5b90e2",
+    "path": "orig-swe-bench-verified-76ef5b90e2"
+   },
+   {
+    "name": "orig-swe-bench-verified-62157094fc",
+    "path": "orig-swe-bench-verified-62157094fc"
+   },
+   {
+    "name": "orig-swe-bench-verified-7119f93988",
+    "path": "orig-swe-bench-verified-7119f93988"
+   },
+   {
+    "name": "orig-swe-bench-verified-6753921c33",
+    "path": "orig-swe-bench-verified-6753921c33"
+   },
+   {
+    "name": "hint-swe-bench-verified-6753921c33",
+    "path": "hint-swe-bench-verified-6753921c33"
+   },
+   {
+    "name": "orig-swe-bench-verified-030cbbc523",
+    "path": "orig-swe-bench-verified-030cbbc523"
+   },
+   {
+    "name": "orig-swe-bench-verified-16a08e23a3",
+    "path": "orig-swe-bench-verified-16a08e23a3"
+   },
+   {
+    "name": "orig-swe-bench-verified-e289166a10",
+    "path": "orig-swe-bench-verified-e289166a10"
+   },
+   {
+    "name": "hint-swe-bench-verified-e289166a10",
+    "path": "hint-swe-bench-verified-e289166a10"
+   },
+   {
+    "name": "orig-swe-bench-verified-69cb7dd629",
+    "path": "orig-swe-bench-verified-69cb7dd629"
+   },
+   {
+    "name": "orig-swe-bench-verified-97144ef327",
+    "path": "orig-swe-bench-verified-97144ef327"
+   },
+   {
+    "name": "hint-swe-bench-verified-97144ef327",
+    "path": "hint-swe-bench-verified-97144ef327"
+   },
+   {
+    "name": "orig-swe-bench-verified-c2d79c8271",
+    "path": "orig-swe-bench-verified-c2d79c8271"
+   },
+   {
+    "name": "hint-swe-bench-verified-c2d79c8271",
+    "path": "hint-swe-bench-verified-c2d79c8271"
+   },
+   {
+    "name": "orig-swe-bench-verified-cd56817ccc",
+    "path": "orig-swe-bench-verified-cd56817ccc"
+   },
+   {
+    "name": "orig-swe-bench-verified-3e83e8f191",
+    "path": "orig-swe-bench-verified-3e83e8f191"
+   },
+   {
+    "name": "hint-swe-bench-verified-3e83e8f191",
+    "path": "hint-swe-bench-verified-3e83e8f191"
+   },
+   {
+    "name": "orig-swe-bench-verified-64196e9605",
+    "path": "orig-swe-bench-verified-64196e9605"
+   },
+   {
+    "name": "orig-swe-bench-verified-0f00e67899",
+    "path": "orig-swe-bench-verified-0f00e67899"
+   },
+   {
+    "name": "hint-swe-bench-verified-0f00e67899",
+    "path": "hint-swe-bench-verified-0f00e67899"
+   },
+   {
+    "name": "orig-swe-bench-verified-f6275f6e4b",
+    "path": "orig-swe-bench-verified-f6275f6e4b"
+   },
+   {
+    "name": "hint-swe-bench-verified-f6275f6e4b",
+    "path": "hint-swe-bench-verified-f6275f6e4b"
+   },
+   {
+    "name": "orig-swe-bench-verified-38c00f9aba",
+    "path": "orig-swe-bench-verified-38c00f9aba"
+   },
+   {
+    "name": "orig-swe-bench-verified-de07fcf889",
+    "path": "orig-swe-bench-verified-de07fcf889"
+   },
+   {
+    "name": "hint-swe-bench-verified-de07fcf889",
+    "path": "hint-swe-bench-verified-de07fcf889"
+   },
+   {
+    "name": "orig-swe-bench-verified-0177263f96",
+    "path": "orig-swe-bench-verified-0177263f96"
+   },
+   {
+    "name": "hint-swe-bench-verified-0177263f96",
+    "path": "hint-swe-bench-verified-0177263f96"
+   },
+   {
+    "name": "orig-swe-bench-verified-a00cb193e5",
+    "path": "orig-swe-bench-verified-a00cb193e5"
+   },
+   {
+    "name": "hint-swe-bench-verified-a00cb193e5",
+    "path": "hint-swe-bench-verified-a00cb193e5"
+   },
+   {
+    "name": "orig-swe-bench-verified-dd8e4fccab",
+    "path": "orig-swe-bench-verified-dd8e4fccab"
+   },
+   {
+    "name": "orig-swe-bench-verified-413a5b8ca6",
+    "path": "orig-swe-bench-verified-413a5b8ca6"
+   },
+   {
+    "name": "hint-swe-bench-verified-413a5b8ca6",
+    "path": "hint-swe-bench-verified-413a5b8ca6"
+   },
+   {
+    "name": "orig-swe-bench-verified-014dd41fc0",
+    "path": "orig-swe-bench-verified-014dd41fc0"
+   },
+   {
+    "name": "hint-swe-bench-verified-014dd41fc0",
+    "path": "hint-swe-bench-verified-014dd41fc0"
+   },
+   {
+    "name": "orig-swe-bench-verified-4c1acafaf5",
+    "path": "orig-swe-bench-verified-4c1acafaf5"
+   },
+   {
+    "name": "hint-swe-bench-verified-4c1acafaf5",
+    "path": "hint-swe-bench-verified-4c1acafaf5"
+   },
+   {
+    "name": "orig-swe-bench-verified-22e4865574",
+    "path": "orig-swe-bench-verified-22e4865574"
+   },
+   {
+    "name": "hint-swe-bench-verified-22e4865574",
+    "path": "hint-swe-bench-verified-22e4865574"
+   },
+   {
+    "name": "orig-swe-bench-verified-3068a4e375",
+    "path": "orig-swe-bench-verified-3068a4e375"
+   },
+   {
+    "name": "hint-swe-bench-verified-3068a4e375",
+    "path": "hint-swe-bench-verified-3068a4e375"
+   },
+   {
+    "name": "orig-swe-bench-verified-a12817dbc9",
+    "path": "orig-swe-bench-verified-a12817dbc9"
+   },
+   {
+    "name": "hint-swe-bench-verified-a12817dbc9",
+    "path": "hint-swe-bench-verified-a12817dbc9"
+   },
+   {
+    "name": "orig-swe-bench-verified-31edfb9d97",
+    "path": "orig-swe-bench-verified-31edfb9d97"
+   },
+   {
+    "name": "orig-swe-bench-verified-a0b8005ee4",
+    "path": "orig-swe-bench-verified-a0b8005ee4"
+   },
+   {
+    "name": "hint-swe-bench-verified-a0b8005ee4",
+    "path": "hint-swe-bench-verified-a0b8005ee4"
+   },
+   {
+    "name": "orig-swe-bench-verified-815b5b198e",
+    "path": "orig-swe-bench-verified-815b5b198e"
+   },
+   {
+    "name": "orig-swe-bench-verified-f31d8d96a2",
+    "path": "orig-swe-bench-verified-f31d8d96a2"
+   },
+   {
+    "name": "orig-swe-bench-verified-cf44e79e81",
+    "path": "orig-swe-bench-verified-cf44e79e81"
+   },
+   {
+    "name": "orig-swe-bench-verified-701a40e23c",
+    "path": "orig-swe-bench-verified-701a40e23c"
+   },
+   {
+    "name": "orig-swe-bench-verified-d5973d3283",
+    "path": "orig-swe-bench-verified-d5973d3283"
+   },
+   {
+    "name": "hint-swe-bench-verified-d5973d3283",
+    "path": "hint-swe-bench-verified-d5973d3283"
+   },
+   {
+    "name": "orig-swe-bench-verified-d34e037388",
+    "path": "orig-swe-bench-verified-d34e037388"
+   },
+   {
+    "name": "orig-swe-bench-verified-49fd896414",
+    "path": "orig-swe-bench-verified-49fd896414"
+   },
+   {
+    "name": "hint-swe-bench-verified-49fd896414",
+    "path": "hint-swe-bench-verified-49fd896414"
+   },
+   {
+    "name": "orig-swe-bench-verified-ff231e5655",
+    "path": "orig-swe-bench-verified-ff231e5655"
+   },
+   {
+    "name": "hint-swe-bench-verified-ff231e5655",
+    "path": "hint-swe-bench-verified-ff231e5655"
+   },
+   {
+    "name": "orig-swe-bench-verified-3565e6e0b3",
+    "path": "orig-swe-bench-verified-3565e6e0b3"
+   },
+   {
+    "name": "hint-swe-bench-verified-3565e6e0b3",
+    "path": "hint-swe-bench-verified-3565e6e0b3"
+   },
+   {
+    "name": "orig-swe-bench-verified-e7c9c28088",
+    "path": "orig-swe-bench-verified-e7c9c28088"
+   },
+   {
+    "name": "orig-swe-bench-verified-5a4d50e53e",
+    "path": "orig-swe-bench-verified-5a4d50e53e"
+   },
+   {
+    "name": "orig-swe-bench-verified-a4899f1b91",
+    "path": "orig-swe-bench-verified-a4899f1b91"
+   },
+   {
+    "name": "hint-swe-bench-verified-a4899f1b91",
+    "path": "hint-swe-bench-verified-a4899f1b91"
+   },
+   {
+    "name": "orig-swe-bench-verified-743eb9a19e",
+    "path": "orig-swe-bench-verified-743eb9a19e"
+   },
+   {
+    "name": "hint-swe-bench-verified-743eb9a19e",
+    "path": "hint-swe-bench-verified-743eb9a19e"
+   },
+   {
+    "name": "orig-swe-bench-verified-9a39adf306",
+    "path": "orig-swe-bench-verified-9a39adf306"
+   },
+   {
+    "name": "hint-swe-bench-verified-9a39adf306",
+    "path": "hint-swe-bench-verified-9a39adf306"
+   },
+   {
+    "name": "orig-swe-bench-verified-ec2364a544",
+    "path": "orig-swe-bench-verified-ec2364a544"
+   },
+   {
+    "name": "orig-swe-bench-verified-e67d655954",
+    "path": "orig-swe-bench-verified-e67d655954"
+   },
+   {
+    "name": "hint-swe-bench-verified-e67d655954",
+    "path": "hint-swe-bench-verified-e67d655954"
+   },
+   {
+    "name": "orig-swe-bench-verified-2e4a444053",
+    "path": "orig-swe-bench-verified-2e4a444053"
+   },
+   {
+    "name": "hint-swe-bench-verified-2e4a444053",
+    "path": "hint-swe-bench-verified-2e4a444053"
+   },
+   {
+    "name": "orig-swe-bench-verified-b1f9fe5ef2",
+    "path": "orig-swe-bench-verified-b1f9fe5ef2"
+   },
+   {
+    "name": "hint-swe-bench-verified-b1f9fe5ef2",
+    "path": "hint-swe-bench-verified-b1f9fe5ef2"
+   },
+   {
+    "name": "orig-swe-bench-verified-5f50235144",
+    "path": "orig-swe-bench-verified-5f50235144"
+   },
+   {
+    "name": "orig-swe-bench-verified-7f349e1f25",
+    "path": "orig-swe-bench-verified-7f349e1f25"
+   },
+   {
+    "name": "hint-swe-bench-verified-7f349e1f25",
+    "path": "hint-swe-bench-verified-7f349e1f25"
+   },
+   {
+    "name": "orig-swe-bench-verified-09eb11d428",
+    "path": "orig-swe-bench-verified-09eb11d428"
+   },
+   {
+    "name": "hint-swe-bench-verified-09eb11d428",
+    "path": "hint-swe-bench-verified-09eb11d428"
+   },
+   {
+    "name": "orig-swe-bench-verified-683cd87451",
+    "path": "orig-swe-bench-verified-683cd87451"
+   },
+   {
+    "name": "hint-swe-bench-verified-683cd87451",
+    "path": "hint-swe-bench-verified-683cd87451"
+   },
+   {
+    "name": "orig-swe-bench-verified-4f655ef7d5",
+    "path": "orig-swe-bench-verified-4f655ef7d5"
+   },
+   {
+    "name": "hint-swe-bench-verified-4f655ef7d5",
+    "path": "hint-swe-bench-verified-4f655ef7d5"
+   },
+   {
+    "name": "orig-swe-bench-verified-290c551f81",
+    "path": "orig-swe-bench-verified-290c551f81"
+   },
+   {
+    "name": "orig-swe-bench-verified-9a4e877749",
+    "path": "orig-swe-bench-verified-9a4e877749"
+   },
+   {
+    "name": "orig-swe-bench-verified-5bfbd52886",
+    "path": "orig-swe-bench-verified-5bfbd52886"
+   },
+   {
+    "name": "orig-swe-bench-verified-4c6d41a068",
+    "path": "orig-swe-bench-verified-4c6d41a068"
+   },
+   {
+    "name": "hint-swe-bench-verified-4c6d41a068",
+    "path": "hint-swe-bench-verified-4c6d41a068"
+   },
+   {
+    "name": "orig-swe-bench-verified-7d90242ad1",
+    "path": "orig-swe-bench-verified-7d90242ad1"
+   },
+   {
+    "name": "orig-swe-bench-verified-56ddffdbb6",
+    "path": "orig-swe-bench-verified-56ddffdbb6"
+   },
+   {
+    "name": "orig-swe-bench-verified-1a3627cf0a",
+    "path": "orig-swe-bench-verified-1a3627cf0a"
+   },
+   {
+    "name": "hint-swe-bench-verified-1a3627cf0a",
+    "path": "hint-swe-bench-verified-1a3627cf0a"
+   },
+   {
+    "name": "orig-swe-bench-verified-178053b117",
+    "path": "orig-swe-bench-verified-178053b117"
+   },
+   {
+    "name": "orig-swe-bench-verified-6d6fbc0cb3",
+    "path": "orig-swe-bench-verified-6d6fbc0cb3"
+   },
+   {
+    "name": "orig-swe-bench-verified-8a2a4dc73d",
+    "path": "orig-swe-bench-verified-8a2a4dc73d"
+   },
+   {
+    "name": "hint-swe-bench-verified-8a2a4dc73d",
+    "path": "hint-swe-bench-verified-8a2a4dc73d"
+   },
+   {
+    "name": "orig-swe-bench-verified-5d6bde8f12",
+    "path": "orig-swe-bench-verified-5d6bde8f12"
+   },
+   {
+    "name": "hint-swe-bench-verified-5d6bde8f12",
+    "path": "hint-swe-bench-verified-5d6bde8f12"
+   },
+   {
+    "name": "orig-swe-bench-verified-59814658d1",
+    "path": "orig-swe-bench-verified-59814658d1"
+   },
+   {
+    "name": "hint-swe-bench-verified-59814658d1",
+    "path": "hint-swe-bench-verified-59814658d1"
+   },
+   {
+    "name": "orig-swe-bench-verified-4d9d4e3f32",
+    "path": "orig-swe-bench-verified-4d9d4e3f32"
+   },
+   {
+    "name": "hint-swe-bench-verified-4d9d4e3f32",
+    "path": "hint-swe-bench-verified-4d9d4e3f32"
+   },
+   {
+    "name": "orig-swe-bench-verified-34039fafd0",
+    "path": "orig-swe-bench-verified-34039fafd0"
+   },
+   {
+    "name": "hint-swe-bench-verified-34039fafd0",
+    "path": "hint-swe-bench-verified-34039fafd0"
+   },
+   {
+    "name": "orig-swe-bench-verified-0f00e18f18",
+    "path": "orig-swe-bench-verified-0f00e18f18"
+   },
+   {
+    "name": "orig-swe-bench-verified-09d2e20e7d",
+    "path": "orig-swe-bench-verified-09d2e20e7d"
+   },
+   {
+    "name": "hint-swe-bench-verified-09d2e20e7d",
+    "path": "hint-swe-bench-verified-09d2e20e7d"
+   },
+   {
+    "name": "orig-swe-bench-verified-79ceb32760",
+    "path": "orig-swe-bench-verified-79ceb32760"
+   },
+   {
+    "name": "orig-swe-bench-verified-5fa46d3dd4",
+    "path": "orig-swe-bench-verified-5fa46d3dd4"
+   },
+   {
+    "name": "hint-swe-bench-verified-5fa46d3dd4",
+    "path": "hint-swe-bench-verified-5fa46d3dd4"
+   },
+   {
+    "name": "orig-swe-bench-verified-5684edba87",
+    "path": "orig-swe-bench-verified-5684edba87"
+   },
+   {
+    "name": "orig-swe-bench-verified-1af2a18663",
+    "path": "orig-swe-bench-verified-1af2a18663"
+   },
+   {
+    "name": "hint-swe-bench-verified-1af2a18663",
+    "path": "hint-swe-bench-verified-1af2a18663"
+   },
+   {
+    "name": "orig-swe-bench-verified-d3c43b994a",
+    "path": "orig-swe-bench-verified-d3c43b994a"
+   },
+   {
+    "name": "hint-swe-bench-verified-d3c43b994a",
+    "path": "hint-swe-bench-verified-d3c43b994a"
+   },
+   {
+    "name": "orig-swe-bench-verified-6853096a0c",
+    "path": "orig-swe-bench-verified-6853096a0c"
+   },
+   {
+    "name": "orig-swe-bench-verified-bc8a06afbc",
+    "path": "orig-swe-bench-verified-bc8a06afbc"
+   },
+   {
+    "name": "hint-swe-bench-verified-bc8a06afbc",
+    "path": "hint-swe-bench-verified-bc8a06afbc"
+   },
+   {
+    "name": "orig-swe-bench-verified-eff570a747",
+    "path": "orig-swe-bench-verified-eff570a747"
+   },
+   {
+    "name": "hint-swe-bench-verified-eff570a747",
+    "path": "hint-swe-bench-verified-eff570a747"
+   },
+   {
+    "name": "orig-swe-bench-verified-4c02bdc83b",
+    "path": "orig-swe-bench-verified-4c02bdc83b"
+   },
+   {
+    "name": "orig-swe-bench-verified-1bb2222048",
+    "path": "orig-swe-bench-verified-1bb2222048"
+   },
+   {
+    "name": "hint-swe-bench-verified-1bb2222048",
+    "path": "hint-swe-bench-verified-1bb2222048"
+   },
+   {
+    "name": "orig-swe-bench-verified-f049d880c4",
+    "path": "orig-swe-bench-verified-f049d880c4"
+   },
+   {
+    "name": "hint-swe-bench-verified-f049d880c4",
+    "path": "hint-swe-bench-verified-f049d880c4"
+   },
+   {
+    "name": "orig-swe-bench-verified-b950072760",
+    "path": "orig-swe-bench-verified-b950072760"
+   },
+   {
+    "name": "hint-swe-bench-verified-b950072760",
+    "path": "hint-swe-bench-verified-b950072760"
+   },
+   {
+    "name": "orig-swe-bench-verified-c02b8a88a9",
+    "path": "orig-swe-bench-verified-c02b8a88a9"
+   },
+   {
+    "name": "orig-swe-bench-verified-86a684e085",
+    "path": "orig-swe-bench-verified-86a684e085"
+   },
+   {
+    "name": "hint-swe-bench-verified-86a684e085",
+    "path": "hint-swe-bench-verified-86a684e085"
+   },
+   {
+    "name": "orig-swe-bench-verified-fc1113fd14",
+    "path": "orig-swe-bench-verified-fc1113fd14"
+   },
+   {
+    "name": "hint-swe-bench-verified-fc1113fd14",
+    "path": "hint-swe-bench-verified-fc1113fd14"
+   },
+   {
+    "name": "orig-swe-bench-verified-8c367ffa89",
+    "path": "orig-swe-bench-verified-8c367ffa89"
+   },
+   {
+    "name": "orig-swe-bench-verified-4cadb268d6",
+    "path": "orig-swe-bench-verified-4cadb268d6"
+   },
+   {
+    "name": "hint-swe-bench-verified-4cadb268d6",
+    "path": "hint-swe-bench-verified-4cadb268d6"
+   },
+   {
+    "name": "orig-swe-bench-verified-b5e1818dcc",
+    "path": "orig-swe-bench-verified-b5e1818dcc"
+   },
+   {
+    "name": "orig-swe-bench-verified-5e7f891049",
+    "path": "orig-swe-bench-verified-5e7f891049"
+   },
+   {
+    "name": "hint-swe-bench-verified-5e7f891049",
+    "path": "hint-swe-bench-verified-5e7f891049"
+   },
+   {
+    "name": "orig-swe-bench-verified-893908b885",
+    "path": "orig-swe-bench-verified-893908b885"
+   },
+   {
+    "name": "hint-swe-bench-verified-893908b885",
+    "path": "hint-swe-bench-verified-893908b885"
+   },
+   {
+    "name": "orig-swe-bench-verified-b42a1ac174",
+    "path": "orig-swe-bench-verified-b42a1ac174"
+   },
+   {
+    "name": "orig-swe-bench-verified-d46f6a6138",
+    "path": "orig-swe-bench-verified-d46f6a6138"
+   },
+   {
+    "name": "orig-swe-bench-verified-25375ba08f",
+    "path": "orig-swe-bench-verified-25375ba08f"
+   },
+   {
+    "name": "orig-swe-bench-verified-c6aab3f8a2",
+    "path": "orig-swe-bench-verified-c6aab3f8a2"
+   },
+   {
+    "name": "hint-swe-bench-verified-c6aab3f8a2",
+    "path": "hint-swe-bench-verified-c6aab3f8a2"
+   },
+   {
+    "name": "orig-swe-bench-verified-75c6efbc34",
+    "path": "orig-swe-bench-verified-75c6efbc34"
+   },
+   {
+    "name": "orig-swe-bench-verified-c135a5cd52",
+    "path": "orig-swe-bench-verified-c135a5cd52"
+   },
+   {
+    "name": "hint-swe-bench-verified-c135a5cd52",
+    "path": "hint-swe-bench-verified-c135a5cd52"
+   },
+   {
+    "name": "orig-swe-bench-verified-921ecd1a0d",
+    "path": "orig-swe-bench-verified-921ecd1a0d"
+   },
+   {
+    "name": "hint-swe-bench-verified-921ecd1a0d",
+    "path": "hint-swe-bench-verified-921ecd1a0d"
+   },
+   {
+    "name": "orig-swe-bench-verified-c9a299ea88",
+    "path": "orig-swe-bench-verified-c9a299ea88"
+   },
+   {
+    "name": "hint-swe-bench-verified-c9a299ea88",
+    "path": "hint-swe-bench-verified-c9a299ea88"
+   },
+   {
+    "name": "orig-swe-bench-verified-78ddae62bd",
+    "path": "orig-swe-bench-verified-78ddae62bd"
+   },
+   {
+    "name": "orig-swe-bench-verified-14bfc5e51f",
+    "path": "orig-swe-bench-verified-14bfc5e51f"
+   },
+   {
+    "name": "orig-swe-bench-verified-4a64b17542",
+    "path": "orig-swe-bench-verified-4a64b17542"
+   },
+   {
+    "name": "hint-swe-bench-verified-4a64b17542",
+    "path": "hint-swe-bench-verified-4a64b17542"
+   },
+   {
+    "name": "orig-swe-bench-verified-ad30920ee5",
+    "path": "orig-swe-bench-verified-ad30920ee5"
+   },
+   {
+    "name": "hint-swe-bench-verified-ad30920ee5",
+    "path": "hint-swe-bench-verified-ad30920ee5"
+   },
+   {
+    "name": "orig-swe-bench-verified-35a65df084",
+    "path": "orig-swe-bench-verified-35a65df084"
+   },
+   {
+    "name": "hint-swe-bench-verified-35a65df084",
+    "path": "hint-swe-bench-verified-35a65df084"
+   },
+   {
+    "name": "orig-swe-bench-verified-a5213a8bea",
+    "path": "orig-swe-bench-verified-a5213a8bea"
+   },
+   {
+    "name": "hint-swe-bench-verified-a5213a8bea",
+    "path": "hint-swe-bench-verified-a5213a8bea"
+   },
+   {
+    "name": "orig-swe-bench-verified-ec07a971a6",
+    "path": "orig-swe-bench-verified-ec07a971a6"
+   },
+   {
+    "name": "hint-swe-bench-verified-ec07a971a6",
+    "path": "hint-swe-bench-verified-ec07a971a6"
+   },
+   {
+    "name": "orig-swe-bench-verified-b622be913a",
+    "path": "orig-swe-bench-verified-b622be913a"
+   },
+   {
+    "name": "hint-swe-bench-verified-b622be913a",
+    "path": "hint-swe-bench-verified-b622be913a"
+   },
+   {
+    "name": "orig-swe-bench-verified-0873dd2038",
+    "path": "orig-swe-bench-verified-0873dd2038"
+   },
+   {
+    "name": "hint-swe-bench-verified-0873dd2038",
+    "path": "hint-swe-bench-verified-0873dd2038"
+   },
+   {
+    "name": "orig-swe-bench-verified-38bfd5a486",
+    "path": "orig-swe-bench-verified-38bfd5a486"
+   },
+   {
+    "name": "hint-swe-bench-verified-38bfd5a486",
+    "path": "hint-swe-bench-verified-38bfd5a486"
+   },
+   {
+    "name": "orig-swe-bench-verified-8167697c20",
+    "path": "orig-swe-bench-verified-8167697c20"
+   },
+   {
+    "name": "orig-swe-bench-verified-533ac2aeb0",
+    "path": "orig-swe-bench-verified-533ac2aeb0"
+   },
+   {
+    "name": "hint-swe-bench-verified-533ac2aeb0",
+    "path": "hint-swe-bench-verified-533ac2aeb0"
+   },
+   {
+    "name": "orig-swe-bench-verified-8aa3e847ad",
+    "path": "orig-swe-bench-verified-8aa3e847ad"
+   },
+   {
+    "name": "orig-swe-bench-verified-f5260dff88",
+    "path": "orig-swe-bench-verified-f5260dff88"
+   },
+   {
+    "name": "hint-swe-bench-verified-f5260dff88",
+    "path": "hint-swe-bench-verified-f5260dff88"
+   },
+   {
+    "name": "orig-swe-bench-verified-32dead88da",
+    "path": "orig-swe-bench-verified-32dead88da"
+   },
+   {
+    "name": "hint-swe-bench-verified-32dead88da",
+    "path": "hint-swe-bench-verified-32dead88da"
+   },
+   {
+    "name": "orig-swe-bench-verified-ee9ad6ba10",
+    "path": "orig-swe-bench-verified-ee9ad6ba10"
+   },
+   {
+    "name": "hint-swe-bench-verified-ee9ad6ba10",
+    "path": "hint-swe-bench-verified-ee9ad6ba10"
+   },
+   {
+    "name": "orig-swe-bench-verified-ec4f9b9ba5",
+    "path": "orig-swe-bench-verified-ec4f9b9ba5"
+   },
+   {
+    "name": "hint-swe-bench-verified-ec4f9b9ba5",
+    "path": "hint-swe-bench-verified-ec4f9b9ba5"
+   },
+   {
+    "name": "orig-swe-bench-verified-d75d770163",
+    "path": "orig-swe-bench-verified-d75d770163"
+   },
+   {
+    "name": "hint-swe-bench-verified-d75d770163",
+    "path": "hint-swe-bench-verified-d75d770163"
+   },
+   {
+    "name": "orig-swe-bench-verified-2363ff2330",
+    "path": "orig-swe-bench-verified-2363ff2330"
+   },
+   {
+    "name": "orig-swe-bench-verified-22e2d99e0d",
+    "path": "orig-swe-bench-verified-22e2d99e0d"
+   },
+   {
+    "name": "hint-swe-bench-verified-22e2d99e0d",
+    "path": "hint-swe-bench-verified-22e2d99e0d"
+   },
+   {
+    "name": "orig-swe-bench-verified-e0c53345c3",
+    "path": "orig-swe-bench-verified-e0c53345c3"
+   },
+   {
+    "name": "hint-swe-bench-verified-e0c53345c3",
+    "path": "hint-swe-bench-verified-e0c53345c3"
+   },
+   {
+    "name": "orig-swe-bench-verified-c52843bf73",
+    "path": "orig-swe-bench-verified-c52843bf73"
+   },
+   {
+    "name": "orig-swe-bench-verified-5c65ac671b",
+    "path": "orig-swe-bench-verified-5c65ac671b"
+   },
+   {
+    "name": "hint-swe-bench-verified-5c65ac671b",
+    "path": "hint-swe-bench-verified-5c65ac671b"
+   },
+   {
+    "name": "orig-swe-bench-verified-98138a244f",
+    "path": "orig-swe-bench-verified-98138a244f"
+   },
+   {
+    "name": "orig-swe-bench-verified-4d0f2944ce",
+    "path": "orig-swe-bench-verified-4d0f2944ce"
+   },
+   {
+    "name": "orig-swe-bench-verified-ec2b4392a2",
+    "path": "orig-swe-bench-verified-ec2b4392a2"
+   },
+   {
+    "name": "hint-swe-bench-verified-ec2b4392a2",
+    "path": "hint-swe-bench-verified-ec2b4392a2"
+   },
+   {
+    "name": "orig-swe-bench-verified-91c2848a9b",
+    "path": "orig-swe-bench-verified-91c2848a9b"
+   },
+   {
+    "name": "hint-swe-bench-verified-91c2848a9b",
+    "path": "hint-swe-bench-verified-91c2848a9b"
+   },
+   {
+    "name": "orig-swe-bench-verified-783bd59c45",
+    "path": "orig-swe-bench-verified-783bd59c45"
+   },
+   {
+    "name": "orig-swe-bench-verified-786480af57",
+    "path": "orig-swe-bench-verified-786480af57"
+   },
+   {
+    "name": "hint-swe-bench-verified-786480af57",
+    "path": "hint-swe-bench-verified-786480af57"
+   },
+   {
+    "name": "orig-swe-bench-verified-8a26c6d2b5",
+    "path": "orig-swe-bench-verified-8a26c6d2b5"
+   },
+   {
+    "name": "hint-swe-bench-verified-8a26c6d2b5",
+    "path": "hint-swe-bench-verified-8a26c6d2b5"
+   },
+   {
+    "name": "orig-swe-bench-verified-e98390f0c1",
+    "path": "orig-swe-bench-verified-e98390f0c1"
+   },
+   {
+    "name": "hint-swe-bench-verified-e98390f0c1",
+    "path": "hint-swe-bench-verified-e98390f0c1"
+   },
+   {
+    "name": "orig-swe-bench-verified-3c86001300",
+    "path": "orig-swe-bench-verified-3c86001300"
+   },
+   {
+    "name": "hint-swe-bench-verified-3c86001300",
+    "path": "hint-swe-bench-verified-3c86001300"
+   },
+   {
+    "name": "orig-swe-bench-verified-80316ff5f9",
+    "path": "orig-swe-bench-verified-80316ff5f9"
+   },
+   {
+    "name": "hint-swe-bench-verified-80316ff5f9",
+    "path": "hint-swe-bench-verified-80316ff5f9"
+   },
+   {
+    "name": "orig-swe-bench-verified-3eb86fbf89",
+    "path": "orig-swe-bench-verified-3eb86fbf89"
+   },
+   {
+    "name": "hint-swe-bench-verified-3eb86fbf89",
+    "path": "hint-swe-bench-verified-3eb86fbf89"
+   },
+   {
+    "name": "orig-swe-bench-verified-1549949e38",
+    "path": "orig-swe-bench-verified-1549949e38"
+   },
+   {
+    "name": "orig-swe-bench-verified-db4807e5e6",
+    "path": "orig-swe-bench-verified-db4807e5e6"
+   },
+   {
+    "name": "orig-swe-bench-verified-9c2db1380c",
+    "path": "orig-swe-bench-verified-9c2db1380c"
+   },
+   {
+    "name": "orig-swe-bench-verified-dc7c106330",
+    "path": "orig-swe-bench-verified-dc7c106330"
+   },
+   {
+    "name": "hint-swe-bench-verified-dc7c106330",
+    "path": "hint-swe-bench-verified-dc7c106330"
+   },
+   {
+    "name": "orig-swe-bench-verified-36af3e5527",
+    "path": "orig-swe-bench-verified-36af3e5527"
+   },
+   {
+    "name": "hint-swe-bench-verified-36af3e5527",
+    "path": "hint-swe-bench-verified-36af3e5527"
+   },
+   {
+    "name": "orig-swe-bench-verified-e972813bad",
+    "path": "orig-swe-bench-verified-e972813bad"
+   },
+   {
+    "name": "hint-swe-bench-verified-e972813bad",
+    "path": "hint-swe-bench-verified-e972813bad"
+   },
+   {
+    "name": "orig-swe-bench-verified-b599c941ca",
+    "path": "orig-swe-bench-verified-b599c941ca"
+   },
+   {
+    "name": "orig-swe-bench-verified-40c9f863bd",
+    "path": "orig-swe-bench-verified-40c9f863bd"
+   },
+   {
+    "name": "hint-swe-bench-verified-40c9f863bd",
+    "path": "hint-swe-bench-verified-40c9f863bd"
+   },
+   {
+    "name": "orig-swe-bench-verified-7a302b29a4",
+    "path": "orig-swe-bench-verified-7a302b29a4"
+   },
+   {
+    "name": "hint-swe-bench-verified-7a302b29a4",
+    "path": "hint-swe-bench-verified-7a302b29a4"
+   },
+   {
+    "name": "orig-swe-bench-verified-d40fbb944a",
+    "path": "orig-swe-bench-verified-d40fbb944a"
+   },
+   {
+    "name": "orig-swe-bench-verified-ac5e0bbaa4",
+    "path": "orig-swe-bench-verified-ac5e0bbaa4"
+   },
+   {
+    "name": "hint-swe-bench-verified-ac5e0bbaa4",
+    "path": "hint-swe-bench-verified-ac5e0bbaa4"
+   },
+   {
+    "name": "orig-swe-bench-verified-0110389a0a",
+    "path": "orig-swe-bench-verified-0110389a0a"
+   },
+   {
+    "name": "orig-swe-bench-verified-6fd1a12cc1",
+    "path": "orig-swe-bench-verified-6fd1a12cc1"
+   },
+   {
+    "name": "hint-swe-bench-verified-6fd1a12cc1",
+    "path": "hint-swe-bench-verified-6fd1a12cc1"
+   },
+   {
+    "name": "orig-swe-bench-verified-f162ac5a01",
+    "path": "orig-swe-bench-verified-f162ac5a01"
+   },
+   {
+    "name": "orig-swe-bench-verified-383eaba770",
+    "path": "orig-swe-bench-verified-383eaba770"
+   },
+   {
+    "name": "hint-swe-bench-verified-383eaba770",
+    "path": "hint-swe-bench-verified-383eaba770"
+   },
+   {
+    "name": "orig-swe-bench-verified-d095c1dc1c",
+    "path": "orig-swe-bench-verified-d095c1dc1c"
+   },
+   {
+    "name": "hint-swe-bench-verified-d095c1dc1c",
+    "path": "hint-swe-bench-verified-d095c1dc1c"
+   },
+   {
+    "name": "orig-swe-bench-verified-3b2f395510",
+    "path": "orig-swe-bench-verified-3b2f395510"
+   },
+   {
+    "name": "hint-swe-bench-verified-3b2f395510",
+    "path": "hint-swe-bench-verified-3b2f395510"
+   },
+   {
+    "name": "orig-swe-bench-verified-3d39b033a7",
+    "path": "orig-swe-bench-verified-3d39b033a7"
+   },
+   {
+    "name": "orig-swe-bench-verified-c7b1d5127d",
+    "path": "orig-swe-bench-verified-c7b1d5127d"
+   },
+   {
+    "name": "hint-swe-bench-verified-c7b1d5127d",
+    "path": "hint-swe-bench-verified-c7b1d5127d"
+   },
+   {
+    "name": "orig-swe-bench-verified-74b78a3c47",
+    "path": "orig-swe-bench-verified-74b78a3c47"
+   },
+   {
+    "name": "hint-swe-bench-verified-74b78a3c47",
+    "path": "hint-swe-bench-verified-74b78a3c47"
+   },
+   {
+    "name": "orig-swe-bench-verified-fd2ce96b3b",
+    "path": "orig-swe-bench-verified-fd2ce96b3b"
+   },
+   {
+    "name": "orig-swe-bench-verified-2ee33733f2",
+    "path": "orig-swe-bench-verified-2ee33733f2"
+   },
+   {
+    "name": "hint-swe-bench-verified-2ee33733f2",
+    "path": "hint-swe-bench-verified-2ee33733f2"
+   },
+   {
+    "name": "orig-swe-bench-verified-95bd616525",
+    "path": "orig-swe-bench-verified-95bd616525"
+   },
+   {
+    "name": "orig-swe-bench-verified-3345a5a282",
+    "path": "orig-swe-bench-verified-3345a5a282"
+   },
+   {
+    "name": "hint-swe-bench-verified-3345a5a282",
+    "path": "hint-swe-bench-verified-3345a5a282"
+   },
+   {
+    "name": "orig-swe-bench-verified-ab37cb5123",
+    "path": "orig-swe-bench-verified-ab37cb5123"
+   },
+   {
+    "name": "orig-swe-bench-verified-116c54cb0f",
+    "path": "orig-swe-bench-verified-116c54cb0f"
+   },
+   {
+    "name": "hint-swe-bench-verified-116c54cb0f",
+    "path": "hint-swe-bench-verified-116c54cb0f"
+   },
+   {
+    "name": "orig-swe-bench-verified-7b6b3d1a9f",
+    "path": "orig-swe-bench-verified-7b6b3d1a9f"
+   },
+   {
+    "name": "hint-swe-bench-verified-7b6b3d1a9f",
+    "path": "hint-swe-bench-verified-7b6b3d1a9f"
+   },
+   {
+    "name": "orig-swe-bench-verified-450fcd2234",
+    "path": "orig-swe-bench-verified-450fcd2234"
+   },
+   {
+    "name": "orig-swe-bench-verified-4e0ec6d31b",
+    "path": "orig-swe-bench-verified-4e0ec6d31b"
+   },
+   {
+    "name": "hint-swe-bench-verified-4e0ec6d31b",
+    "path": "hint-swe-bench-verified-4e0ec6d31b"
+   },
+   {
+    "name": "orig-swe-bench-verified-4025acc2de",
+    "path": "orig-swe-bench-verified-4025acc2de"
+   },
+   {
+    "name": "hint-swe-bench-verified-4025acc2de",
+    "path": "hint-swe-bench-verified-4025acc2de"
+   },
+   {
+    "name": "orig-swe-bench-verified-be08ef8fb6",
+    "path": "orig-swe-bench-verified-be08ef8fb6"
+   },
+   {
+    "name": "hint-swe-bench-verified-be08ef8fb6",
+    "path": "hint-swe-bench-verified-be08ef8fb6"
+   },
+   {
+    "name": "orig-swe-bench-verified-e514a4260e",
+    "path": "orig-swe-bench-verified-e514a4260e"
+   },
+   {
+    "name": "hint-swe-bench-verified-e514a4260e",
+    "path": "hint-swe-bench-verified-e514a4260e"
+   },
+   {
+    "name": "orig-swe-bench-verified-c2df4dd902",
+    "path": "orig-swe-bench-verified-c2df4dd902"
+   },
+   {
+    "name": "hint-swe-bench-verified-c2df4dd902",
+    "path": "hint-swe-bench-verified-c2df4dd902"
+   },
+   {
+    "name": "orig-swe-bench-verified-5effed85d4",
+    "path": "orig-swe-bench-verified-5effed85d4"
+   },
+   {
+    "name": "orig-swe-bench-verified-e8bb9d1edf",
+    "path": "orig-swe-bench-verified-e8bb9d1edf"
+   },
+   {
+    "name": "hint-swe-bench-verified-e8bb9d1edf",
+    "path": "hint-swe-bench-verified-e8bb9d1edf"
+   },
+   {
+    "name": "orig-swe-bench-verified-b5abe612f5",
+    "path": "orig-swe-bench-verified-b5abe612f5"
+   },
+   {
+    "name": "orig-swe-bench-verified-99f55f667c",
+    "path": "orig-swe-bench-verified-99f55f667c"
+   },
+   {
+    "name": "orig-swe-bench-verified-1ba078a8db",
+    "path": "orig-swe-bench-verified-1ba078a8db"
+   },
+   {
+    "name": "orig-swe-bench-verified-e8eb86aabf",
+    "path": "orig-swe-bench-verified-e8eb86aabf"
+   },
+   {
+    "name": "hint-swe-bench-verified-e8eb86aabf",
+    "path": "hint-swe-bench-verified-e8eb86aabf"
+   },
+   {
+    "name": "orig-swe-bench-verified-58f29f4d98",
+    "path": "orig-swe-bench-verified-58f29f4d98"
+   },
+   {
+    "name": "hint-swe-bench-verified-58f29f4d98",
+    "path": "hint-swe-bench-verified-58f29f4d98"
+   },
+   {
+    "name": "orig-swe-bench-verified-c8bbeb732b",
+    "path": "orig-swe-bench-verified-c8bbeb732b"
+   },
+   {
+    "name": "hint-swe-bench-verified-c8bbeb732b",
+    "path": "hint-swe-bench-verified-c8bbeb732b"
+   },
+   {
+    "name": "orig-swe-bench-verified-0d6e2fe2cc",
+    "path": "orig-swe-bench-verified-0d6e2fe2cc"
+   },
+   {
+    "name": "hint-swe-bench-verified-0d6e2fe2cc",
+    "path": "hint-swe-bench-verified-0d6e2fe2cc"
+   },
+   {
+    "name": "orig-swe-bench-verified-76bc918ea2",
+    "path": "orig-swe-bench-verified-76bc918ea2"
+   },
+   {
+    "name": "orig-swe-bench-verified-a607bfe2f6",
+    "path": "orig-swe-bench-verified-a607bfe2f6"
+   },
+   {
+    "name": "hint-swe-bench-verified-a607bfe2f6",
+    "path": "hint-swe-bench-verified-a607bfe2f6"
+   },
+   {
+    "name": "orig-swe-bench-verified-d59acd120e",
+    "path": "orig-swe-bench-verified-d59acd120e"
+   },
+   {
+    "name": "hint-swe-bench-verified-d59acd120e",
+    "path": "hint-swe-bench-verified-d59acd120e"
+   },
+   {
+    "name": "orig-swe-bench-verified-5311bb8d36",
+    "path": "orig-swe-bench-verified-5311bb8d36"
+   },
+   {
+    "name": "hint-swe-bench-verified-5311bb8d36",
+    "path": "hint-swe-bench-verified-5311bb8d36"
+   },
+   {
+    "name": "orig-swe-bench-verified-d0ae3e281c",
+    "path": "orig-swe-bench-verified-d0ae3e281c"
+   },
+   {
+    "name": "hint-swe-bench-verified-d0ae3e281c",
+    "path": "hint-swe-bench-verified-d0ae3e281c"
+   },
+   {
+    "name": "orig-swe-bench-verified-36fceecd1c",
+    "path": "orig-swe-bench-verified-36fceecd1c"
+   },
+   {
+    "name": "hint-swe-bench-verified-36fceecd1c",
+    "path": "hint-swe-bench-verified-36fceecd1c"
+   },
+   {
+    "name": "orig-swe-bench-verified-1299d55641",
+    "path": "orig-swe-bench-verified-1299d55641"
+   },
+   {
+    "name": "orig-swe-bench-verified-4fab5cb63a",
+    "path": "orig-swe-bench-verified-4fab5cb63a"
+   },
+   {
+    "name": "hint-swe-bench-verified-4fab5cb63a",
+    "path": "hint-swe-bench-verified-4fab5cb63a"
+   },
+   {
+    "name": "orig-swe-bench-verified-721a16b4da",
+    "path": "orig-swe-bench-verified-721a16b4da"
+   },
+   {
+    "name": "hint-swe-bench-verified-721a16b4da",
+    "path": "hint-swe-bench-verified-721a16b4da"
+   },
+   {
+    "name": "orig-swe-bench-verified-484dea107e",
+    "path": "orig-swe-bench-verified-484dea107e"
+   },
+   {
+    "name": "hint-swe-bench-verified-484dea107e",
+    "path": "hint-swe-bench-verified-484dea107e"
+   },
+   {
+    "name": "orig-swe-bench-verified-a1f4ae729d",
+    "path": "orig-swe-bench-verified-a1f4ae729d"
+   },
+   {
+    "name": "hint-swe-bench-verified-a1f4ae729d",
+    "path": "hint-swe-bench-verified-a1f4ae729d"
+   },
+   {
+    "name": "orig-swe-bench-verified-4145d73ae2",
+    "path": "orig-swe-bench-verified-4145d73ae2"
+   },
+   {
+    "name": "hint-swe-bench-verified-4145d73ae2",
+    "path": "hint-swe-bench-verified-4145d73ae2"
+   },
+   {
+    "name": "orig-swe-bench-verified-869ed4f5f4",
+    "path": "orig-swe-bench-verified-869ed4f5f4"
+   },
+   {
+    "name": "hint-swe-bench-verified-869ed4f5f4",
+    "path": "hint-swe-bench-verified-869ed4f5f4"
+   },
+   {
+    "name": "orig-swe-bench-verified-927076018b",
+    "path": "orig-swe-bench-verified-927076018b"
+   },
+   {
+    "name": "hint-swe-bench-verified-927076018b",
+    "path": "hint-swe-bench-verified-927076018b"
+   },
+   {
+    "name": "orig-swe-bench-verified-d9fa7c9745",
+    "path": "orig-swe-bench-verified-d9fa7c9745"
+   },
+   {
+    "name": "hint-swe-bench-verified-d9fa7c9745",
+    "path": "hint-swe-bench-verified-d9fa7c9745"
+   },
+   {
+    "name": "orig-swe-bench-verified-2bbaae5d08",
+    "path": "orig-swe-bench-verified-2bbaae5d08"
+   },
+   {
+    "name": "orig-swe-bench-verified-c1d957d8e9",
+    "path": "orig-swe-bench-verified-c1d957d8e9"
+   },
+   {
+    "name": "hint-swe-bench-verified-c1d957d8e9",
+    "path": "hint-swe-bench-verified-c1d957d8e9"
+   },
+   {
+    "name": "orig-swe-bench-verified-ac3ce6342b",
+    "path": "orig-swe-bench-verified-ac3ce6342b"
+   },
+   {
+    "name": "orig-swe-bench-verified-3b330130c6",
+    "path": "orig-swe-bench-verified-3b330130c6"
+   },
+   {
+    "name": "hint-swe-bench-verified-3b330130c6",
+    "path": "hint-swe-bench-verified-3b330130c6"
+   },
+   {
+    "name": "orig-swe-bench-verified-aa78ea5c5e",
+    "path": "orig-swe-bench-verified-aa78ea5c5e"
+   },
+   {
+    "name": "orig-swe-bench-verified-822c2fe37f",
+    "path": "orig-swe-bench-verified-822c2fe37f"
+   },
+   {
+    "name": "hint-swe-bench-verified-822c2fe37f",
+    "path": "hint-swe-bench-verified-822c2fe37f"
+   },
+   {
+    "name": "orig-swe-bench-verified-dbbbc570b9",
+    "path": "orig-swe-bench-verified-dbbbc570b9"
+   },
+   {
+    "name": "orig-swe-bench-verified-5f4f6d861a",
+    "path": "orig-swe-bench-verified-5f4f6d861a"
+   },
+   {
+    "name": "hint-swe-bench-verified-5f4f6d861a",
+    "path": "hint-swe-bench-verified-5f4f6d861a"
+   },
+   {
+    "name": "orig-swe-bench-verified-b0b0bb470e",
+    "path": "orig-swe-bench-verified-b0b0bb470e"
+   },
+   {
+    "name": "orig-swe-bench-verified-4e22594aa7",
+    "path": "orig-swe-bench-verified-4e22594aa7"
+   },
+   {
+    "name": "hint-swe-bench-verified-4e22594aa7",
+    "path": "hint-swe-bench-verified-4e22594aa7"
+   },
+   {
+    "name": "orig-swe-bench-verified-6c5e8c8ef1",
+    "path": "orig-swe-bench-verified-6c5e8c8ef1"
+   },
+   {
+    "name": "orig-swe-bench-verified-0c34bcad95",
+    "path": "orig-swe-bench-verified-0c34bcad95"
+   },
+   {
+    "name": "orig-swe-bench-verified-e696825239",
+    "path": "orig-swe-bench-verified-e696825239"
+   },
+   {
+    "name": "hint-swe-bench-verified-e696825239",
+    "path": "hint-swe-bench-verified-e696825239"
+   },
+   {
+    "name": "orig-swe-bench-verified-bf881f2313",
+    "path": "orig-swe-bench-verified-bf881f2313"
+   },
+   {
+    "name": "hint-swe-bench-verified-bf881f2313",
+    "path": "hint-swe-bench-verified-bf881f2313"
+   },
+   {
+    "name": "orig-swe-bench-verified-41200bd5e5",
+    "path": "orig-swe-bench-verified-41200bd5e5"
+   },
+   {
+    "name": "hint-swe-bench-verified-41200bd5e5",
+    "path": "hint-swe-bench-verified-41200bd5e5"
+   },
+   {
+    "name": "orig-swe-bench-verified-a92d777df5",
+    "path": "orig-swe-bench-verified-a92d777df5"
+   },
+   {
+    "name": "orig-swe-bench-verified-7ef8c46c75",
+    "path": "orig-swe-bench-verified-7ef8c46c75"
+   },
+   {
+    "name": "hint-swe-bench-verified-7ef8c46c75",
+    "path": "hint-swe-bench-verified-7ef8c46c75"
+   },
+   {
+    "name": "orig-swe-bench-verified-c5f33928d1",
+    "path": "orig-swe-bench-verified-c5f33928d1"
+   },
+   {
+    "name": "hint-swe-bench-verified-c5f33928d1",
+    "path": "hint-swe-bench-verified-c5f33928d1"
+   },
+   {
+    "name": "orig-swe-bench-verified-5a1722e5e6",
+    "path": "orig-swe-bench-verified-5a1722e5e6"
+   },
+   {
+    "name": "hint-swe-bench-verified-5a1722e5e6",
+    "path": "hint-swe-bench-verified-5a1722e5e6"
+   },
+   {
+    "name": "orig-swe-bench-verified-4d49ae4d42",
+    "path": "orig-swe-bench-verified-4d49ae4d42"
+   },
+   {
+    "name": "orig-swe-bench-verified-0ea6d0d288",
+    "path": "orig-swe-bench-verified-0ea6d0d288"
+   },
+   {
+    "name": "hint-swe-bench-verified-0ea6d0d288",
+    "path": "hint-swe-bench-verified-0ea6d0d288"
+   },
+   {
+    "name": "orig-swe-bench-verified-515785e909",
+    "path": "orig-swe-bench-verified-515785e909"
+   },
+   {
+    "name": "hint-swe-bench-verified-515785e909",
+    "path": "hint-swe-bench-verified-515785e909"
+   },
+   {
+    "name": "orig-swe-bench-verified-93193f16a8",
+    "path": "orig-swe-bench-verified-93193f16a8"
+   },
+   {
+    "name": "hint-swe-bench-verified-93193f16a8",
+    "path": "hint-swe-bench-verified-93193f16a8"
+   },
+   {
+    "name": "orig-swe-bench-verified-eb9dc008db",
+    "path": "orig-swe-bench-verified-eb9dc008db"
+   },
+   {
+    "name": "hint-swe-bench-verified-eb9dc008db",
+    "path": "hint-swe-bench-verified-eb9dc008db"
+   },
+   {
+    "name": "orig-swe-bench-verified-3ddbc04f81",
+    "path": "orig-swe-bench-verified-3ddbc04f81"
+   },
+   {
+    "name": "orig-swe-bench-verified-51a40f0564",
+    "path": "orig-swe-bench-verified-51a40f0564"
+   },
+   {
+    "name": "hint-swe-bench-verified-51a40f0564",
+    "path": "hint-swe-bench-verified-51a40f0564"
+   },
+   {
+    "name": "orig-swe-bench-verified-756803a190",
+    "path": "orig-swe-bench-verified-756803a190"
+   },
+   {
+    "name": "hint-swe-bench-verified-756803a190",
+    "path": "hint-swe-bench-verified-756803a190"
+   },
+   {
+    "name": "orig-swe-bench-verified-85b4edc0fb",
+    "path": "orig-swe-bench-verified-85b4edc0fb"
+   },
+   {
+    "name": "hint-swe-bench-verified-85b4edc0fb",
+    "path": "hint-swe-bench-verified-85b4edc0fb"
+   },
+   {
+    "name": "orig-swe-bench-verified-c29a14773c",
+    "path": "orig-swe-bench-verified-c29a14773c"
+   },
+   {
+    "name": "orig-swe-bench-verified-7aa128893e",
+    "path": "orig-swe-bench-verified-7aa128893e"
+   },
+   {
+    "name": "hint-swe-bench-verified-7aa128893e",
+    "path": "hint-swe-bench-verified-7aa128893e"
+   },
+   {
+    "name": "orig-swe-bench-verified-f14b80f569",
+    "path": "orig-swe-bench-verified-f14b80f569"
+   },
+   {
+    "name": "orig-swe-bench-verified-79d292f9a6",
+    "path": "orig-swe-bench-verified-79d292f9a6"
+   },
+   {
+    "name": "orig-swe-bench-verified-0f9f5b7350",
+    "path": "orig-swe-bench-verified-0f9f5b7350"
+   },
+   {
+    "name": "hint-swe-bench-verified-0f9f5b7350",
+    "path": "hint-swe-bench-verified-0f9f5b7350"
+   },
+   {
+    "name": "orig-swe-bench-verified-abc474681d",
+    "path": "orig-swe-bench-verified-abc474681d"
+   },
+   {
+    "name": "orig-swe-bench-verified-b95219afc2",
+    "path": "orig-swe-bench-verified-b95219afc2"
+   },
+   {
+    "name": "hint-swe-bench-verified-b95219afc2",
+    "path": "hint-swe-bench-verified-b95219afc2"
+   },
+   {
+    "name": "orig-swe-bench-verified-d4fae43fe1",
+    "path": "orig-swe-bench-verified-d4fae43fe1"
+   },
+   {
+    "name": "hint-swe-bench-verified-d4fae43fe1",
+    "path": "hint-swe-bench-verified-d4fae43fe1"
+   },
+   {
+    "name": "orig-swe-bench-verified-16bb3ad0c1",
+    "path": "orig-swe-bench-verified-16bb3ad0c1"
+   },
+   {
+    "name": "hint-swe-bench-verified-16bb3ad0c1",
+    "path": "hint-swe-bench-verified-16bb3ad0c1"
+   },
+   {
+    "name": "orig-swe-bench-verified-2d1d6364f7",
+    "path": "orig-swe-bench-verified-2d1d6364f7"
+   },
+   {
+    "name": "orig-swe-bench-verified-bd8fdc9fb5",
+    "path": "orig-swe-bench-verified-bd8fdc9fb5"
+   },
+   {
+    "name": "hint-swe-bench-verified-bd8fdc9fb5",
+    "path": "hint-swe-bench-verified-bd8fdc9fb5"
+   },
+   {
+    "name": "orig-swe-bench-verified-e0002fcb72",
+    "path": "orig-swe-bench-verified-e0002fcb72"
+   },
+   {
+    "name": "orig-swe-bench-verified-0586933e59",
+    "path": "orig-swe-bench-verified-0586933e59"
+   },
+   {
+    "name": "orig-swe-bench-verified-86bcd98c58",
+    "path": "orig-swe-bench-verified-86bcd98c58"
+   },
+   {
+    "name": "orig-swe-bench-verified-9b34d71183",
+    "path": "orig-swe-bench-verified-9b34d71183"
+   },
+   {
+    "name": "orig-swe-bench-verified-bb233d5cc8",
+    "path": "orig-swe-bench-verified-bb233d5cc8"
+   },
+   {
+    "name": "orig-swe-bench-verified-4940496155",
+    "path": "orig-swe-bench-verified-4940496155"
+   },
+   {
+    "name": "hint-swe-bench-verified-4940496155",
+    "path": "hint-swe-bench-verified-4940496155"
+   },
+   {
+    "name": "orig-swe-bench-verified-2a6f0eff31",
+    "path": "orig-swe-bench-verified-2a6f0eff31"
+   },
+   {
+    "name": "hint-swe-bench-verified-2a6f0eff31",
+    "path": "hint-swe-bench-verified-2a6f0eff31"
+   },
+   {
+    "name": "orig-swe-bench-verified-ba56e37e66",
+    "path": "orig-swe-bench-verified-ba56e37e66"
+   },
+   {
+    "name": "hint-swe-bench-verified-ba56e37e66",
+    "path": "hint-swe-bench-verified-ba56e37e66"
+   },
+   {
+    "name": "orig-swe-bench-verified-2aec62efe4",
+    "path": "orig-swe-bench-verified-2aec62efe4"
+   },
+   {
+    "name": "hint-swe-bench-verified-2aec62efe4",
+    "path": "hint-swe-bench-verified-2aec62efe4"
+   },
+   {
+    "name": "orig-swe-bench-verified-84c3410314",
+    "path": "orig-swe-bench-verified-84c3410314"
+   },
+   {
+    "name": "hint-swe-bench-verified-84c3410314",
+    "path": "hint-swe-bench-verified-84c3410314"
+   },
+   {
+    "name": "orig-swe-bench-verified-481f177372",
+    "path": "orig-swe-bench-verified-481f177372"
+   },
+   {
+    "name": "hint-swe-bench-verified-481f177372",
+    "path": "hint-swe-bench-verified-481f177372"
+   },
+   {
+    "name": "orig-swe-bench-verified-b1a8c0a372",
+    "path": "orig-swe-bench-verified-b1a8c0a372"
+   },
+   {
+    "name": "hint-swe-bench-verified-b1a8c0a372",
+    "path": "hint-swe-bench-verified-b1a8c0a372"
+   },
+   {
+    "name": "orig-swe-bench-verified-e0479f9ad5",
+    "path": "orig-swe-bench-verified-e0479f9ad5"
+   },
+   {
+    "name": "orig-swe-bench-verified-9e3c6cbdf9",
+    "path": "orig-swe-bench-verified-9e3c6cbdf9"
+   },
+   {
+    "name": "hint-swe-bench-verified-9e3c6cbdf9",
+    "path": "hint-swe-bench-verified-9e3c6cbdf9"
+   },
+   {
+    "name": "orig-swe-bench-verified-6ca77ed7cf",
+    "path": "orig-swe-bench-verified-6ca77ed7cf"
+   },
+   {
+    "name": "hint-swe-bench-verified-6ca77ed7cf",
+    "path": "hint-swe-bench-verified-6ca77ed7cf"
+   },
+   {
+    "name": "orig-swe-bench-verified-e6ebd8a68a",
+    "path": "orig-swe-bench-verified-e6ebd8a68a"
+   },
+   {
+    "name": "hint-swe-bench-verified-e6ebd8a68a",
+    "path": "hint-swe-bench-verified-e6ebd8a68a"
+   },
+   {
+    "name": "orig-swe-bench-verified-77158b3679",
+    "path": "orig-swe-bench-verified-77158b3679"
+   },
+   {
+    "name": "hint-swe-bench-verified-77158b3679",
+    "path": "hint-swe-bench-verified-77158b3679"
+   },
+   {
+    "name": "orig-swe-bench-verified-68e28791cb",
+    "path": "orig-swe-bench-verified-68e28791cb"
+   },
+   {
+    "name": "orig-swe-bench-verified-a139ebcc91",
+    "path": "orig-swe-bench-verified-a139ebcc91"
+   },
+   {
+    "name": "hint-swe-bench-verified-a139ebcc91",
+    "path": "hint-swe-bench-verified-a139ebcc91"
+   },
+   {
+    "name": "orig-swe-bench-verified-7ac6c2e433",
+    "path": "orig-swe-bench-verified-7ac6c2e433"
+   },
+   {
+    "name": "orig-swe-bench-verified-704c208913",
+    "path": "orig-swe-bench-verified-704c208913"
+   },
+   {
+    "name": "hint-swe-bench-verified-704c208913",
+    "path": "hint-swe-bench-verified-704c208913"
+   },
+   {
+    "name": "orig-swe-bench-verified-4a28cce91b",
+    "path": "orig-swe-bench-verified-4a28cce91b"
+   },
+   {
+    "name": "hint-swe-bench-verified-4a28cce91b",
+    "path": "hint-swe-bench-verified-4a28cce91b"
+   },
+   {
+    "name": "orig-swe-bench-verified-a2b9c5a76e",
+    "path": "orig-swe-bench-verified-a2b9c5a76e"
+   },
+   {
+    "name": "orig-swe-bench-verified-f4fb7e1b46",
+    "path": "orig-swe-bench-verified-f4fb7e1b46"
+   },
+   {
+    "name": "hint-swe-bench-verified-f4fb7e1b46",
+    "path": "hint-swe-bench-verified-f4fb7e1b46"
+   },
+   {
+    "name": "orig-swe-bench-verified-e4f0adfb7a",
+    "path": "orig-swe-bench-verified-e4f0adfb7a"
+   },
+   {
+    "name": "hint-swe-bench-verified-e4f0adfb7a",
+    "path": "hint-swe-bench-verified-e4f0adfb7a"
+   },
+   {
+    "name": "orig-swe-bench-verified-10ec3b35ae",
+    "path": "orig-swe-bench-verified-10ec3b35ae"
+   },
+   {
+    "name": "hint-swe-bench-verified-10ec3b35ae",
+    "path": "hint-swe-bench-verified-10ec3b35ae"
+   },
+   {
+    "name": "orig-swe-bench-verified-a69fe71a65",
+    "path": "orig-swe-bench-verified-a69fe71a65"
+   },
+   {
+    "name": "orig-swe-bench-verified-ad2778b730",
+    "path": "orig-swe-bench-verified-ad2778b730"
+   },
+   {
+    "name": "hint-swe-bench-verified-ad2778b730",
+    "path": "hint-swe-bench-verified-ad2778b730"
+   },
+   {
+    "name": "orig-swe-bench-verified-8af70b25bd",
+    "path": "orig-swe-bench-verified-8af70b25bd"
+   },
+   {
+    "name": "hint-swe-bench-verified-8af70b25bd",
+    "path": "hint-swe-bench-verified-8af70b25bd"
+   },
+   {
+    "name": "orig-swe-bench-verified-19dbc4a428",
+    "path": "orig-swe-bench-verified-19dbc4a428"
+   },
+   {
+    "name": "hint-swe-bench-verified-19dbc4a428",
+    "path": "hint-swe-bench-verified-19dbc4a428"
+   },
+   {
+    "name": "orig-swe-bench-verified-bea84049a4",
+    "path": "orig-swe-bench-verified-bea84049a4"
+   },
+   {
+    "name": "hint-swe-bench-verified-bea84049a4",
+    "path": "hint-swe-bench-verified-bea84049a4"
+   },
+   {
+    "name": "orig-swe-bench-verified-07edb9d3c1",
+    "path": "orig-swe-bench-verified-07edb9d3c1"
+   },
+   {
+    "name": "hint-swe-bench-verified-07edb9d3c1",
+    "path": "hint-swe-bench-verified-07edb9d3c1"
+   },
+   {
+    "name": "orig-swe-bench-verified-12de838192",
+    "path": "orig-swe-bench-verified-12de838192"
+   },
+   {
+    "name": "hint-swe-bench-verified-12de838192",
+    "path": "hint-swe-bench-verified-12de838192"
+   },
+   {
+    "name": "orig-swe-bench-verified-6479599d0b",
+    "path": "orig-swe-bench-verified-6479599d0b"
+   },
+   {
+    "name": "orig-swe-bench-verified-9c5486da8a",
+    "path": "orig-swe-bench-verified-9c5486da8a"
+   },
+   {
+    "name": "hint-swe-bench-verified-9c5486da8a",
+    "path": "hint-swe-bench-verified-9c5486da8a"
+   },
+   {
+    "name": "orig-swe-bench-verified-a74a8cc03d",
+    "path": "orig-swe-bench-verified-a74a8cc03d"
+   },
+   {
+    "name": "hint-swe-bench-verified-a74a8cc03d",
+    "path": "hint-swe-bench-verified-a74a8cc03d"
+   },
+   {
+    "name": "orig-swe-bench-verified-2d9dcdac28",
+    "path": "orig-swe-bench-verified-2d9dcdac28"
+   },
+   {
+    "name": "hint-swe-bench-verified-2d9dcdac28",
+    "path": "hint-swe-bench-verified-2d9dcdac28"
+   },
+   {
+    "name": "orig-swe-bench-verified-a063af1ed0",
+    "path": "orig-swe-bench-verified-a063af1ed0"
+   },
+   {
+    "name": "hint-swe-bench-verified-a063af1ed0",
+    "path": "hint-swe-bench-verified-a063af1ed0"
+   },
+   {
+    "name": "orig-swe-bench-verified-97e817ec5a",
+    "path": "orig-swe-bench-verified-97e817ec5a"
+   },
+   {
+    "name": "orig-swe-bench-verified-9e139b963b",
+    "path": "orig-swe-bench-verified-9e139b963b"
+   },
+   {
+    "name": "hint-swe-bench-verified-9e139b963b",
+    "path": "hint-swe-bench-verified-9e139b963b"
+   },
+   {
+    "name": "orig-swe-bench-verified-05f4288958",
+    "path": "orig-swe-bench-verified-05f4288958"
+   },
+   {
+    "name": "orig-swe-bench-verified-0e085dcab2",
+    "path": "orig-swe-bench-verified-0e085dcab2"
+   },
+   {
+    "name": "orig-swe-bench-verified-96696823f1",
+    "path": "orig-swe-bench-verified-96696823f1"
+   },
+   {
+    "name": "hint-swe-bench-verified-96696823f1",
+    "path": "hint-swe-bench-verified-96696823f1"
+   },
+   {
+    "name": "orig-swe-bench-verified-28c10c92d5",
+    "path": "orig-swe-bench-verified-28c10c92d5"
+   },
+   {
+    "name": "hint-swe-bench-verified-28c10c92d5",
+    "path": "hint-swe-bench-verified-28c10c92d5"
+   },
+   {
+    "name": "orig-swe-bench-verified-4abfb9b194",
+    "path": "orig-swe-bench-verified-4abfb9b194"
+   },
+   {
+    "name": "orig-swe-bench-verified-3ca4462c98",
+    "path": "orig-swe-bench-verified-3ca4462c98"
+   },
+   {
+    "name": "hint-swe-bench-verified-3ca4462c98",
+    "path": "hint-swe-bench-verified-3ca4462c98"
+   },
+   {
+    "name": "orig-swe-bench-verified-9efc393563",
+    "path": "orig-swe-bench-verified-9efc393563"
+   },
+   {
+    "name": "hint-swe-bench-verified-9efc393563",
+    "path": "hint-swe-bench-verified-9efc393563"
+   },
+   {
+    "name": "orig-swe-bench-verified-87aa4f63f5",
+    "path": "orig-swe-bench-verified-87aa4f63f5"
+   },
+   {
+    "name": "orig-swe-bench-verified-aa4a8a8547",
+    "path": "orig-swe-bench-verified-aa4a8a8547"
+   },
+   {
+    "name": "hint-swe-bench-verified-aa4a8a8547",
+    "path": "hint-swe-bench-verified-aa4a8a8547"
+   },
+   {
+    "name": "orig-swe-bench-verified-455b246d73",
+    "path": "orig-swe-bench-verified-455b246d73"
+   },
+   {
+    "name": "orig-swe-bench-verified-f2f3334354",
+    "path": "orig-swe-bench-verified-f2f3334354"
+   },
+   {
+    "name": "hint-swe-bench-verified-f2f3334354",
+    "path": "hint-swe-bench-verified-f2f3334354"
+   },
+   {
+    "name": "orig-swe-bench-verified-96e40b88fa",
+    "path": "orig-swe-bench-verified-96e40b88fa"
+   },
+   {
+    "name": "hint-swe-bench-verified-96e40b88fa",
+    "path": "hint-swe-bench-verified-96e40b88fa"
+   },
+   {
+    "name": "orig-swe-bench-verified-9fb369de7d",
+    "path": "orig-swe-bench-verified-9fb369de7d"
+   },
+   {
+    "name": "orig-swe-bench-verified-f98fa83067",
+    "path": "orig-swe-bench-verified-f98fa83067"
+   },
+   {
+    "name": "hint-swe-bench-verified-f98fa83067",
+    "path": "hint-swe-bench-verified-f98fa83067"
+   },
+   {
+    "name": "orig-swe-bench-verified-e8afc5b611",
+    "path": "orig-swe-bench-verified-e8afc5b611"
+   },
+   {
+    "name": "hint-swe-bench-verified-e8afc5b611",
+    "path": "hint-swe-bench-verified-e8afc5b611"
+   },
+   {
+    "name": "orig-swe-bench-verified-edd87a6ecc",
+    "path": "orig-swe-bench-verified-edd87a6ecc"
+   },
+   {
+    "name": "orig-swe-bench-verified-7b6dcc43e0",
+    "path": "orig-swe-bench-verified-7b6dcc43e0"
+   },
+   {
+    "name": "orig-swe-bench-verified-4855f24730",
+    "path": "orig-swe-bench-verified-4855f24730"
+   },
+   {
+    "name": "orig-swe-bench-verified-c5c785aba1",
+    "path": "orig-swe-bench-verified-c5c785aba1"
+   },
+   {
+    "name": "hint-swe-bench-verified-c5c785aba1",
+    "path": "hint-swe-bench-verified-c5c785aba1"
+   },
+   {
+    "name": "orig-swe-bench-verified-ca52239cba",
+    "path": "orig-swe-bench-verified-ca52239cba"
+   },
+   {
+    "name": "hint-swe-bench-verified-ca52239cba",
+    "path": "hint-swe-bench-verified-ca52239cba"
+   },
+   {
+    "name": "orig-swe-bench-verified-9862ca0a55",
+    "path": "orig-swe-bench-verified-9862ca0a55"
+   },
+   {
+    "name": "hint-swe-bench-verified-9862ca0a55",
+    "path": "hint-swe-bench-verified-9862ca0a55"
+   },
+   {
+    "name": "orig-swe-bench-verified-86fcad4c96",
+    "path": "orig-swe-bench-verified-86fcad4c96"
+   },
+   {
+    "name": "orig-swe-bench-verified-a595bbf08a",
+    "path": "orig-swe-bench-verified-a595bbf08a"
+   },
+   {
+    "name": "hint-swe-bench-verified-a595bbf08a",
+    "path": "hint-swe-bench-verified-a595bbf08a"
+   },
+   {
+    "name": "orig-swe-bench-verified-1a25101166",
+    "path": "orig-swe-bench-verified-1a25101166"
+   },
+   {
+    "name": "orig-swe-bench-verified-ce20c813ac",
+    "path": "orig-swe-bench-verified-ce20c813ac"
+   },
+   {
+    "name": "orig-swe-bench-verified-665f5b613d",
+    "path": "orig-swe-bench-verified-665f5b613d"
+   },
+   {
+    "name": "orig-swe-bench-verified-41033ec5c8",
+    "path": "orig-swe-bench-verified-41033ec5c8"
+   },
+   {
+    "name": "hint-swe-bench-verified-41033ec5c8",
+    "path": "hint-swe-bench-verified-41033ec5c8"
+   },
+   {
+    "name": "orig-swe-bench-verified-0b57ac1f59",
+    "path": "orig-swe-bench-verified-0b57ac1f59"
+   },
+   {
+    "name": "orig-swe-bench-verified-e328c531ac",
+    "path": "orig-swe-bench-verified-e328c531ac"
+   },
+   {
+    "name": "orig-swe-bench-verified-eb4c25abef",
+    "path": "orig-swe-bench-verified-eb4c25abef"
+   },
+   {
+    "name": "hint-swe-bench-verified-eb4c25abef",
+    "path": "hint-swe-bench-verified-eb4c25abef"
+   },
+   {
+    "name": "orig-swe-bench-verified-6c48cd26f3",
+    "path": "orig-swe-bench-verified-6c48cd26f3"
+   },
+   {
+    "name": "hint-swe-bench-verified-6c48cd26f3",
+    "path": "hint-swe-bench-verified-6c48cd26f3"
+   },
+   {
+    "name": "orig-swe-bench-verified-35f8fec329",
+    "path": "orig-swe-bench-verified-35f8fec329"
+   },
+   {
+    "name": "orig-swe-bench-verified-06401b7b5b",
+    "path": "orig-swe-bench-verified-06401b7b5b"
+   },
+   {
+    "name": "orig-swe-bench-verified-b6c3cd9022",
+    "path": "orig-swe-bench-verified-b6c3cd9022"
+   },
+   {
+    "name": "hint-swe-bench-verified-b6c3cd9022",
+    "path": "hint-swe-bench-verified-b6c3cd9022"
+   },
+   {
+    "name": "orig-swe-bench-verified-dfdbfc17ec",
+    "path": "orig-swe-bench-verified-dfdbfc17ec"
+   },
+   {
+    "name": "orig-swe-bench-verified-b1fb945e94",
+    "path": "orig-swe-bench-verified-b1fb945e94"
+   },
+   {
+    "name": "hint-swe-bench-verified-b1fb945e94",
+    "path": "hint-swe-bench-verified-b1fb945e94"
+   },
+   {
+    "name": "orig-swe-bench-verified-016566d910",
+    "path": "orig-swe-bench-verified-016566d910"
+   },
+   {
+    "name": "orig-swe-bench-verified-14a29565ea",
+    "path": "orig-swe-bench-verified-14a29565ea"
+   },
+   {
+    "name": "orig-swe-bench-verified-176a992b0d",
+    "path": "orig-swe-bench-verified-176a992b0d"
+   },
+   {
+    "name": "hint-swe-bench-verified-176a992b0d",
+    "path": "hint-swe-bench-verified-176a992b0d"
+   },
+   {
+    "name": "orig-swe-bench-verified-00d509ec7b",
+    "path": "orig-swe-bench-verified-00d509ec7b"
+   },
+   {
+    "name": "orig-swe-bench-verified-7c6420003a",
+    "path": "orig-swe-bench-verified-7c6420003a"
+   },
+   {
+    "name": "hint-swe-bench-verified-7c6420003a",
+    "path": "hint-swe-bench-verified-7c6420003a"
+   },
+   {
+    "name": "orig-swe-bench-verified-f27e0ae586",
+    "path": "orig-swe-bench-verified-f27e0ae586"
+   },
+   {
+    "name": "orig-swe-bench-verified-56bd537fbb",
+    "path": "orig-swe-bench-verified-56bd537fbb"
+   },
+   {
+    "name": "orig-swe-bench-verified-3d5534f89e",
+    "path": "orig-swe-bench-verified-3d5534f89e"
+   },
+   {
+    "name": "orig-swe-bench-verified-26e71390e7",
+    "path": "orig-swe-bench-verified-26e71390e7"
+   },
+   {
+    "name": "hint-swe-bench-verified-26e71390e7",
+    "path": "hint-swe-bench-verified-26e71390e7"
+   },
+   {
+    "name": "orig-swe-bench-verified-2b1caeb1ae",
+    "path": "orig-swe-bench-verified-2b1caeb1ae"
+   },
+   {
+    "name": "hint-swe-bench-verified-2b1caeb1ae",
+    "path": "hint-swe-bench-verified-2b1caeb1ae"
+   },
+   {
+    "name": "orig-swe-bench-verified-7748cd3ddd",
+    "path": "orig-swe-bench-verified-7748cd3ddd"
+   },
+   {
+    "name": "hint-swe-bench-verified-7748cd3ddd",
+    "path": "hint-swe-bench-verified-7748cd3ddd"
+   },
+   {
+    "name": "orig-swe-bench-verified-cdad48241a",
+    "path": "orig-swe-bench-verified-cdad48241a"
+   },
+   {
+    "name": "hint-swe-bench-verified-cdad48241a",
+    "path": "hint-swe-bench-verified-cdad48241a"
+   },
+   {
+    "name": "orig-swe-bench-verified-52ae5c03cd",
+    "path": "orig-swe-bench-verified-52ae5c03cd"
+   },
+   {
+    "name": "orig-swe-bench-verified-3f218dd0d7",
+    "path": "orig-swe-bench-verified-3f218dd0d7"
+   },
+   {
+    "name": "orig-swe-bench-verified-8b274e4756",
+    "path": "orig-swe-bench-verified-8b274e4756"
+   },
+   {
+    "name": "hint-swe-bench-verified-8b274e4756",
+    "path": "hint-swe-bench-verified-8b274e4756"
+   },
+   {
+    "name": "orig-swe-bench-verified-ef9b8a971f",
+    "path": "orig-swe-bench-verified-ef9b8a971f"
+   },
+   {
+    "name": "orig-swe-bench-verified-d5e00ed955",
+    "path": "orig-swe-bench-verified-d5e00ed955"
+   },
+   {
+    "name": "hint-swe-bench-verified-d5e00ed955",
+    "path": "hint-swe-bench-verified-d5e00ed955"
+   },
+   {
+    "name": "orig-swe-bench-verified-fae037f33e",
+    "path": "orig-swe-bench-verified-fae037f33e"
+   },
+   {
+    "name": "hint-swe-bench-verified-fae037f33e",
+    "path": "hint-swe-bench-verified-fae037f33e"
+   },
+   {
+    "name": "orig-swe-bench-verified-3d6a7b1c28",
+    "path": "orig-swe-bench-verified-3d6a7b1c28"
+   },
+   {
+    "name": "hint-swe-bench-verified-3d6a7b1c28",
+    "path": "hint-swe-bench-verified-3d6a7b1c28"
+   },
+   {
+    "name": "orig-swe-bench-verified-5f3ebeca44",
+    "path": "orig-swe-bench-verified-5f3ebeca44"
+   },
+   {
+    "name": "hint-swe-bench-verified-5f3ebeca44",
+    "path": "hint-swe-bench-verified-5f3ebeca44"
+   },
+   {
+    "name": "orig-swe-bench-verified-67d5b85b8a",
+    "path": "orig-swe-bench-verified-67d5b85b8a"
+   },
+   {
+    "name": "hint-swe-bench-verified-67d5b85b8a",
+    "path": "hint-swe-bench-verified-67d5b85b8a"
+   },
+   {
+    "name": "orig-swe-bench-verified-91149ac78a",
+    "path": "orig-swe-bench-verified-91149ac78a"
+   },
+   {
+    "name": "hint-swe-bench-verified-91149ac78a",
+    "path": "hint-swe-bench-verified-91149ac78a"
+   },
+   {
+    "name": "orig-swe-bench-verified-fb43e29697",
+    "path": "orig-swe-bench-verified-fb43e29697"
+   },
+   {
+    "name": "orig-swe-bench-verified-baaae7642d",
+    "path": "orig-swe-bench-verified-baaae7642d"
+   },
+   {
+    "name": "hint-swe-bench-verified-baaae7642d",
+    "path": "hint-swe-bench-verified-baaae7642d"
+   },
+   {
+    "name": "orig-swe-bench-verified-6c43aaa303",
+    "path": "orig-swe-bench-verified-6c43aaa303"
+   },
+   {
+    "name": "hint-swe-bench-verified-6c43aaa303",
+    "path": "hint-swe-bench-verified-6c43aaa303"
+   },
+   {
+    "name": "orig-swe-bench-verified-d4108325d9",
+    "path": "orig-swe-bench-verified-d4108325d9"
+   },
+   {
+    "name": "hint-swe-bench-verified-d4108325d9",
+    "path": "hint-swe-bench-verified-d4108325d9"
+   },
+   {
+    "name": "orig-swe-bench-verified-ab7360cba3",
+    "path": "orig-swe-bench-verified-ab7360cba3"
+   },
+   {
+    "name": "hint-swe-bench-verified-ab7360cba3",
+    "path": "hint-swe-bench-verified-ab7360cba3"
+   },
+   {
+    "name": "orig-swe-bench-verified-aeede2153f",
+    "path": "orig-swe-bench-verified-aeede2153f"
+   },
+   {
+    "name": "orig-swe-bench-verified-cc53e52f9e",
+    "path": "orig-swe-bench-verified-cc53e52f9e"
+   },
+   {
+    "name": "orig-swe-bench-verified-19df447fe0",
+    "path": "orig-swe-bench-verified-19df447fe0"
+   },
+   {
+    "name": "orig-swe-bench-pro-4cffc13d4a",
+    "path": "orig-swe-bench-pro-4cffc13d4a"
+   },
+   {
+    "name": "orig-swe-bench-pro-8ed73a7422",
+    "path": "orig-swe-bench-pro-8ed73a7422"
+   },
+   {
+    "name": "orig-swe-bench-pro-8657d0a69e",
+    "path": "orig-swe-bench-pro-8657d0a69e"
+   },
+   {
+    "name": "orig-swe-bench-pro-569a90eff0",
+    "path": "orig-swe-bench-pro-569a90eff0"
+   },
+   {
+    "name": "orig-swe-bench-pro-d0720f8c41",
+    "path": "orig-swe-bench-pro-d0720f8c41"
+   },
+   {
+    "name": "orig-swe-bench-pro-3ba1a369fe",
+    "path": "orig-swe-bench-pro-3ba1a369fe"
+   },
+   {
+    "name": "orig-swe-bench-pro-af38c7b25b",
+    "path": "orig-swe-bench-pro-af38c7b25b"
+   },
+   {
+    "name": "orig-swe-bench-pro-a3c9ab2aab",
+    "path": "orig-swe-bench-pro-a3c9ab2aab"
+   },
+   {
+    "name": "orig-swe-bench-pro-f7b17e0fde",
+    "path": "orig-swe-bench-pro-f7b17e0fde"
+   },
+   {
+    "name": "orig-swe-bench-pro-ebd5bb5833",
+    "path": "orig-swe-bench-pro-ebd5bb5833"
+   },
+   {
+    "name": "orig-swe-bench-pro-e433bdbdd7",
+    "path": "orig-swe-bench-pro-e433bdbdd7"
+   },
+   {
+    "name": "orig-swe-bench-pro-51f2b3cf7c",
+    "path": "orig-swe-bench-pro-51f2b3cf7c"
+   },
+   {
+    "name": "orig-swe-bench-pro-9faead4a8e",
+    "path": "orig-swe-bench-pro-9faead4a8e"
+   },
+   {
+    "name": "orig-swe-bench-pro-d61bed932f",
+    "path": "orig-swe-bench-pro-d61bed932f"
+   },
+   {
+    "name": "orig-swe-bench-pro-caf6d321ad",
+    "path": "orig-swe-bench-pro-caf6d321ad"
+   },
+   {
+    "name": "orig-swe-bench-pro-5876d60452",
+    "path": "orig-swe-bench-pro-5876d60452"
+   },
+   {
+    "name": "orig-swe-bench-pro-d516a8f740",
+    "path": "orig-swe-bench-pro-d516a8f740"
+   },
+   {
+    "name": "orig-swe-bench-pro-387fadd80a",
+    "path": "orig-swe-bench-pro-387fadd80a"
+   },
+   {
+    "name": "orig-swe-bench-pro-caccd437ac",
+    "path": "orig-swe-bench-pro-caccd437ac"
+   },
+   {
+    "name": "orig-swe-bench-pro-89b6d72142",
+    "path": "orig-swe-bench-pro-89b6d72142"
+   },
+   {
+    "name": "orig-swe-bench-pro-087b9a0fd9",
+    "path": "orig-swe-bench-pro-087b9a0fd9"
+   },
+   {
+    "name": "orig-swe-bench-pro-664f010899",
+    "path": "orig-swe-bench-pro-664f010899"
+   },
+   {
+    "name": "orig-swe-bench-pro-e8a6e994e4",
+    "path": "orig-swe-bench-pro-e8a6e994e4"
+   },
+   {
+    "name": "orig-swe-bench-pro-e0a74f12f5",
+    "path": "orig-swe-bench-pro-e0a74f12f5"
+   },
+   {
+    "name": "orig-swe-bench-pro-15182b5ff2",
+    "path": "orig-swe-bench-pro-15182b5ff2"
+   },
+   {
+    "name": "orig-swe-bench-pro-18f3c8d4b5",
+    "path": "orig-swe-bench-pro-18f3c8d4b5"
+   },
+   {
+    "name": "orig-swe-bench-pro-d292ab9ede",
+    "path": "orig-swe-bench-pro-d292ab9ede"
+   },
+   {
+    "name": "orig-swe-bench-pro-d1f572e26b",
+    "path": "orig-swe-bench-pro-d1f572e26b"
+   },
+   {
+    "name": "orig-swe-bench-pro-4e84999a67",
+    "path": "orig-swe-bench-pro-4e84999a67"
+   },
+   {
+    "name": "orig-swe-bench-pro-a69c99f71a",
+    "path": "orig-swe-bench-pro-a69c99f71a"
+   },
+   {
+    "name": "orig-swe-bench-pro-803a49af59",
+    "path": "orig-swe-bench-pro-803a49af59"
+   },
+   {
+    "name": "orig-swe-bench-pro-26723e00cf",
+    "path": "orig-swe-bench-pro-26723e00cf"
+   },
+   {
+    "name": "orig-swe-bench-pro-da8af7360e",
+    "path": "orig-swe-bench-pro-da8af7360e"
+   },
+   {
+    "name": "orig-swe-bench-pro-38c8be2b21",
+    "path": "orig-swe-bench-pro-38c8be2b21"
+   },
+   {
+    "name": "orig-swe-bench-pro-fa974f82ed",
+    "path": "orig-swe-bench-pro-fa974f82ed"
+   },
+   {
+    "name": "orig-swe-bench-pro-1fffaf9bf4",
+    "path": "orig-swe-bench-pro-1fffaf9bf4"
+   },
+   {
+    "name": "orig-swe-bench-pro-4e15e0cfb1",
+    "path": "orig-swe-bench-pro-4e15e0cfb1"
+   },
+   {
+    "name": "orig-swe-bench-pro-9ed272da02",
+    "path": "orig-swe-bench-pro-9ed272da02"
+   },
+   {
+    "name": "orig-swe-bench-pro-c824175b1f",
+    "path": "orig-swe-bench-pro-c824175b1f"
+   },
+   {
+    "name": "orig-swe-bench-pro-d943ac7d19",
+    "path": "orig-swe-bench-pro-d943ac7d19"
+   },
+   {
+    "name": "orig-swe-bench-pro-7fde8f9a10",
+    "path": "orig-swe-bench-pro-7fde8f9a10"
+   },
+   {
+    "name": "orig-swe-bench-pro-db4557088c",
+    "path": "orig-swe-bench-pro-db4557088c"
+   },
+   {
+    "name": "orig-swe-bench-pro-7fcab44f93",
+    "path": "orig-swe-bench-pro-7fcab44f93"
+   },
+   {
+    "name": "orig-swe-bench-pro-cca01cf52a",
+    "path": "orig-swe-bench-pro-cca01cf52a"
+   },
+   {
+    "name": "orig-swe-bench-pro-110774271d",
+    "path": "orig-swe-bench-pro-110774271d"
+   },
+   {
+    "name": "orig-swe-bench-pro-0e3108d6e5",
+    "path": "orig-swe-bench-pro-0e3108d6e5"
+   },
+   {
+    "name": "orig-swe-bench-pro-8817699f65",
+    "path": "orig-swe-bench-pro-8817699f65"
+   },
+   {
+    "name": "orig-swe-bench-pro-447ec6cf17",
+    "path": "orig-swe-bench-pro-447ec6cf17"
+   },
+   {
+    "name": "orig-swe-bench-pro-8bafc742f0",
+    "path": "orig-swe-bench-pro-8bafc742f0"
+   },
+   {
+    "name": "orig-swe-bench-pro-2b97fcca23",
+    "path": "orig-swe-bench-pro-2b97fcca23"
+   },
+   {
+    "name": "orig-swe-bench-pro-bc69c91864",
+    "path": "orig-swe-bench-pro-bc69c91864"
+   },
+   {
+    "name": "orig-swe-bench-pro-68df7000fa",
+    "path": "orig-swe-bench-pro-68df7000fa"
+   },
+   {
+    "name": "orig-swe-bench-pro-fbf25c6bff",
+    "path": "orig-swe-bench-pro-fbf25c6bff"
+   },
+   {
+    "name": "orig-swe-bench-pro-ec3caa9d17",
+    "path": "orig-swe-bench-pro-ec3caa9d17"
+   },
+   {
+    "name": "orig-swe-bench-pro-a6fb097aae",
+    "path": "orig-swe-bench-pro-a6fb097aae"
+   },
+   {
+    "name": "orig-swe-bench-pro-854b5ffc11",
+    "path": "orig-swe-bench-pro-854b5ffc11"
+   },
+   {
+    "name": "orig-swe-bench-pro-e46f04824a",
+    "path": "orig-swe-bench-pro-e46f04824a"
+   },
+   {
+    "name": "orig-swe-bench-pro-9bf332cce8",
+    "path": "orig-swe-bench-pro-9bf332cce8"
+   },
+   {
+    "name": "orig-swe-bench-pro-3732dc2beb",
+    "path": "orig-swe-bench-pro-3732dc2beb"
+   },
+   {
+    "name": "orig-swe-bench-pro-e04ec096f3",
+    "path": "orig-swe-bench-pro-e04ec096f3"
+   },
+   {
+    "name": "orig-swe-bench-pro-02d4a8e000",
+    "path": "orig-swe-bench-pro-02d4a8e000"
+   },
+   {
+    "name": "orig-swe-bench-pro-66f8d980ff",
+    "path": "orig-swe-bench-pro-66f8d980ff"
+   },
+   {
+    "name": "orig-swe-bench-pro-7a5ac3b33c",
+    "path": "orig-swe-bench-pro-7a5ac3b33c"
+   },
+   {
+    "name": "orig-swe-bench-pro-88d28a62d5",
+    "path": "orig-swe-bench-pro-88d28a62d5"
+   },
+   {
+    "name": "orig-swe-bench-pro-4fd9d29579",
+    "path": "orig-swe-bench-pro-4fd9d29579"
+   },
+   {
+    "name": "orig-swe-bench-pro-6060dcee6b",
+    "path": "orig-swe-bench-pro-6060dcee6b"
+   },
+   {
+    "name": "orig-swe-bench-pro-0486bed19b",
+    "path": "orig-swe-bench-pro-0486bed19b"
+   },
+   {
+    "name": "orig-swe-bench-pro-eae2c289bd",
+    "path": "orig-swe-bench-pro-eae2c289bd"
+   },
+   {
+    "name": "orig-swe-bench-pro-833a0d4c64",
+    "path": "orig-swe-bench-pro-833a0d4c64"
+   },
+   {
+    "name": "orig-swe-bench-pro-95be8c1a0c",
+    "path": "orig-swe-bench-pro-95be8c1a0c"
+   },
+   {
+    "name": "orig-swe-bench-pro-c15b9669a6",
+    "path": "orig-swe-bench-pro-c15b9669a6"
+   },
+   {
+    "name": "orig-swe-bench-pro-bb130bed1f",
+    "path": "orig-swe-bench-pro-bb130bed1f"
+   },
+   {
+    "name": "orig-swe-bench-pro-458497d4e2",
+    "path": "orig-swe-bench-pro-458497d4e2"
+   },
+   {
+    "name": "orig-swe-bench-pro-b12b7c658f",
+    "path": "orig-swe-bench-pro-b12b7c658f"
+   },
+   {
+    "name": "orig-swe-bench-pro-e778fe33f6",
+    "path": "orig-swe-bench-pro-e778fe33f6"
+   },
+   {
+    "name": "orig-swe-bench-pro-7edf95fd29",
+    "path": "orig-swe-bench-pro-7edf95fd29"
+   },
+   {
+    "name": "orig-swe-bench-pro-343eddbdc1",
+    "path": "orig-swe-bench-pro-343eddbdc1"
+   },
+   {
+    "name": "orig-swe-bench-pro-5c41ef8fe5",
+    "path": "orig-swe-bench-pro-5c41ef8fe5"
+   },
+   {
+    "name": "orig-swe-bench-pro-658059926c",
+    "path": "orig-swe-bench-pro-658059926c"
+   },
+   {
+    "name": "orig-swe-bench-pro-4f24707e14",
+    "path": "orig-swe-bench-pro-4f24707e14"
+   },
+   {
+    "name": "orig-swe-bench-pro-5275885b40",
+    "path": "orig-swe-bench-pro-5275885b40"
+   },
+   {
+    "name": "orig-swe-bench-pro-7b74f99cfc",
+    "path": "orig-swe-bench-pro-7b74f99cfc"
+   },
+   {
+    "name": "orig-swe-bench-pro-fd39042a71",
+    "path": "orig-swe-bench-pro-fd39042a71"
+   },
+   {
+    "name": "orig-swe-bench-pro-c1a835215c",
+    "path": "orig-swe-bench-pro-c1a835215c"
+   },
+   {
+    "name": "orig-swe-bench-pro-9ecaafdbee",
+    "path": "orig-swe-bench-pro-9ecaafdbee"
+   },
+   {
+    "name": "orig-swe-bench-pro-6d8680508a",
+    "path": "orig-swe-bench-pro-6d8680508a"
+   },
+   {
+    "name": "orig-swe-bench-pro-8277dd1f3d",
+    "path": "orig-swe-bench-pro-8277dd1f3d"
+   },
+   {
+    "name": "orig-swe-bench-pro-2a680790cc",
+    "path": "orig-swe-bench-pro-2a680790cc"
+   },
+   {
+    "name": "orig-swe-bench-pro-5340c7f93d",
+    "path": "orig-swe-bench-pro-5340c7f93d"
+   },
+   {
+    "name": "orig-swe-bench-pro-12fd67dbab",
+    "path": "orig-swe-bench-pro-12fd67dbab"
+   },
+   {
+    "name": "orig-swe-bench-pro-f39c0371f8",
+    "path": "orig-swe-bench-pro-f39c0371f8"
+   },
+   {
+    "name": "orig-swe-bench-pro-64e7d2873e",
+    "path": "orig-swe-bench-pro-64e7d2873e"
+   },
+   {
+    "name": "orig-swe-bench-pro-85bd48d5d4",
+    "path": "orig-swe-bench-pro-85bd48d5d4"
+   },
+   {
+    "name": "orig-swe-bench-pro-cd62e3f3c1",
+    "path": "orig-swe-bench-pro-cd62e3f3c1"
+   },
+   {
+    "name": "orig-swe-bench-pro-81a9507a5f",
+    "path": "orig-swe-bench-pro-81a9507a5f"
+   },
+   {
+    "name": "orig-swe-bench-pro-339450a0ef",
+    "path": "orig-swe-bench-pro-339450a0ef"
+   },
+   {
+    "name": "orig-swe-bench-pro-a233546a61",
+    "path": "orig-swe-bench-pro-a233546a61"
+   },
+   {
+    "name": "orig-swe-bench-pro-f08cfccd27",
+    "path": "orig-swe-bench-pro-f08cfccd27"
+   },
+   {
+    "name": "orig-swe-bench-pro-8711a8620d",
+    "path": "orig-swe-bench-pro-8711a8620d"
+   },
+   {
+    "name": "orig-swe-bench-pro-29a0046d8c",
+    "path": "orig-swe-bench-pro-29a0046d8c"
+   },
+   {
+    "name": "orig-swe-bench-pro-35c5c36922",
+    "path": "orig-swe-bench-pro-35c5c36922"
+   },
+   {
+    "name": "orig-swe-bench-pro-699c71292b",
+    "path": "orig-swe-bench-pro-699c71292b"
+   },
+   {
+    "name": "orig-swe-bench-pro-aaca3a891d",
+    "path": "orig-swe-bench-pro-aaca3a891d"
+   },
+   {
+    "name": "orig-swe-bench-pro-cd0fbe53f1",
+    "path": "orig-swe-bench-pro-cd0fbe53f1"
+   },
+   {
+    "name": "orig-swe-bench-pro-15f0e1a413",
+    "path": "orig-swe-bench-pro-15f0e1a413"
+   },
+   {
+    "name": "orig-swe-bench-pro-df45de71bb",
+    "path": "orig-swe-bench-pro-df45de71bb"
+   },
+   {
+    "name": "orig-swe-bench-pro-e70dbe7073",
+    "path": "orig-swe-bench-pro-e70dbe7073"
+   },
+   {
+    "name": "orig-swe-bench-pro-6eacd7aa8a",
+    "path": "orig-swe-bench-pro-6eacd7aa8a"
+   },
+   {
+    "name": "orig-swe-bench-pro-efd719cd86",
+    "path": "orig-swe-bench-pro-efd719cd86"
+   },
+   {
+    "name": "orig-swe-bench-pro-a0fa464a8c",
+    "path": "orig-swe-bench-pro-a0fa464a8c"
+   },
+   {
+    "name": "orig-swe-bench-pro-a3dcbb7091",
+    "path": "orig-swe-bench-pro-a3dcbb7091"
+   },
+   {
+    "name": "orig-swe-bench-pro-7283a1a455",
+    "path": "orig-swe-bench-pro-7283a1a455"
+   },
+   {
+    "name": "orig-swe-bench-pro-a9707ecd4c",
+    "path": "orig-swe-bench-pro-a9707ecd4c"
+   },
+   {
+    "name": "orig-swe-bench-pro-2ad43bee08",
+    "path": "orig-swe-bench-pro-2ad43bee08"
+   },
+   {
+    "name": "orig-swe-bench-pro-628cfd0881",
+    "path": "orig-swe-bench-pro-628cfd0881"
+   },
+   {
+    "name": "orig-swe-bench-pro-ccd6567a95",
+    "path": "orig-swe-bench-pro-ccd6567a95"
+   },
+   {
+    "name": "orig-swe-bench-pro-f52a80c8cf",
+    "path": "orig-swe-bench-pro-f52a80c8cf"
+   },
+   {
+    "name": "orig-swe-bench-pro-c82f701aae",
+    "path": "orig-swe-bench-pro-c82f701aae"
+   },
+   {
+    "name": "orig-swe-bench-pro-9ea3701ce9",
+    "path": "orig-swe-bench-pro-9ea3701ce9"
+   },
+   {
+    "name": "orig-swe-bench-pro-35746b0417",
+    "path": "orig-swe-bench-pro-35746b0417"
+   },
+   {
+    "name": "orig-swe-bench-pro-03c48774ef",
+    "path": "orig-swe-bench-pro-03c48774ef"
+   },
+   {
+    "name": "orig-swe-bench-pro-9e4f59d66a",
+    "path": "orig-swe-bench-pro-9e4f59d66a"
+   },
+   {
+    "name": "orig-swe-bench-pro-4158e5bbba",
+    "path": "orig-swe-bench-pro-4158e5bbba"
+   },
+   {
+    "name": "orig-swe-bench-pro-cf855808fa",
+    "path": "orig-swe-bench-pro-cf855808fa"
+   },
+   {
+    "name": "orig-swe-bench-pro-3e68a9b420",
+    "path": "orig-swe-bench-pro-3e68a9b420"
+   },
+   {
+    "name": "orig-swe-bench-pro-29955dc06c",
+    "path": "orig-swe-bench-pro-29955dc06c"
+   },
+   {
+    "name": "orig-swe-bench-pro-99922f42a7",
+    "path": "orig-swe-bench-pro-99922f42a7"
+   },
+   {
+    "name": "orig-swe-bench-pro-30cc9c6789",
+    "path": "orig-swe-bench-pro-30cc9c6789"
+   },
+   {
+    "name": "orig-swe-bench-pro-a21058625d",
+    "path": "orig-swe-bench-pro-a21058625d"
+   },
+   {
+    "name": "orig-swe-bench-pro-ae69d77331",
+    "path": "orig-swe-bench-pro-ae69d77331"
+   },
+   {
+    "name": "orig-swe-bench-pro-a38c6ce8f3",
+    "path": "orig-swe-bench-pro-a38c6ce8f3"
+   },
+   {
+    "name": "orig-swe-bench-pro-9bc545906b",
+    "path": "orig-swe-bench-pro-9bc545906b"
+   },
+   {
+    "name": "orig-swe-bench-pro-48252a281e",
+    "path": "orig-swe-bench-pro-48252a281e"
+   },
+   {
+    "name": "orig-swe-bench-pro-e1491875a6",
+    "path": "orig-swe-bench-pro-e1491875a6"
+   },
+   {
+    "name": "orig-swe-bench-pro-61ad405619",
+    "path": "orig-swe-bench-pro-61ad405619"
+   },
+   {
+    "name": "orig-swe-bench-pro-76b7e8765c",
+    "path": "orig-swe-bench-pro-76b7e8765c"
+   },
+   {
+    "name": "orig-swe-bench-pro-2ac7037287",
+    "path": "orig-swe-bench-pro-2ac7037287"
+   },
+   {
+    "name": "orig-swe-bench-pro-8a1a68c161",
+    "path": "orig-swe-bench-pro-8a1a68c161"
+   },
+   {
+    "name": "orig-swe-bench-pro-63459fa048",
+    "path": "orig-swe-bench-pro-63459fa048"
+   },
+   {
+    "name": "orig-swe-bench-pro-e432e4dfb2",
+    "path": "orig-swe-bench-pro-e432e4dfb2"
+   },
+   {
+    "name": "orig-swe-bench-pro-9ece69a009",
+    "path": "orig-swe-bench-pro-9ece69a009"
+   },
+   {
+    "name": "orig-swe-bench-pro-247ba64504",
+    "path": "orig-swe-bench-pro-247ba64504"
+   },
+   {
+    "name": "orig-swe-bench-pro-451e264a55",
+    "path": "orig-swe-bench-pro-451e264a55"
+   },
+   {
+    "name": "orig-swe-bench-pro-dfa2b3fecb",
+    "path": "orig-swe-bench-pro-dfa2b3fecb"
+   },
+   {
+    "name": "orig-swe-bench-pro-e566484747",
+    "path": "orig-swe-bench-pro-e566484747"
+   },
+   {
+    "name": "orig-swe-bench-pro-4ecabfa1f8",
+    "path": "orig-swe-bench-pro-4ecabfa1f8"
+   },
+   {
+    "name": "orig-swe-bench-pro-d0d008e91b",
+    "path": "orig-swe-bench-pro-d0d008e91b"
+   },
+   {
+    "name": "orig-swe-bench-pro-5053fdefbf",
+    "path": "orig-swe-bench-pro-5053fdefbf"
+   },
+   {
+    "name": "orig-swe-bench-pro-e060dc7da5",
+    "path": "orig-swe-bench-pro-e060dc7da5"
+   },
+   {
+    "name": "orig-swe-bench-pro-1fa2250736",
+    "path": "orig-swe-bench-pro-1fa2250736"
+   },
+   {
+    "name": "orig-swe-bench-pro-d703d0fd7a",
+    "path": "orig-swe-bench-pro-d703d0fd7a"
+   },
+   {
+    "name": "orig-swe-bench-pro-b5b51e34d9",
+    "path": "orig-swe-bench-pro-b5b51e34d9"
+   },
+   {
+    "name": "orig-swe-bench-pro-dd4ebadc9b",
+    "path": "orig-swe-bench-pro-dd4ebadc9b"
+   },
+   {
+    "name": "orig-swe-bench-pro-7c2d9c7838",
+    "path": "orig-swe-bench-pro-7c2d9c7838"
+   },
+   {
+    "name": "orig-swe-bench-pro-0044e8f838",
+    "path": "orig-swe-bench-pro-0044e8f838"
+   },
+   {
+    "name": "orig-swe-bench-pro-6fbd8b425c",
+    "path": "orig-swe-bench-pro-6fbd8b425c"
+   },
+   {
+    "name": "orig-swe-bench-pro-cfa3a66d3f",
+    "path": "orig-swe-bench-pro-cfa3a66d3f"
+   },
+   {
+    "name": "orig-swe-bench-pro-f4488dd92a",
+    "path": "orig-swe-bench-pro-f4488dd92a"
+   },
+   {
+    "name": "orig-swe-bench-pro-0d6cb4bf7e",
+    "path": "orig-swe-bench-pro-0d6cb4bf7e"
+   },
+   {
+    "name": "orig-swe-bench-pro-9b498b90b5",
+    "path": "orig-swe-bench-pro-9b498b90b5"
+   },
+   {
+    "name": "orig-swe-bench-pro-1feb7c2520",
+    "path": "orig-swe-bench-pro-1feb7c2520"
+   },
+   {
+    "name": "orig-swe-bench-pro-4030327c2b",
+    "path": "orig-swe-bench-pro-4030327c2b"
+   },
+   {
+    "name": "orig-swe-bench-pro-f3079f4f4f",
+    "path": "orig-swe-bench-pro-f3079f4f4f"
+   },
+   {
+    "name": "orig-swe-bench-pro-2e5fec0533",
+    "path": "orig-swe-bench-pro-2e5fec0533"
+   },
+   {
+    "name": "orig-swe-bench-pro-9292d57ac3",
+    "path": "orig-swe-bench-pro-9292d57ac3"
+   },
+   {
+    "name": "orig-swe-bench-pro-997ebf62e8",
+    "path": "orig-swe-bench-pro-997ebf62e8"
+   },
+   {
+    "name": "orig-swe-bench-pro-1f47bbdfae",
+    "path": "orig-swe-bench-pro-1f47bbdfae"
+   },
+   {
+    "name": "orig-swe-bench-pro-0279aa201e",
+    "path": "orig-swe-bench-pro-0279aa201e"
+   },
+   {
+    "name": "orig-swe-bench-pro-dbb488fff2",
+    "path": "orig-swe-bench-pro-dbb488fff2"
+   },
+   {
+    "name": "orig-swe-bench-pro-b86f474779",
+    "path": "orig-swe-bench-pro-b86f474779"
+   },
+   {
+    "name": "orig-swe-bench-pro-ea252f57c3",
+    "path": "orig-swe-bench-pro-ea252f57c3"
+   },
+   {
+    "name": "orig-swe-bench-pro-58b616cc55",
+    "path": "orig-swe-bench-pro-58b616cc55"
+   },
+   {
+    "name": "orig-swe-bench-pro-0fb8f9fc50",
+    "path": "orig-swe-bench-pro-0fb8f9fc50"
+   },
+   {
+    "name": "orig-swe-bench-pro-bb5f5e67bd",
+    "path": "orig-swe-bench-pro-bb5f5e67bd"
+   },
+   {
+    "name": "orig-swe-bench-pro-ac8461920f",
+    "path": "orig-swe-bench-pro-ac8461920f"
+   },
+   {
+    "name": "orig-swe-bench-pro-d4f9f01e90",
+    "path": "orig-swe-bench-pro-d4f9f01e90"
+   },
+   {
+    "name": "orig-swe-bench-pro-b63363d531",
+    "path": "orig-swe-bench-pro-b63363d531"
+   },
+   {
+    "name": "orig-swe-bench-pro-4d6714a4f1",
+    "path": "orig-swe-bench-pro-4d6714a4f1"
+   },
+   {
+    "name": "orig-swe-bench-pro-a1e8575507",
+    "path": "orig-swe-bench-pro-a1e8575507"
+   },
+   {
+    "name": "orig-swe-bench-pro-8300823164",
+    "path": "orig-swe-bench-pro-8300823164"
+   },
+   {
+    "name": "orig-swe-bench-pro-24372d234c",
+    "path": "orig-swe-bench-pro-24372d234c"
+   },
+   {
+    "name": "orig-swe-bench-pro-6f1ef34aa1",
+    "path": "orig-swe-bench-pro-6f1ef34aa1"
+   },
+   {
+    "name": "orig-swe-bench-pro-b03ef468e5",
+    "path": "orig-swe-bench-pro-b03ef468e5"
+   },
+   {
+    "name": "orig-swe-bench-pro-5c167d9b19",
+    "path": "orig-swe-bench-pro-5c167d9b19"
+   },
+   {
+    "name": "orig-swe-bench-pro-366b02d503",
+    "path": "orig-swe-bench-pro-366b02d503"
+   },
+   {
+    "name": "orig-swe-bench-pro-f7d0e35438",
+    "path": "orig-swe-bench-pro-f7d0e35438"
+   },
+   {
+    "name": "orig-swe-bench-pro-b5babd89a8",
+    "path": "orig-swe-bench-pro-b5babd89a8"
+   },
+   {
+    "name": "orig-swe-bench-pro-92fd288d69",
+    "path": "orig-swe-bench-pro-92fd288d69"
+   },
+   {
+    "name": "orig-swe-bench-pro-674fff2d3c",
+    "path": "orig-swe-bench-pro-674fff2d3c"
+   },
+   {
+    "name": "orig-swe-bench-pro-37461c229e",
+    "path": "orig-swe-bench-pro-37461c229e"
+   },
+   {
+    "name": "orig-swe-bench-pro-44224411fc",
+    "path": "orig-swe-bench-pro-44224411fc"
+   },
+   {
+    "name": "orig-swe-bench-pro-48673f7372",
+    "path": "orig-swe-bench-pro-48673f7372"
+   },
+   {
+    "name": "orig-swe-bench-pro-da3ab2308e",
+    "path": "orig-swe-bench-pro-da3ab2308e"
+   },
+   {
+    "name": "orig-swe-bench-pro-5b624ddeef",
+    "path": "orig-swe-bench-pro-5b624ddeef"
+   },
+   {
+    "name": "orig-swe-bench-pro-ba7daf368d",
+    "path": "orig-swe-bench-pro-ba7daf368d"
+   },
+   {
+    "name": "orig-swe-bench-pro-06a795fbee",
+    "path": "orig-swe-bench-pro-06a795fbee"
+   },
+   {
+    "name": "orig-swe-bench-pro-9a580c6b38",
+    "path": "orig-swe-bench-pro-9a580c6b38"
+   },
+   {
+    "name": "orig-swe-bench-pro-ee9440b599",
+    "path": "orig-swe-bench-pro-ee9440b599"
+   },
+   {
+    "name": "orig-swe-bench-pro-f71d682c59",
+    "path": "orig-swe-bench-pro-f71d682c59"
+   },
+   {
+    "name": "orig-swe-bench-pro-2d2ce73ed6",
+    "path": "orig-swe-bench-pro-2d2ce73ed6"
+   },
+   {
+    "name": "orig-swe-bench-pro-db6881f69b",
+    "path": "orig-swe-bench-pro-db6881f69b"
+   },
+   {
+    "name": "orig-swe-bench-pro-1bb1055e21",
+    "path": "orig-swe-bench-pro-1bb1055e21"
+   },
+   {
+    "name": "orig-swe-bench-pro-bc3e48e5bc",
+    "path": "orig-swe-bench-pro-bc3e48e5bc"
+   },
+   {
+    "name": "orig-swe-bench-pro-99fb61fd7f",
+    "path": "orig-swe-bench-pro-99fb61fd7f"
+   },
+   {
+    "name": "orig-swe-bench-pro-9c0a7b4fca",
+    "path": "orig-swe-bench-pro-9c0a7b4fca"
+   },
+   {
+    "name": "orig-swe-bench-pro-31a905c1ea",
+    "path": "orig-swe-bench-pro-31a905c1ea"
+   },
+   {
+    "name": "orig-swe-bench-pro-62c653826f",
+    "path": "orig-swe-bench-pro-62c653826f"
+   },
+   {
+    "name": "orig-swe-bench-pro-4688a0a322",
+    "path": "orig-swe-bench-pro-4688a0a322"
+   },
+   {
+    "name": "orig-swe-bench-pro-55549a4d17",
+    "path": "orig-swe-bench-pro-55549a4d17"
+   },
+   {
+    "name": "orig-swe-bench-pro-617dbc56da",
+    "path": "orig-swe-bench-pro-617dbc56da"
+   },
+   {
+    "name": "orig-swe-bench-pro-bcc1ef6ad6",
+    "path": "orig-swe-bench-pro-bcc1ef6ad6"
+   },
+   {
+    "name": "orig-swe-bench-pro-aa8f88830f",
+    "path": "orig-swe-bench-pro-aa8f88830f"
+   },
+   {
+    "name": "orig-swe-bench-pro-c06bac451e",
+    "path": "orig-swe-bench-pro-c06bac451e"
+   },
+   {
+    "name": "orig-swe-bench-pro-f693cd4d54",
+    "path": "orig-swe-bench-pro-f693cd4d54"
+   },
+   {
+    "name": "orig-swe-bench-pro-5d5a810ea7",
+    "path": "orig-swe-bench-pro-5d5a810ea7"
+   },
+   {
+    "name": "orig-swe-bench-pro-b3b7629a8d",
+    "path": "orig-swe-bench-pro-b3b7629a8d"
+   },
+   {
+    "name": "orig-swe-bench-pro-988b419437",
+    "path": "orig-swe-bench-pro-988b419437"
+   },
+   {
+    "name": "orig-swe-bench-pro-dfafb5febb",
+    "path": "orig-swe-bench-pro-dfafb5febb"
+   },
+   {
+    "name": "orig-swe-bench-pro-949046b243",
+    "path": "orig-swe-bench-pro-949046b243"
+   },
+   {
+    "name": "orig-swe-bench-pro-0c594cb06e",
+    "path": "orig-swe-bench-pro-0c594cb06e"
+   },
+   {
+    "name": "orig-swe-bench-pro-a7a9cfdd81",
+    "path": "orig-swe-bench-pro-a7a9cfdd81"
+   },
+   {
+    "name": "orig-swe-bench-pro-6993f8713a",
+    "path": "orig-swe-bench-pro-6993f8713a"
+   },
+   {
+    "name": "orig-swe-bench-pro-d86f96e0ab",
+    "path": "orig-swe-bench-pro-d86f96e0ab"
+   },
+   {
+    "name": "orig-swe-bench-pro-18fbf861ff",
+    "path": "orig-swe-bench-pro-18fbf861ff"
+   },
+   {
+    "name": "orig-swe-bench-pro-44fd23805f",
+    "path": "orig-swe-bench-pro-44fd23805f"
+   },
+   {
+    "name": "orig-swe-bench-pro-f89403c5a1",
+    "path": "orig-swe-bench-pro-f89403c5a1"
+   },
+   {
+    "name": "orig-swe-bench-pro-e0c38fd111",
+    "path": "orig-swe-bench-pro-e0c38fd111"
+   },
+   {
+    "name": "orig-swe-bench-pro-5c3b7509f6",
+    "path": "orig-swe-bench-pro-5c3b7509f6"
+   },
+   {
+    "name": "orig-swe-bench-pro-e8fb6dde49",
+    "path": "orig-swe-bench-pro-e8fb6dde49"
+   },
+   {
+    "name": "orig-swe-bench-pro-09a5534853",
+    "path": "orig-swe-bench-pro-09a5534853"
+   },
+   {
+    "name": "orig-swe-bench-pro-a2774e8d5f",
+    "path": "orig-swe-bench-pro-a2774e8d5f"
+   },
+   {
+    "name": "orig-swe-bench-pro-cb234831e7",
+    "path": "orig-swe-bench-pro-cb234831e7"
+   },
+   {
+    "name": "orig-swe-bench-pro-8713075a80",
+    "path": "orig-swe-bench-pro-8713075a80"
+   },
+   {
+    "name": "orig-swe-bench-pro-7de98502c1",
+    "path": "orig-swe-bench-pro-7de98502c1"
+   },
+   {
+    "name": "orig-swe-bench-pro-4d8282c2a1",
+    "path": "orig-swe-bench-pro-4d8282c2a1"
+   },
+   {
+    "name": "orig-swe-bench-pro-ceda5d24af",
+    "path": "orig-swe-bench-pro-ceda5d24af"
+   },
+   {
+    "name": "orig-swe-bench-pro-13ce184bb0",
+    "path": "orig-swe-bench-pro-13ce184bb0"
+   },
+   {
+    "name": "orig-swe-bench-pro-d9f3240e59",
+    "path": "orig-swe-bench-pro-d9f3240e59"
+   },
+   {
+    "name": "orig-swe-bench-pro-e27c351611",
+    "path": "orig-swe-bench-pro-e27c351611"
+   },
+   {
+    "name": "orig-swe-bench-pro-65dca8310e",
+    "path": "orig-swe-bench-pro-65dca8310e"
+   },
+   {
+    "name": "orig-swe-bench-pro-fec129b8c2",
+    "path": "orig-swe-bench-pro-fec129b8c2"
+   },
+   {
+    "name": "orig-swe-bench-pro-1d40b3d96a",
+    "path": "orig-swe-bench-pro-1d40b3d96a"
+   },
+   {
+    "name": "orig-swe-bench-pro-48c9745eab",
+    "path": "orig-swe-bench-pro-48c9745eab"
+   },
+   {
+    "name": "orig-swe-bench-pro-f4a4a2b591",
+    "path": "orig-swe-bench-pro-f4a4a2b591"
+   },
+   {
+    "name": "orig-swe-bench-pro-cc6289a5e1",
+    "path": "orig-swe-bench-pro-cc6289a5e1"
+   },
+   {
+    "name": "orig-swe-bench-pro-efb27f5702",
+    "path": "orig-swe-bench-pro-efb27f5702"
+   },
+   {
+    "name": "orig-swe-bench-pro-e67f025416",
+    "path": "orig-swe-bench-pro-e67f025416"
+   },
+   {
+    "name": "orig-swe-bench-pro-a2ce046925",
+    "path": "orig-swe-bench-pro-a2ce046925"
+   },
+   {
+    "name": "orig-swe-bench-pro-a534d7fd37",
+    "path": "orig-swe-bench-pro-a534d7fd37"
+   },
+   {
+    "name": "orig-swe-bench-pro-5466e311ca",
+    "path": "orig-swe-bench-pro-5466e311ca"
+   },
+   {
+    "name": "orig-swe-bench-pro-5066c7fec9",
+    "path": "orig-swe-bench-pro-5066c7fec9"
+   },
+   {
+    "name": "orig-swe-bench-pro-95e9821a5b",
+    "path": "orig-swe-bench-pro-95e9821a5b"
+   },
+   {
+    "name": "orig-swe-bench-pro-bb8d4e7b1f",
+    "path": "orig-swe-bench-pro-bb8d4e7b1f"
+   },
+   {
+    "name": "orig-swe-bench-pro-6280e04ef4",
+    "path": "orig-swe-bench-pro-6280e04ef4"
+   },
+   {
+    "name": "orig-swe-bench-pro-047842fb2f",
+    "path": "orig-swe-bench-pro-047842fb2f"
+   },
+   {
+    "name": "orig-swe-bench-pro-8173b13365",
+    "path": "orig-swe-bench-pro-8173b13365"
+   },
+   {
+    "name": "orig-swe-bench-pro-69fa8b5755",
+    "path": "orig-swe-bench-pro-69fa8b5755"
+   },
+   {
+    "name": "orig-swe-bench-pro-835e096d9c",
+    "path": "orig-swe-bench-pro-835e096d9c"
+   },
+   {
+    "name": "orig-swe-bench-pro-c08bc0970c",
+    "path": "orig-swe-bench-pro-c08bc0970c"
+   },
+   {
+    "name": "orig-swe-bench-pro-98eb55ff89",
+    "path": "orig-swe-bench-pro-98eb55ff89"
+   },
+   {
+    "name": "orig-swe-bench-pro-ab198110a2",
+    "path": "orig-swe-bench-pro-ab198110a2"
+   },
+   {
+    "name": "orig-swe-bench-pro-1695ec8fee",
+    "path": "orig-swe-bench-pro-1695ec8fee"
+   },
+   {
+    "name": "orig-swe-bench-pro-6366213506",
+    "path": "orig-swe-bench-pro-6366213506"
+   },
+   {
+    "name": "orig-swe-bench-pro-e73b3a7dfc",
+    "path": "orig-swe-bench-pro-e73b3a7dfc"
+   },
+   {
+    "name": "orig-swe-bench-pro-498027c29d",
+    "path": "orig-swe-bench-pro-498027c29d"
+   },
+   {
+    "name": "orig-swe-bench-pro-d1dad7dbc8",
+    "path": "orig-swe-bench-pro-d1dad7dbc8"
+   },
+   {
+    "name": "orig-swe-bench-pro-d95ba14235",
+    "path": "orig-swe-bench-pro-d95ba14235"
+   },
+   {
+    "name": "orig-swe-bench-pro-086931bf0b",
+    "path": "orig-swe-bench-pro-086931bf0b"
+   },
+   {
+    "name": "orig-swe-bench-pro-df4d8b8b17",
+    "path": "orig-swe-bench-pro-df4d8b8b17"
+   },
+   {
+    "name": "orig-swe-bench-pro-219e9bebfb",
+    "path": "orig-swe-bench-pro-219e9bebfb"
+   },
+   {
+    "name": "orig-swe-bench-pro-a3a097a944",
+    "path": "orig-swe-bench-pro-a3a097a944"
+   },
+   {
+    "name": "orig-swe-bench-pro-33ecee04d3",
+    "path": "orig-swe-bench-pro-33ecee04d3"
+   },
+   {
+    "name": "orig-swe-bench-pro-14b4f3f2d7",
+    "path": "orig-swe-bench-pro-14b4f3f2d7"
+   },
+   {
+    "name": "orig-swe-bench-pro-d030ff4e18",
+    "path": "orig-swe-bench-pro-d030ff4e18"
+   },
+   {
+    "name": "orig-swe-bench-pro-5be280106c",
+    "path": "orig-swe-bench-pro-5be280106c"
+   },
+   {
+    "name": "orig-swe-bench-pro-b67be53b6d",
+    "path": "orig-swe-bench-pro-b67be53b6d"
+   },
+   {
+    "name": "orig-swe-bench-pro-d2317119ac",
+    "path": "orig-swe-bench-pro-d2317119ac"
+   },
+   {
+    "name": "orig-swe-bench-pro-3c60d6cd8e",
+    "path": "orig-swe-bench-pro-3c60d6cd8e"
+   },
+   {
+    "name": "orig-swe-bench-pro-30db5b3f3e",
+    "path": "orig-swe-bench-pro-30db5b3f3e"
+   },
+   {
+    "name": "orig-swe-bench-pro-80d6de5d01",
+    "path": "orig-swe-bench-pro-80d6de5d01"
+   },
+   {
+    "name": "orig-swe-bench-pro-d3539f4909",
+    "path": "orig-swe-bench-pro-d3539f4909"
+   },
+   {
+    "name": "orig-swe-bench-pro-60aa5d1465",
+    "path": "orig-swe-bench-pro-60aa5d1465"
+   },
+   {
+    "name": "orig-swe-bench-pro-6730048b02",
+    "path": "orig-swe-bench-pro-6730048b02"
+   },
+   {
+    "name": "orig-swe-bench-pro-a4ed4c9f8e",
+    "path": "orig-swe-bench-pro-a4ed4c9f8e"
+   },
+   {
+    "name": "orig-swe-bench-pro-13c1a5cfae",
+    "path": "orig-swe-bench-pro-13c1a5cfae"
+   },
+   {
+    "name": "orig-swe-bench-pro-596dfc8ee5",
+    "path": "orig-swe-bench-pro-596dfc8ee5"
+   },
+   {
+    "name": "orig-swe-bench-pro-06f3d0b5f2",
+    "path": "orig-swe-bench-pro-06f3d0b5f2"
+   },
+   {
+    "name": "orig-swe-bench-pro-542f7585e0",
+    "path": "orig-swe-bench-pro-542f7585e0"
+   },
+   {
+    "name": "orig-swe-bench-pro-8a9759ba22",
+    "path": "orig-swe-bench-pro-8a9759ba22"
+   },
+   {
+    "name": "orig-swe-bench-pro-eeea0d5eb7",
+    "path": "orig-swe-bench-pro-eeea0d5eb7"
+   },
+   {
+    "name": "orig-swe-bench-pro-e078c360f8",
+    "path": "orig-swe-bench-pro-e078c360f8"
+   },
+   {
+    "name": "orig-swe-bench-pro-64dc3780db",
+    "path": "orig-swe-bench-pro-64dc3780db"
+   },
+   {
+    "name": "orig-swe-bench-pro-37af012c76",
+    "path": "orig-swe-bench-pro-37af012c76"
+   },
+   {
+    "name": "orig-swe-bench-pro-b001b1f8b0",
+    "path": "orig-swe-bench-pro-b001b1f8b0"
+   },
+   {
+    "name": "orig-swe-bench-pro-f0faed4d72",
+    "path": "orig-swe-bench-pro-f0faed4d72"
+   },
+   {
+    "name": "orig-swe-bench-pro-a38f07345c",
+    "path": "orig-swe-bench-pro-a38f07345c"
+   },
+   {
+    "name": "orig-swe-bench-pro-3735205d8b",
+    "path": "orig-swe-bench-pro-3735205d8b"
+   },
+   {
+    "name": "orig-swe-bench-pro-1b35963006",
+    "path": "orig-swe-bench-pro-1b35963006"
+   },
+   {
+    "name": "orig-swe-bench-pro-c56729646b",
+    "path": "orig-swe-bench-pro-c56729646b"
+   },
+   {
+    "name": "orig-swe-bench-pro-cedd5afe7b",
+    "path": "orig-swe-bench-pro-cedd5afe7b"
+   },
+   {
+    "name": "orig-swe-bench-pro-064a4a4804",
+    "path": "orig-swe-bench-pro-064a4a4804"
+   },
+   {
+    "name": "orig-swe-bench-pro-b319578483",
+    "path": "orig-swe-bench-pro-b319578483"
+   },
+   {
+    "name": "orig-swe-bench-pro-59941913a8",
+    "path": "orig-swe-bench-pro-59941913a8"
+   },
+   {
+    "name": "orig-swe-bench-pro-e1670fd826",
+    "path": "orig-swe-bench-pro-e1670fd826"
+   },
+   {
+    "name": "orig-swe-bench-pro-8d278e2f19",
+    "path": "orig-swe-bench-pro-8d278e2f19"
+   },
+   {
+    "name": "orig-swe-bench-pro-8e802f030b",
+    "path": "orig-swe-bench-pro-8e802f030b"
+   },
+   {
+    "name": "orig-swe-bench-pro-cb62f3bd0e",
+    "path": "orig-swe-bench-pro-cb62f3bd0e"
+   },
+   {
+    "name": "orig-swe-bench-pro-5ac5c79728",
+    "path": "orig-swe-bench-pro-5ac5c79728"
+   },
+   {
+    "name": "orig-swe-bench-pro-2428eb89ca",
+    "path": "orig-swe-bench-pro-2428eb89ca"
+   },
+   {
+    "name": "orig-swe-bench-pro-cb091a0fd9",
+    "path": "orig-swe-bench-pro-cb091a0fd9"
+   },
+   {
+    "name": "orig-swe-bench-pro-6f550ab10c",
+    "path": "orig-swe-bench-pro-6f550ab10c"
+   },
+   {
+    "name": "orig-swe-bench-pro-809e80968d",
+    "path": "orig-swe-bench-pro-809e80968d"
+   },
+   {
+    "name": "orig-swe-bench-pro-eb67d59f9b",
+    "path": "orig-swe-bench-pro-eb67d59f9b"
+   },
+   {
+    "name": "orig-swe-bench-pro-e7e0bf1408",
+    "path": "orig-swe-bench-pro-e7e0bf1408"
+   },
+   {
+    "name": "orig-swe-bench-pro-3adc9ce823",
+    "path": "orig-swe-bench-pro-3adc9ce823"
+   },
+   {
+    "name": "orig-swe-bench-pro-1b71845bce",
+    "path": "orig-swe-bench-pro-1b71845bce"
+   },
+   {
+    "name": "orig-swe-bench-pro-123b17dbeb",
+    "path": "orig-swe-bench-pro-123b17dbeb"
+   },
+   {
+    "name": "orig-swe-bench-pro-9f5046a80e",
+    "path": "orig-swe-bench-pro-9f5046a80e"
+   },
+   {
+    "name": "orig-swe-bench-pro-837e91b073",
+    "path": "orig-swe-bench-pro-837e91b073"
+   },
+   {
+    "name": "orig-swe-bench-pro-5f8c939904",
+    "path": "orig-swe-bench-pro-5f8c939904"
+   },
+   {
+    "name": "orig-swe-bench-pro-62b83d3f73",
+    "path": "orig-swe-bench-pro-62b83d3f73"
+   },
+   {
+    "name": "orig-swe-bench-pro-8b67c39775",
+    "path": "orig-swe-bench-pro-8b67c39775"
+   },
+   {
+    "name": "orig-swe-bench-pro-6de2ae8b8a",
+    "path": "orig-swe-bench-pro-6de2ae8b8a"
+   },
+   {
+    "name": "orig-swe-bench-pro-a482b2131e",
+    "path": "orig-swe-bench-pro-a482b2131e"
+   },
+   {
+    "name": "orig-swe-bench-pro-dc7f856350",
+    "path": "orig-swe-bench-pro-dc7f856350"
+   },
+   {
+    "name": "orig-swe-bench-pro-0dc56e4fab",
+    "path": "orig-swe-bench-pro-0dc56e4fab"
+   },
+   {
+    "name": "orig-swe-bench-pro-645bace86f",
+    "path": "orig-swe-bench-pro-645bace86f"
+   },
+   {
+    "name": "orig-swe-bench-pro-50e66e8fd5",
+    "path": "orig-swe-bench-pro-50e66e8fd5"
+   },
+   {
+    "name": "orig-swe-bench-pro-669e1a2da4",
+    "path": "orig-swe-bench-pro-669e1a2da4"
+   },
+   {
+    "name": "orig-swe-bench-pro-d264e662b6",
+    "path": "orig-swe-bench-pro-d264e662b6"
+   },
+   {
+    "name": "orig-swe-bench-pro-8fdcbec9ae",
+    "path": "orig-swe-bench-pro-8fdcbec9ae"
+   },
+   {
+    "name": "orig-swe-bench-pro-3f667b4ad3",
+    "path": "orig-swe-bench-pro-3f667b4ad3"
+   },
+   {
+    "name": "orig-swe-bench-pro-55a07e4908",
+    "path": "orig-swe-bench-pro-55a07e4908"
+   },
+   {
+    "name": "orig-swe-bench-pro-bc72e59aa6",
+    "path": "orig-swe-bench-pro-bc72e59aa6"
+   },
+   {
+    "name": "orig-swe-bench-pro-3459e98a9d",
+    "path": "orig-swe-bench-pro-3459e98a9d"
+   },
+   {
+    "name": "orig-swe-bench-pro-0a2d724118",
+    "path": "orig-swe-bench-pro-0a2d724118"
+   },
+   {
+    "name": "orig-swe-bench-pro-9f13ae8715",
+    "path": "orig-swe-bench-pro-9f13ae8715"
+   },
+   {
+    "name": "orig-swe-bench-pro-a08b174d6b",
+    "path": "orig-swe-bench-pro-a08b174d6b"
+   },
+   {
+    "name": "orig-swe-bench-pro-9e86205cff",
+    "path": "orig-swe-bench-pro-9e86205cff"
+   },
+   {
+    "name": "orig-swe-bench-pro-a86e575200",
+    "path": "orig-swe-bench-pro-a86e575200"
+   },
+   {
+    "name": "orig-swe-bench-pro-019efb6720",
+    "path": "orig-swe-bench-pro-019efb6720"
+   },
+   {
+    "name": "orig-swe-bench-pro-a9646ed4aa",
+    "path": "orig-swe-bench-pro-a9646ed4aa"
+   },
+   {
+    "name": "orig-swe-bench-pro-7defb53124",
+    "path": "orig-swe-bench-pro-7defb53124"
+   },
+   {
+    "name": "orig-swe-bench-pro-da8e1ad50a",
+    "path": "orig-swe-bench-pro-da8e1ad50a"
+   },
+   {
+    "name": "orig-swe-bench-pro-5ab025e493",
+    "path": "orig-swe-bench-pro-5ab025e493"
+   },
+   {
+    "name": "orig-swe-bench-pro-598d3fa2cc",
+    "path": "orig-swe-bench-pro-598d3fa2cc"
+   },
+   {
+    "name": "orig-swe-bench-pro-929229e3b3",
+    "path": "orig-swe-bench-pro-929229e3b3"
+   },
+   {
+    "name": "orig-swe-bench-pro-60e3a68fd0",
+    "path": "orig-swe-bench-pro-60e3a68fd0"
+   },
+   {
+    "name": "orig-swe-bench-pro-28f56f8943",
+    "path": "orig-swe-bench-pro-28f56f8943"
+   },
+   {
+    "name": "orig-swe-bench-pro-a40f37d874",
+    "path": "orig-swe-bench-pro-a40f37d874"
+   },
+   {
+    "name": "orig-swe-bench-pro-0a32deb1bc",
+    "path": "orig-swe-bench-pro-0a32deb1bc"
+   },
+   {
+    "name": "orig-swe-bench-pro-f68a7662a3",
+    "path": "orig-swe-bench-pro-f68a7662a3"
+   },
+   {
+    "name": "orig-swe-bench-pro-03f203cc93",
+    "path": "orig-swe-bench-pro-03f203cc93"
+   },
+   {
+    "name": "orig-swe-bench-pro-8d6fe0f61e",
+    "path": "orig-swe-bench-pro-8d6fe0f61e"
+   },
+   {
+    "name": "orig-swe-bench-pro-2c0651e2ca",
+    "path": "orig-swe-bench-pro-2c0651e2ca"
+   },
+   {
+    "name": "orig-swe-bench-pro-6739671e21",
+    "path": "orig-swe-bench-pro-6739671e21"
+   },
+   {
+    "name": "orig-swe-bench-pro-612cf90ca9",
+    "path": "orig-swe-bench-pro-612cf90ca9"
+   },
+   {
+    "name": "orig-swe-bench-pro-348c861226",
+    "path": "orig-swe-bench-pro-348c861226"
+   },
+   {
+    "name": "orig-swe-bench-pro-3f72a99ad2",
+    "path": "orig-swe-bench-pro-3f72a99ad2"
+   },
+   {
+    "name": "orig-swe-bench-pro-4711ce431f",
+    "path": "orig-swe-bench-pro-4711ce431f"
+   },
+   {
+    "name": "orig-swe-bench-pro-76e72e6303",
+    "path": "orig-swe-bench-pro-76e72e6303"
+   },
+   {
+    "name": "orig-swe-bench-pro-d496b5fc00",
+    "path": "orig-swe-bench-pro-d496b5fc00"
+   },
+   {
+    "name": "orig-swe-bench-pro-5bf6e560d6",
+    "path": "orig-swe-bench-pro-5bf6e560d6"
+   },
+   {
+    "name": "orig-swe-bench-pro-021524186d",
+    "path": "orig-swe-bench-pro-021524186d"
+   },
+   {
+    "name": "orig-swe-bench-pro-97e57e3c8e",
+    "path": "orig-swe-bench-pro-97e57e3c8e"
+   },
+   {
+    "name": "orig-swe-bench-pro-6e27f72ba4",
+    "path": "orig-swe-bench-pro-6e27f72ba4"
+   },
+   {
+    "name": "orig-swe-bench-pro-ea581c8de0",
+    "path": "orig-swe-bench-pro-ea581c8de0"
+   },
+   {
+    "name": "orig-swe-bench-pro-2c67b1dd82",
+    "path": "orig-swe-bench-pro-2c67b1dd82"
+   },
+   {
+    "name": "orig-swe-bench-pro-87634e4ddc",
+    "path": "orig-swe-bench-pro-87634e4ddc"
+   },
+   {
+    "name": "orig-swe-bench-pro-e42b05cf03",
+    "path": "orig-swe-bench-pro-e42b05cf03"
+   },
+   {
+    "name": "orig-swe-bench-pro-525eaac596",
+    "path": "orig-swe-bench-pro-525eaac596"
+   },
+   {
+    "name": "orig-swe-bench-pro-5162760fc4",
+    "path": "orig-swe-bench-pro-5162760fc4"
+   },
+   {
+    "name": "orig-swe-bench-pro-02e60b02f3",
+    "path": "orig-swe-bench-pro-02e60b02f3"
+   },
+   {
+    "name": "orig-swe-bench-pro-0527fe90b4",
+    "path": "orig-swe-bench-pro-0527fe90b4"
+   },
+   {
+    "name": "orig-swe-bench-pro-2fd0d1b4a3",
+    "path": "orig-swe-bench-pro-2fd0d1b4a3"
+   },
+   {
+    "name": "orig-swe-bench-pro-321687010e",
+    "path": "orig-swe-bench-pro-321687010e"
+   },
+   {
+    "name": "orig-swe-bench-pro-975ff2da28",
+    "path": "orig-swe-bench-pro-975ff2da28"
+   },
+   {
+    "name": "orig-swe-bench-pro-1b61373e3f",
+    "path": "orig-swe-bench-pro-1b61373e3f"
+   },
+   {
+    "name": "orig-swe-bench-pro-0ca2859402",
+    "path": "orig-swe-bench-pro-0ca2859402"
+   },
+   {
+    "name": "orig-swe-bench-pro-09c99613a6",
+    "path": "orig-swe-bench-pro-09c99613a6"
+   },
+   {
+    "name": "orig-swe-bench-pro-57c303749a",
+    "path": "orig-swe-bench-pro-57c303749a"
+   },
+   {
+    "name": "orig-swe-bench-pro-2cf0e80f65",
+    "path": "orig-swe-bench-pro-2cf0e80f65"
+   },
+   {
+    "name": "orig-swe-bench-pro-14ad077ffc",
+    "path": "orig-swe-bench-pro-14ad077ffc"
+   },
+   {
+    "name": "orig-swe-bench-pro-29f3f4708c",
+    "path": "orig-swe-bench-pro-29f3f4708c"
+   },
+   {
+    "name": "orig-swe-bench-pro-dea24f508f",
+    "path": "orig-swe-bench-pro-dea24f508f"
+   },
+   {
+    "name": "orig-swe-bench-pro-0011a46f1f",
+    "path": "orig-swe-bench-pro-0011a46f1f"
+   },
+   {
+    "name": "orig-swe-bench-pro-171ee4140f",
+    "path": "orig-swe-bench-pro-171ee4140f"
+   },
+   {
+    "name": "orig-swe-bench-pro-60fc6bffde",
+    "path": "orig-swe-bench-pro-60fc6bffde"
+   },
+   {
+    "name": "orig-swe-bench-pro-3cb0483d5f",
+    "path": "orig-swe-bench-pro-3cb0483d5f"
+   },
+   {
+    "name": "orig-swe-bench-pro-4fc84c7e82",
+    "path": "orig-swe-bench-pro-4fc84c7e82"
+   },
+   {
+    "name": "orig-swe-bench-pro-826349d277",
+    "path": "orig-swe-bench-pro-826349d277"
+   },
+   {
+    "name": "orig-swe-bench-pro-10ee517f42",
+    "path": "orig-swe-bench-pro-10ee517f42"
+   },
+   {
+    "name": "orig-swe-bench-pro-1f8a692755",
+    "path": "orig-swe-bench-pro-1f8a692755"
+   },
+   {
+    "name": "orig-swe-bench-pro-18d54e81d0",
+    "path": "orig-swe-bench-pro-18d54e81d0"
+   },
+   {
+    "name": "orig-swe-bench-pro-1412ea74d1",
+    "path": "orig-swe-bench-pro-1412ea74d1"
+   },
+   {
+    "name": "orig-swe-bench-pro-2403388304",
+    "path": "orig-swe-bench-pro-2403388304"
+   },
+   {
+    "name": "orig-swe-bench-pro-485ef8d6d4",
+    "path": "orig-swe-bench-pro-485ef8d6d4"
+   },
+   {
+    "name": "orig-swe-bench-pro-d5c6a9f57f",
+    "path": "orig-swe-bench-pro-d5c6a9f57f"
+   },
+   {
+    "name": "orig-swe-bench-pro-16caa94987",
+    "path": "orig-swe-bench-pro-16caa94987"
+   },
+   {
+    "name": "orig-swe-bench-pro-648c22f27d",
+    "path": "orig-swe-bench-pro-648c22f27d"
+   },
+   {
+    "name": "orig-swe-bench-pro-bca4b9c720",
+    "path": "orig-swe-bench-pro-bca4b9c720"
+   },
+   {
+    "name": "orig-swe-bench-pro-a0e479cdd7",
+    "path": "orig-swe-bench-pro-a0e479cdd7"
+   },
+   {
+    "name": "orig-swe-bench-pro-0b6ef76678",
+    "path": "orig-swe-bench-pro-0b6ef76678"
+   },
+   {
+    "name": "orig-swe-bench-pro-e34fa5492e",
+    "path": "orig-swe-bench-pro-e34fa5492e"
+   },
+   {
+    "name": "orig-swe-bench-pro-d026d4d505",
+    "path": "orig-swe-bench-pro-d026d4d505"
+   },
+   {
+    "name": "orig-swe-bench-pro-90d4c7de20",
+    "path": "orig-swe-bench-pro-90d4c7de20"
+   },
+   {
+    "name": "orig-swe-bench-pro-c40f9a2215",
+    "path": "orig-swe-bench-pro-c40f9a2215"
+   },
+   {
+    "name": "orig-swe-bench-pro-b4fbe81377",
+    "path": "orig-swe-bench-pro-b4fbe81377"
+   },
+   {
+    "name": "orig-swe-bench-pro-e4c6e13f30",
+    "path": "orig-swe-bench-pro-e4c6e13f30"
+   },
+   {
+    "name": "orig-swe-bench-pro-ae34de7cf4",
+    "path": "orig-swe-bench-pro-ae34de7cf4"
+   },
+   {
+    "name": "orig-swe-bench-pro-3f70dfe44d",
+    "path": "orig-swe-bench-pro-3f70dfe44d"
+   },
+   {
+    "name": "orig-swe-bench-pro-e94285e764",
+    "path": "orig-swe-bench-pro-e94285e764"
+   },
+   {
+    "name": "orig-swe-bench-pro-59905ec454",
+    "path": "orig-swe-bench-pro-59905ec454"
+   },
+   {
+    "name": "orig-swe-bench-pro-c02b935902",
+    "path": "orig-swe-bench-pro-c02b935902"
+   },
+   {
+    "name": "orig-swe-bench-pro-4f67798f84",
+    "path": "orig-swe-bench-pro-4f67798f84"
+   },
+   {
+    "name": "orig-swe-bench-pro-547edcf0ec",
+    "path": "orig-swe-bench-pro-547edcf0ec"
+   },
+   {
+    "name": "orig-swe-bench-pro-fc2ace7c1f",
+    "path": "orig-swe-bench-pro-fc2ace7c1f"
+   },
+   {
+    "name": "orig-swe-bench-pro-c1567eb790",
+    "path": "orig-swe-bench-pro-c1567eb790"
+   },
+   {
+    "name": "orig-swe-bench-pro-c53afcbe5f",
+    "path": "orig-swe-bench-pro-c53afcbe5f"
+   },
+   {
+    "name": "orig-swe-bench-pro-aa9270c55d",
+    "path": "orig-swe-bench-pro-aa9270c55d"
+   },
+   {
+    "name": "orig-swe-bench-pro-74717cb94e",
+    "path": "orig-swe-bench-pro-74717cb94e"
+   },
+   {
+    "name": "orig-swe-bench-pro-8a7f3fe6a8",
+    "path": "orig-swe-bench-pro-8a7f3fe6a8"
+   },
+   {
+    "name": "orig-swe-bench-pro-c2bd2d3a14",
+    "path": "orig-swe-bench-pro-c2bd2d3a14"
+   },
+   {
+    "name": "orig-swe-bench-pro-e7e2edc688",
+    "path": "orig-swe-bench-pro-e7e2edc688"
+   },
+   {
+    "name": "orig-swe-bench-pro-bb43d73cdb",
+    "path": "orig-swe-bench-pro-bb43d73cdb"
+   },
+   {
+    "name": "orig-swe-bench-pro-d733ebed06",
+    "path": "orig-swe-bench-pro-d733ebed06"
+   },
+   {
+    "name": "orig-swe-bench-pro-a9e9509489",
+    "path": "orig-swe-bench-pro-a9e9509489"
+   },
+   {
+    "name": "orig-swe-bench-pro-721686bad7",
+    "path": "orig-swe-bench-pro-721686bad7"
+   },
+   {
+    "name": "orig-swe-bench-pro-ec27460854",
+    "path": "orig-swe-bench-pro-ec27460854"
+   },
+   {
+    "name": "orig-swe-bench-pro-14ad482937",
+    "path": "orig-swe-bench-pro-14ad482937"
+   },
+   {
+    "name": "orig-swe-bench-pro-da21e0c350",
+    "path": "orig-swe-bench-pro-da21e0c350"
+   },
+   {
+    "name": "orig-swe-bench-pro-02074b7651",
+    "path": "orig-swe-bench-pro-02074b7651"
+   },
+   {
+    "name": "orig-swe-bench-pro-11d72e125c",
+    "path": "orig-swe-bench-pro-11d72e125c"
+   },
+   {
+    "name": "orig-swe-bench-pro-055e1d9541",
+    "path": "orig-swe-bench-pro-055e1d9541"
+   },
+   {
+    "name": "orig-swe-bench-pro-33ba2cf541",
+    "path": "orig-swe-bench-pro-33ba2cf541"
+   },
+   {
+    "name": "orig-swe-bench-pro-0cda8c45bb",
+    "path": "orig-swe-bench-pro-0cda8c45bb"
+   },
+   {
+    "name": "orig-swe-bench-pro-70224e68df",
+    "path": "orig-swe-bench-pro-70224e68df"
+   },
+   {
+    "name": "orig-swe-bench-pro-151970856b",
+    "path": "orig-swe-bench-pro-151970856b"
+   },
+   {
+    "name": "orig-swe-bench-pro-e16ff8900d",
+    "path": "orig-swe-bench-pro-e16ff8900d"
+   },
+   {
+    "name": "orig-swe-bench-pro-c9b948eb96",
+    "path": "orig-swe-bench-pro-c9b948eb96"
+   },
+   {
+    "name": "orig-swe-bench-pro-94f3435204",
+    "path": "orig-swe-bench-pro-94f3435204"
+   },
+   {
+    "name": "orig-swe-bench-pro-af3a68b3a2",
+    "path": "orig-swe-bench-pro-af3a68b3a2"
+   },
+   {
+    "name": "orig-swe-bench-pro-f56d8fc5e8",
+    "path": "orig-swe-bench-pro-f56d8fc5e8"
+   },
+   {
+    "name": "orig-swe-bench-pro-eeac9659d4",
+    "path": "orig-swe-bench-pro-eeac9659d4"
+   },
+   {
+    "name": "orig-swe-bench-pro-da152d0a9d",
+    "path": "orig-swe-bench-pro-da152d0a9d"
+   },
+   {
+    "name": "orig-swe-bench-pro-bfb2bdf5a5",
+    "path": "orig-swe-bench-pro-bfb2bdf5a5"
+   },
+   {
+    "name": "orig-swe-bench-pro-a0718c4aae",
+    "path": "orig-swe-bench-pro-a0718c4aae"
+   },
+   {
+    "name": "orig-swe-bench-pro-3800d9c709",
+    "path": "orig-swe-bench-pro-3800d9c709"
+   },
+   {
+    "name": "orig-swe-bench-pro-a2762ad37f",
+    "path": "orig-swe-bench-pro-a2762ad37f"
+   },
+   {
+    "name": "orig-swe-bench-pro-8c6df2cee3",
+    "path": "orig-swe-bench-pro-8c6df2cee3"
+   },
+   {
+    "name": "orig-swe-bench-pro-0592eb5cff",
+    "path": "orig-swe-bench-pro-0592eb5cff"
+   },
+   {
+    "name": "orig-swe-bench-pro-f4778d8da4",
+    "path": "orig-swe-bench-pro-f4778d8da4"
+   },
+   {
+    "name": "orig-swe-bench-pro-1ad7f2b4e1",
+    "path": "orig-swe-bench-pro-1ad7f2b4e1"
+   },
+   {
+    "name": "orig-swe-bench-pro-d5842e7f9d",
+    "path": "orig-swe-bench-pro-d5842e7f9d"
+   },
+   {
+    "name": "orig-swe-bench-pro-a395c3c131",
+    "path": "orig-swe-bench-pro-a395c3c131"
+   },
+   {
+    "name": "orig-swe-bench-pro-998a4e6721",
+    "path": "orig-swe-bench-pro-998a4e6721"
+   },
+   {
+    "name": "orig-swe-bench-pro-25eb219075",
+    "path": "orig-swe-bench-pro-25eb219075"
+   },
+   {
+    "name": "orig-swe-bench-pro-d28036b345",
+    "path": "orig-swe-bench-pro-d28036b345"
+   },
+   {
+    "name": "orig-swe-bench-pro-aa94e8bfdd",
+    "path": "orig-swe-bench-pro-aa94e8bfdd"
+   },
+   {
+    "name": "orig-swe-bench-pro-d9b7e5f092",
+    "path": "orig-swe-bench-pro-d9b7e5f092"
+   },
+   {
+    "name": "orig-swe-bench-pro-72f7485d47",
+    "path": "orig-swe-bench-pro-72f7485d47"
+   },
+   {
+    "name": "orig-swe-bench-pro-bd1b7f3d75",
+    "path": "orig-swe-bench-pro-bd1b7f3d75"
+   },
+   {
+    "name": "orig-swe-bench-pro-60d2ecea4c",
+    "path": "orig-swe-bench-pro-60d2ecea4c"
+   },
+   {
+    "name": "orig-swe-bench-pro-a9c1fab94f",
+    "path": "orig-swe-bench-pro-a9c1fab94f"
+   },
+   {
+    "name": "orig-swe-bench-pro-1a4ee014c3",
+    "path": "orig-swe-bench-pro-1a4ee014c3"
+   },
+   {
+    "name": "orig-swe-bench-pro-b7327b657b",
+    "path": "orig-swe-bench-pro-b7327b657b"
+   },
+   {
+    "name": "orig-swe-bench-pro-b5de703cb5",
+    "path": "orig-swe-bench-pro-b5de703cb5"
+   },
+   {
+    "name": "orig-swe-bench-pro-ab8f47cc4e",
+    "path": "orig-swe-bench-pro-ab8f47cc4e"
+   },
+   {
+    "name": "orig-swe-bench-pro-66d13a117d",
+    "path": "orig-swe-bench-pro-66d13a117d"
+   },
+   {
+    "name": "orig-swe-bench-pro-969d36d0c3",
+    "path": "orig-swe-bench-pro-969d36d0c3"
+   },
+   {
+    "name": "orig-swe-bench-pro-c895185350",
+    "path": "orig-swe-bench-pro-c895185350"
+   },
+   {
+    "name": "orig-swe-bench-pro-cacab400cf",
+    "path": "orig-swe-bench-pro-cacab400cf"
+   },
+   {
+    "name": "orig-swe-bench-pro-33825eae4e",
+    "path": "orig-swe-bench-pro-33825eae4e"
+   },
+   {
+    "name": "orig-swe-bench-pro-c4fdc6cf6a",
+    "path": "orig-swe-bench-pro-c4fdc6cf6a"
+   },
+   {
+    "name": "orig-swe-bench-pro-57b6d04789",
+    "path": "orig-swe-bench-pro-57b6d04789"
+   },
+   {
+    "name": "orig-swe-bench-pro-4971fa2634",
+    "path": "orig-swe-bench-pro-4971fa2634"
+   },
+   {
+    "name": "orig-swe-bench-pro-6233054b3e",
+    "path": "orig-swe-bench-pro-6233054b3e"
+   },
+   {
+    "name": "orig-swe-bench-pro-2ca4637996",
+    "path": "orig-swe-bench-pro-2ca4637996"
+   },
+   {
+    "name": "orig-swe-bench-pro-fa7f0845b8",
+    "path": "orig-swe-bench-pro-fa7f0845b8"
+   },
+   {
+    "name": "orig-swe-bench-pro-dddd27c673",
+    "path": "orig-swe-bench-pro-dddd27c673"
+   },
+   {
+    "name": "orig-swe-bench-pro-452179b525",
+    "path": "orig-swe-bench-pro-452179b525"
+   },
+   {
+    "name": "orig-swe-bench-pro-9d28991f4e",
+    "path": "orig-swe-bench-pro-9d28991f4e"
+   },
+   {
+    "name": "orig-swe-bench-pro-d2a2002c4e",
+    "path": "orig-swe-bench-pro-d2a2002c4e"
+   },
+   {
+    "name": "orig-swe-bench-pro-0d578ec092",
+    "path": "orig-swe-bench-pro-0d578ec092"
+   },
+   {
+    "name": "orig-swe-bench-pro-2a1df580d2",
+    "path": "orig-swe-bench-pro-2a1df580d2"
+   },
+   {
+    "name": "orig-swe-bench-pro-70209a428d",
+    "path": "orig-swe-bench-pro-70209a428d"
+   },
+   {
+    "name": "orig-swe-bench-pro-35ade48a9c",
+    "path": "orig-swe-bench-pro-35ade48a9c"
+   },
+   {
+    "name": "orig-swe-bench-pro-5b0e365bb6",
+    "path": "orig-swe-bench-pro-5b0e365bb6"
+   },
+   {
+    "name": "orig-swe-bench-pro-86bb4669d5",
+    "path": "orig-swe-bench-pro-86bb4669d5"
+   },
+   {
+    "name": "orig-swe-bench-pro-e0098f778a",
+    "path": "orig-swe-bench-pro-e0098f778a"
+   },
+   {
+    "name": "orig-swe-bench-pro-050ac06f23",
+    "path": "orig-swe-bench-pro-050ac06f23"
+   },
+   {
+    "name": "orig-swe-bench-pro-cdbe8fbc08",
+    "path": "orig-swe-bench-pro-cdbe8fbc08"
+   },
+   {
+    "name": "orig-swe-bench-pro-79a8fc0b6d",
+    "path": "orig-swe-bench-pro-79a8fc0b6d"
+   },
+   {
+    "name": "orig-swe-bench-pro-83c350a640",
+    "path": "orig-swe-bench-pro-83c350a640"
+   },
+   {
+    "name": "orig-swe-bench-pro-7bc4926bd7",
+    "path": "orig-swe-bench-pro-7bc4926bd7"
+   },
+   {
+    "name": "orig-swe-bench-pro-74f1f90c24",
+    "path": "orig-swe-bench-pro-74f1f90c24"
+   },
+   {
+    "name": "orig-swe-bench-pro-079f621233",
+    "path": "orig-swe-bench-pro-079f621233"
+   },
+   {
+    "name": "orig-swe-bench-pro-bbb56d7fd4",
+    "path": "orig-swe-bench-pro-bbb56d7fd4"
+   },
+   {
+    "name": "orig-swe-bench-pro-0e96e5e796",
+    "path": "orig-swe-bench-pro-0e96e5e796"
+   },
+   {
+    "name": "orig-swe-bench-pro-2907904a5d",
+    "path": "orig-swe-bench-pro-2907904a5d"
+   },
+   {
+    "name": "orig-swe-bench-pro-66f2d41a61",
+    "path": "orig-swe-bench-pro-66f2d41a61"
+   },
+   {
+    "name": "orig-swe-bench-pro-d1fe717f7a",
+    "path": "orig-swe-bench-pro-d1fe717f7a"
+   },
+   {
+    "name": "orig-swe-bench-pro-709fd8b85d",
+    "path": "orig-swe-bench-pro-709fd8b85d"
+   },
+   {
+    "name": "orig-swe-bench-pro-af47081a4b",
+    "path": "orig-swe-bench-pro-af47081a4b"
+   },
+   {
+    "name": "orig-swe-bench-pro-52a524602f",
+    "path": "orig-swe-bench-pro-52a524602f"
+   },
+   {
+    "name": "orig-swe-bench-pro-d1d051ad3e",
+    "path": "orig-swe-bench-pro-d1d051ad3e"
+   },
+   {
+    "name": "orig-swe-bench-pro-427777cde2",
+    "path": "orig-swe-bench-pro-427777cde2"
+   },
+   {
+    "name": "orig-swe-bench-pro-0e41c10d3b",
+    "path": "orig-swe-bench-pro-0e41c10d3b"
+   },
+   {
+    "name": "orig-swe-bench-pro-22aa1ee893",
+    "path": "orig-swe-bench-pro-22aa1ee893"
+   },
+   {
+    "name": "orig-swe-bench-pro-2d0cc68e1b",
+    "path": "orig-swe-bench-pro-2d0cc68e1b"
+   },
+   {
+    "name": "orig-swe-bench-pro-de645cac35",
+    "path": "orig-swe-bench-pro-de645cac35"
+   },
+   {
+    "name": "orig-swe-bench-pro-fb9e1640d9",
+    "path": "orig-swe-bench-pro-fb9e1640d9"
+   },
+   {
+    "name": "orig-swe-bench-pro-e146413a69",
+    "path": "orig-swe-bench-pro-e146413a69"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-b738d3210a",
+    "path": "orig-swe-bench-multilingual-b738d3210a"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-5c85d2077d",
+    "path": "orig-swe-bench-multilingual-5c85d2077d"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-386f9437bb",
+    "path": "orig-swe-bench-multilingual-386f9437bb"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-386f9437bb",
+    "path": "hint-swe-bench-multilingual-386f9437bb"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-039b9b0980",
+    "path": "orig-swe-bench-multilingual-039b9b0980"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-235045fbb9",
+    "path": "orig-swe-bench-multilingual-235045fbb9"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-13fb9d0a96",
+    "path": "orig-swe-bench-multilingual-13fb9d0a96"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-13fb9d0a96",
+    "path": "hint-swe-bench-multilingual-13fb9d0a96"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-39ee86ede7",
+    "path": "orig-swe-bench-multilingual-39ee86ede7"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-dd49de9a49",
+    "path": "orig-swe-bench-multilingual-dd49de9a49"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-901ca4c333",
+    "path": "orig-swe-bench-multilingual-901ca4c333"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-6038faac2f",
+    "path": "orig-swe-bench-multilingual-6038faac2f"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-98ee887027",
+    "path": "orig-swe-bench-multilingual-98ee887027"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-3b2fb69656",
+    "path": "orig-swe-bench-multilingual-3b2fb69656"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-3b2fb69656",
+    "path": "hint-swe-bench-multilingual-3b2fb69656"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-7945b922aa",
+    "path": "orig-swe-bench-multilingual-7945b922aa"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-1a918e31c9",
+    "path": "orig-swe-bench-multilingual-1a918e31c9"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-602b6980e8",
+    "path": "orig-swe-bench-multilingual-602b6980e8"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-602b6980e8",
+    "path": "hint-swe-bench-multilingual-602b6980e8"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-05ce1e1b87",
+    "path": "orig-swe-bench-multilingual-05ce1e1b87"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-7d7ca2ba52",
+    "path": "orig-swe-bench-multilingual-7d7ca2ba52"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-7d7ca2ba52",
+    "path": "hint-swe-bench-multilingual-7d7ca2ba52"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-1232320dfe",
+    "path": "orig-swe-bench-multilingual-1232320dfe"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-737dbfe8f6",
+    "path": "orig-swe-bench-multilingual-737dbfe8f6"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-08d8bdfb2a",
+    "path": "orig-swe-bench-multilingual-08d8bdfb2a"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-971b149c84",
+    "path": "orig-swe-bench-multilingual-971b149c84"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-e640a7e77e",
+    "path": "orig-swe-bench-multilingual-e640a7e77e"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-f5ad0efb95",
+    "path": "orig-swe-bench-multilingual-f5ad0efb95"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-f5ad0efb95",
+    "path": "hint-swe-bench-multilingual-f5ad0efb95"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-63f0dc6fdd",
+    "path": "orig-swe-bench-multilingual-63f0dc6fdd"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-63f0dc6fdd",
+    "path": "hint-swe-bench-multilingual-63f0dc6fdd"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-34d446ab33",
+    "path": "orig-swe-bench-multilingual-34d446ab33"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-34d446ab33",
+    "path": "hint-swe-bench-multilingual-34d446ab33"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-19acb70866",
+    "path": "orig-swe-bench-multilingual-19acb70866"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-19acb70866",
+    "path": "hint-swe-bench-multilingual-19acb70866"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-1f1741ed80",
+    "path": "orig-swe-bench-multilingual-1f1741ed80"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-1f1741ed80",
+    "path": "hint-swe-bench-multilingual-1f1741ed80"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-9b72238ad4",
+    "path": "orig-swe-bench-multilingual-9b72238ad4"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-9b72238ad4",
+    "path": "hint-swe-bench-multilingual-9b72238ad4"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-49de71eecf",
+    "path": "orig-swe-bench-multilingual-49de71eecf"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-f9440b896e",
+    "path": "orig-swe-bench-multilingual-f9440b896e"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-f9440b896e",
+    "path": "hint-swe-bench-multilingual-f9440b896e"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-452b6469ea",
+    "path": "orig-swe-bench-multilingual-452b6469ea"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-1edd1c761f",
+    "path": "orig-swe-bench-multilingual-1edd1c761f"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-1edd1c761f",
+    "path": "hint-swe-bench-multilingual-1edd1c761f"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-be9560b85e",
+    "path": "orig-swe-bench-multilingual-be9560b85e"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-1ee510af11",
+    "path": "orig-swe-bench-multilingual-1ee510af11"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-1ee510af11",
+    "path": "hint-swe-bench-multilingual-1ee510af11"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-1c594c38ce",
+    "path": "orig-swe-bench-multilingual-1c594c38ce"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-1c594c38ce",
+    "path": "hint-swe-bench-multilingual-1c594c38ce"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-eb2d69030f",
+    "path": "orig-swe-bench-multilingual-eb2d69030f"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-eb2d69030f",
+    "path": "hint-swe-bench-multilingual-eb2d69030f"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-6b0d274271",
+    "path": "orig-swe-bench-multilingual-6b0d274271"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-7e71224e63",
+    "path": "orig-swe-bench-multilingual-7e71224e63"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-7e71224e63",
+    "path": "hint-swe-bench-multilingual-7e71224e63"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-ca8da70f0f",
+    "path": "orig-swe-bench-multilingual-ca8da70f0f"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-1acfb9ebd2",
+    "path": "orig-swe-bench-multilingual-1acfb9ebd2"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-1acfb9ebd2",
+    "path": "hint-swe-bench-multilingual-1acfb9ebd2"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-546f815e93",
+    "path": "orig-swe-bench-multilingual-546f815e93"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-546f815e93",
+    "path": "hint-swe-bench-multilingual-546f815e93"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-9028ffb9bd",
+    "path": "orig-swe-bench-multilingual-9028ffb9bd"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-e2cd97de7c",
+    "path": "orig-swe-bench-multilingual-e2cd97de7c"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-e2cd97de7c",
+    "path": "hint-swe-bench-multilingual-e2cd97de7c"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-4369bfecad",
+    "path": "orig-swe-bench-multilingual-4369bfecad"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-a59c6017b5",
+    "path": "orig-swe-bench-multilingual-a59c6017b5"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-a59c6017b5",
+    "path": "hint-swe-bench-multilingual-a59c6017b5"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-0f5dd11a98",
+    "path": "orig-swe-bench-multilingual-0f5dd11a98"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-0f5dd11a98",
+    "path": "hint-swe-bench-multilingual-0f5dd11a98"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-518823ff4e",
+    "path": "orig-swe-bench-multilingual-518823ff4e"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-de3f321305",
+    "path": "orig-swe-bench-multilingual-de3f321305"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-de3f321305",
+    "path": "hint-swe-bench-multilingual-de3f321305"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-67c12ac771",
+    "path": "orig-swe-bench-multilingual-67c12ac771"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-67c12ac771",
+    "path": "hint-swe-bench-multilingual-67c12ac771"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-15d08e5ba6",
+    "path": "orig-swe-bench-multilingual-15d08e5ba6"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-15d08e5ba6",
+    "path": "hint-swe-bench-multilingual-15d08e5ba6"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-489d48da32",
+    "path": "orig-swe-bench-multilingual-489d48da32"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-ae2fdc9187",
+    "path": "orig-swe-bench-multilingual-ae2fdc9187"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-145f1283cd",
+    "path": "orig-swe-bench-multilingual-145f1283cd"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-145f1283cd",
+    "path": "hint-swe-bench-multilingual-145f1283cd"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-409254ba5b",
+    "path": "orig-swe-bench-multilingual-409254ba5b"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-80179b0131",
+    "path": "orig-swe-bench-multilingual-80179b0131"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-145578afae",
+    "path": "orig-swe-bench-multilingual-145578afae"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-71cbbe9d49",
+    "path": "orig-swe-bench-multilingual-71cbbe9d49"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-e4ca86d19e",
+    "path": "orig-swe-bench-multilingual-e4ca86d19e"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-e4ca86d19e",
+    "path": "hint-swe-bench-multilingual-e4ca86d19e"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-67d1650957",
+    "path": "orig-swe-bench-multilingual-67d1650957"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-e7aa229073",
+    "path": "orig-swe-bench-multilingual-e7aa229073"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-e7aa229073",
+    "path": "hint-swe-bench-multilingual-e7aa229073"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-181708379f",
+    "path": "orig-swe-bench-multilingual-181708379f"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-181708379f",
+    "path": "hint-swe-bench-multilingual-181708379f"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-53b12a64a1",
+    "path": "orig-swe-bench-multilingual-53b12a64a1"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-53b12a64a1",
+    "path": "hint-swe-bench-multilingual-53b12a64a1"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-ebcc5e8372",
+    "path": "orig-swe-bench-multilingual-ebcc5e8372"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-ebcc5e8372",
+    "path": "hint-swe-bench-multilingual-ebcc5e8372"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-3820a374b0",
+    "path": "orig-swe-bench-multilingual-3820a374b0"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-3f44c3b3a5",
+    "path": "orig-swe-bench-multilingual-3f44c3b3a5"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-54157cac71",
+    "path": "orig-swe-bench-multilingual-54157cac71"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-a62df3a719",
+    "path": "orig-swe-bench-multilingual-a62df3a719"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-a62df3a719",
+    "path": "hint-swe-bench-multilingual-a62df3a719"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-9a144b697e",
+    "path": "orig-swe-bench-multilingual-9a144b697e"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-9a144b697e",
+    "path": "hint-swe-bench-multilingual-9a144b697e"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-42a66300e3",
+    "path": "orig-swe-bench-multilingual-42a66300e3"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-42a66300e3",
+    "path": "hint-swe-bench-multilingual-42a66300e3"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-12d6545773",
+    "path": "orig-swe-bench-multilingual-12d6545773"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-12d6545773",
+    "path": "hint-swe-bench-multilingual-12d6545773"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-1c6e66632c",
+    "path": "orig-swe-bench-multilingual-1c6e66632c"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-1c6e66632c",
+    "path": "hint-swe-bench-multilingual-1c6e66632c"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-7ff57d6efc",
+    "path": "orig-swe-bench-multilingual-7ff57d6efc"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-710d052bd1",
+    "path": "orig-swe-bench-multilingual-710d052bd1"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-e0c488b2a7",
+    "path": "orig-swe-bench-multilingual-e0c488b2a7"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-e0c488b2a7",
+    "path": "hint-swe-bench-multilingual-e0c488b2a7"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-641a463629",
+    "path": "orig-swe-bench-multilingual-641a463629"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-dfc4213b48",
+    "path": "orig-swe-bench-multilingual-dfc4213b48"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-4411495cb5",
+    "path": "orig-swe-bench-multilingual-4411495cb5"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-e8c6f8c623",
+    "path": "orig-swe-bench-multilingual-e8c6f8c623"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-e8c6f8c623",
+    "path": "hint-swe-bench-multilingual-e8c6f8c623"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-965ac0886f",
+    "path": "orig-swe-bench-multilingual-965ac0886f"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-965ac0886f",
+    "path": "hint-swe-bench-multilingual-965ac0886f"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-d73086beab",
+    "path": "orig-swe-bench-multilingual-d73086beab"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-d73086beab",
+    "path": "hint-swe-bench-multilingual-d73086beab"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-188f3c9c72",
+    "path": "orig-swe-bench-multilingual-188f3c9c72"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-188f3c9c72",
+    "path": "hint-swe-bench-multilingual-188f3c9c72"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-17f9df7f8c",
+    "path": "orig-swe-bench-multilingual-17f9df7f8c"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-17f9df7f8c",
+    "path": "hint-swe-bench-multilingual-17f9df7f8c"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-a54abefebe",
+    "path": "orig-swe-bench-multilingual-a54abefebe"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-35b3d5b6d4",
+    "path": "orig-swe-bench-multilingual-35b3d5b6d4"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-fb06a0b83b",
+    "path": "orig-swe-bench-multilingual-fb06a0b83b"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-fb06a0b83b",
+    "path": "hint-swe-bench-multilingual-fb06a0b83b"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-e121c922f4",
+    "path": "orig-swe-bench-multilingual-e121c922f4"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-e121c922f4",
+    "path": "hint-swe-bench-multilingual-e121c922f4"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-530ec0e530",
+    "path": "orig-swe-bench-multilingual-530ec0e530"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-530ec0e530",
+    "path": "hint-swe-bench-multilingual-530ec0e530"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-fb6edb0db2",
+    "path": "orig-swe-bench-multilingual-fb6edb0db2"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-fb6edb0db2",
+    "path": "hint-swe-bench-multilingual-fb6edb0db2"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-802da48b51",
+    "path": "orig-swe-bench-multilingual-802da48b51"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-802da48b51",
+    "path": "hint-swe-bench-multilingual-802da48b51"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-832bfaf514",
+    "path": "orig-swe-bench-multilingual-832bfaf514"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-f20c503f8c",
+    "path": "orig-swe-bench-multilingual-f20c503f8c"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-f20c503f8c",
+    "path": "hint-swe-bench-multilingual-f20c503f8c"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-351b9e4853",
+    "path": "orig-swe-bench-multilingual-351b9e4853"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-351b9e4853",
+    "path": "hint-swe-bench-multilingual-351b9e4853"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-31133163f8",
+    "path": "orig-swe-bench-multilingual-31133163f8"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-31133163f8",
+    "path": "hint-swe-bench-multilingual-31133163f8"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-81fd55494c",
+    "path": "orig-swe-bench-multilingual-81fd55494c"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-a86d9c4bf3",
+    "path": "orig-swe-bench-multilingual-a86d9c4bf3"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-a86d9c4bf3",
+    "path": "hint-swe-bench-multilingual-a86d9c4bf3"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-47d2480fd1",
+    "path": "orig-swe-bench-multilingual-47d2480fd1"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-9a3a20f043",
+    "path": "orig-swe-bench-multilingual-9a3a20f043"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-5b1f59d33e",
+    "path": "orig-swe-bench-multilingual-5b1f59d33e"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-5b1f59d33e",
+    "path": "hint-swe-bench-multilingual-5b1f59d33e"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-d06af3187b",
+    "path": "orig-swe-bench-multilingual-d06af3187b"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-b2524a88ce",
+    "path": "orig-swe-bench-multilingual-b2524a88ce"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-a69fc5f2c0",
+    "path": "orig-swe-bench-multilingual-a69fc5f2c0"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-6e71c77534",
+    "path": "orig-swe-bench-multilingual-6e71c77534"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-6e71c77534",
+    "path": "hint-swe-bench-multilingual-6e71c77534"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-5126ccc911",
+    "path": "orig-swe-bench-multilingual-5126ccc911"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-c56ec4db5a",
+    "path": "orig-swe-bench-multilingual-c56ec4db5a"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-1dd41b463d",
+    "path": "orig-swe-bench-multilingual-1dd41b463d"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-1dd41b463d",
+    "path": "hint-swe-bench-multilingual-1dd41b463d"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-b7086cf784",
+    "path": "orig-swe-bench-multilingual-b7086cf784"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-b7086cf784",
+    "path": "hint-swe-bench-multilingual-b7086cf784"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-0e94924694",
+    "path": "orig-swe-bench-multilingual-0e94924694"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-0e94924694",
+    "path": "hint-swe-bench-multilingual-0e94924694"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-e419413f03",
+    "path": "orig-swe-bench-multilingual-e419413f03"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-9d5f9bdaf4",
+    "path": "orig-swe-bench-multilingual-9d5f9bdaf4"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-4b62865036",
+    "path": "orig-swe-bench-multilingual-4b62865036"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-4b62865036",
+    "path": "hint-swe-bench-multilingual-4b62865036"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-9a49339937",
+    "path": "orig-swe-bench-multilingual-9a49339937"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-68d63994e6",
+    "path": "orig-swe-bench-multilingual-68d63994e6"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-db97c3847d",
+    "path": "orig-swe-bench-multilingual-db97c3847d"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-e0be0ce9fe",
+    "path": "orig-swe-bench-multilingual-e0be0ce9fe"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-667c196d50",
+    "path": "orig-swe-bench-multilingual-667c196d50"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-667c196d50",
+    "path": "hint-swe-bench-multilingual-667c196d50"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-222852b018",
+    "path": "orig-swe-bench-multilingual-222852b018"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-368c92a05d",
+    "path": "orig-swe-bench-multilingual-368c92a05d"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-368c92a05d",
+    "path": "hint-swe-bench-multilingual-368c92a05d"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-21d2c745eb",
+    "path": "orig-swe-bench-multilingual-21d2c745eb"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-7433276739",
+    "path": "orig-swe-bench-multilingual-7433276739"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-7433276739",
+    "path": "hint-swe-bench-multilingual-7433276739"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-f19d5d28bd",
+    "path": "orig-swe-bench-multilingual-f19d5d28bd"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-f19d5d28bd",
+    "path": "hint-swe-bench-multilingual-f19d5d28bd"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-a6c0dc25be",
+    "path": "orig-swe-bench-multilingual-a6c0dc25be"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-296f73eb33",
+    "path": "orig-swe-bench-multilingual-296f73eb33"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-33b1ff11a7",
+    "path": "orig-swe-bench-multilingual-33b1ff11a7"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-33b1ff11a7",
+    "path": "hint-swe-bench-multilingual-33b1ff11a7"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-881eb758e3",
+    "path": "orig-swe-bench-multilingual-881eb758e3"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-7adf170a6c",
+    "path": "orig-swe-bench-multilingual-7adf170a6c"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-7adf170a6c",
+    "path": "hint-swe-bench-multilingual-7adf170a6c"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-63d88676e9",
+    "path": "orig-swe-bench-multilingual-63d88676e9"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-902d7da4aa",
+    "path": "orig-swe-bench-multilingual-902d7da4aa"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-291e54699d",
+    "path": "orig-swe-bench-multilingual-291e54699d"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-225fb3ae0d",
+    "path": "orig-swe-bench-multilingual-225fb3ae0d"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-225fb3ae0d",
+    "path": "hint-swe-bench-multilingual-225fb3ae0d"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-9ffacebb46",
+    "path": "orig-swe-bench-multilingual-9ffacebb46"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-9ffacebb46",
+    "path": "hint-swe-bench-multilingual-9ffacebb46"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-d1a3e4432d",
+    "path": "orig-swe-bench-multilingual-d1a3e4432d"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-db982e471f",
+    "path": "orig-swe-bench-multilingual-db982e471f"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-df389310f0",
+    "path": "orig-swe-bench-multilingual-df389310f0"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-df389310f0",
+    "path": "hint-swe-bench-multilingual-df389310f0"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-f77e9af7a6",
+    "path": "orig-swe-bench-multilingual-f77e9af7a6"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-f77e9af7a6",
+    "path": "hint-swe-bench-multilingual-f77e9af7a6"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-6b41384bff",
+    "path": "orig-swe-bench-multilingual-6b41384bff"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-6b41384bff",
+    "path": "hint-swe-bench-multilingual-6b41384bff"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-e0d6897c74",
+    "path": "orig-swe-bench-multilingual-e0d6897c74"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-e0d6897c74",
+    "path": "hint-swe-bench-multilingual-e0d6897c74"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-6a62851bb8",
+    "path": "orig-swe-bench-multilingual-6a62851bb8"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-6a62851bb8",
+    "path": "hint-swe-bench-multilingual-6a62851bb8"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-1a568e9067",
+    "path": "orig-swe-bench-multilingual-1a568e9067"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-1a568e9067",
+    "path": "hint-swe-bench-multilingual-1a568e9067"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-5a9e435295",
+    "path": "orig-swe-bench-multilingual-5a9e435295"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-5a9e435295",
+    "path": "hint-swe-bench-multilingual-5a9e435295"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-7d5987adab",
+    "path": "orig-swe-bench-multilingual-7d5987adab"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-7d5987adab",
+    "path": "hint-swe-bench-multilingual-7d5987adab"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-4ed5fd84ed",
+    "path": "orig-swe-bench-multilingual-4ed5fd84ed"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-4ed5fd84ed",
+    "path": "hint-swe-bench-multilingual-4ed5fd84ed"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-1c005982cf",
+    "path": "orig-swe-bench-multilingual-1c005982cf"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-1c005982cf",
+    "path": "hint-swe-bench-multilingual-1c005982cf"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-96ee04d141",
+    "path": "orig-swe-bench-multilingual-96ee04d141"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-b4a5174477",
+    "path": "orig-swe-bench-multilingual-b4a5174477"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-b4a5174477",
+    "path": "hint-swe-bench-multilingual-b4a5174477"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-1dc51a157b",
+    "path": "orig-swe-bench-multilingual-1dc51a157b"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-1dc51a157b",
+    "path": "hint-swe-bench-multilingual-1dc51a157b"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-0c9f8cd863",
+    "path": "orig-swe-bench-multilingual-0c9f8cd863"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-d119db5609",
+    "path": "orig-swe-bench-multilingual-d119db5609"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-57afda2ff2",
+    "path": "orig-swe-bench-multilingual-57afda2ff2"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-bb27c52e18",
+    "path": "orig-swe-bench-multilingual-bb27c52e18"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-866001775f",
+    "path": "orig-swe-bench-multilingual-866001775f"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-a8b174b03f",
+    "path": "orig-swe-bench-multilingual-a8b174b03f"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-a8b174b03f",
+    "path": "hint-swe-bench-multilingual-a8b174b03f"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-26d6c9aedc",
+    "path": "orig-swe-bench-multilingual-26d6c9aedc"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-26d6c9aedc",
+    "path": "hint-swe-bench-multilingual-26d6c9aedc"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-f4527c01ff",
+    "path": "orig-swe-bench-multilingual-f4527c01ff"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-f4527c01ff",
+    "path": "hint-swe-bench-multilingual-f4527c01ff"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-6071cd36f3",
+    "path": "orig-swe-bench-multilingual-6071cd36f3"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-6071cd36f3",
+    "path": "hint-swe-bench-multilingual-6071cd36f3"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-68e67c2ace",
+    "path": "orig-swe-bench-multilingual-68e67c2ace"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-44610f4a98",
+    "path": "orig-swe-bench-multilingual-44610f4a98"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-cb7c617b1e",
+    "path": "orig-swe-bench-multilingual-cb7c617b1e"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-cb7c617b1e",
+    "path": "hint-swe-bench-multilingual-cb7c617b1e"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-ce5d65c46b",
+    "path": "orig-swe-bench-multilingual-ce5d65c46b"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-ce5d65c46b",
+    "path": "hint-swe-bench-multilingual-ce5d65c46b"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-1dceb774be",
+    "path": "orig-swe-bench-multilingual-1dceb774be"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-1dceb774be",
+    "path": "hint-swe-bench-multilingual-1dceb774be"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-fc80a55595",
+    "path": "orig-swe-bench-multilingual-fc80a55595"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-866bdb21b4",
+    "path": "orig-swe-bench-multilingual-866bdb21b4"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-866bdb21b4",
+    "path": "hint-swe-bench-multilingual-866bdb21b4"
+   },
+   {
+    "name": "orig-swe-bench-multilingual-0fdd42abbe",
+    "path": "orig-swe-bench-multilingual-0fdd42abbe"
+   },
+   {
+    "name": "hint-swe-bench-multilingual-0fdd42abbe",
+    "path": "hint-swe-bench-multilingual-0fdd42abbe"
+   },
+   {
+    "name": "orig-terminal-bench-2-8906a3d00c",
+    "path": "orig-terminal-bench-2-8906a3d00c"
+   },
+   {
+    "name": "orig-terminal-bench-2-5aa15c0374",
+    "path": "orig-terminal-bench-2-5aa15c0374"
+   },
+   {
+    "name": "orig-terminal-bench-2-01215ad403",
+    "path": "orig-terminal-bench-2-01215ad403"
+   },
+   {
+    "name": "orig-terminal-bench-2-d0aae35e94",
+    "path": "orig-terminal-bench-2-d0aae35e94"
+   },
+   {
+    "name": "orig-terminal-bench-2-359a982b36",
+    "path": "orig-terminal-bench-2-359a982b36"
+   },
+   {
+    "name": "orig-terminal-bench-2-347739d18c",
+    "path": "orig-terminal-bench-2-347739d18c"
+   },
+   {
+    "name": "orig-terminal-bench-2-cae0c718e8",
+    "path": "orig-terminal-bench-2-cae0c718e8"
+   },
+   {
+    "name": "orig-terminal-bench-2-27966f5404",
+    "path": "orig-terminal-bench-2-27966f5404"
+   },
+   {
+    "name": "orig-terminal-bench-2-c51da8a508",
+    "path": "orig-terminal-bench-2-c51da8a508"
+   },
+   {
+    "name": "orig-terminal-bench-2-3e5cd002b8",
+    "path": "orig-terminal-bench-2-3e5cd002b8"
+   },
+   {
+    "name": "orig-terminal-bench-2-f939e51855",
+    "path": "orig-terminal-bench-2-f939e51855"
+   },
+   {
+    "name": "orig-terminal-bench-2-f9511037ed",
+    "path": "orig-terminal-bench-2-f9511037ed"
+   },
+   {
+    "name": "orig-terminal-bench-2-ff07414a4c",
+    "path": "orig-terminal-bench-2-ff07414a4c"
+   },
+   {
+    "name": "orig-terminal-bench-2-e46bacfe0c",
+    "path": "orig-terminal-bench-2-e46bacfe0c"
+   },
+   {
+    "name": "orig-terminal-bench-2-4ffa6347ae",
+    "path": "orig-terminal-bench-2-4ffa6347ae"
+   },
+   {
+    "name": "orig-terminal-bench-2-dfd0306ebb",
+    "path": "orig-terminal-bench-2-dfd0306ebb"
+   },
+   {
+    "name": "orig-terminal-bench-2-efca4f2358",
+    "path": "orig-terminal-bench-2-efca4f2358"
+   },
+   {
+    "name": "orig-terminal-bench-2-fdaf3df64b",
+    "path": "orig-terminal-bench-2-fdaf3df64b"
+   },
+   {
+    "name": "orig-terminal-bench-2-2b48e14f36",
+    "path": "orig-terminal-bench-2-2b48e14f36"
+   },
+   {
+    "name": "orig-terminal-bench-2-fbae623093",
+    "path": "orig-terminal-bench-2-fbae623093"
+   },
+   {
+    "name": "orig-terminal-bench-2-29da9e3d52",
+    "path": "orig-terminal-bench-2-29da9e3d52"
+   },
+   {
+    "name": "orig-terminal-bench-2-1739417e80",
+    "path": "orig-terminal-bench-2-1739417e80"
+   },
+   {
+    "name": "orig-terminal-bench-2-3fa532b772",
+    "path": "orig-terminal-bench-2-3fa532b772"
+   },
+   {
+    "name": "orig-terminal-bench-2-9e593f48a7",
+    "path": "orig-terminal-bench-2-9e593f48a7"
+   },
+   {
+    "name": "orig-terminal-bench-2-e2bdb0ecf1",
+    "path": "orig-terminal-bench-2-e2bdb0ecf1"
+   },
+   {
+    "name": "orig-terminal-bench-2-6fff2dc8d9",
+    "path": "orig-terminal-bench-2-6fff2dc8d9"
+   },
+   {
+    "name": "orig-terminal-bench-2-ab56b2a9cc",
+    "path": "orig-terminal-bench-2-ab56b2a9cc"
+   },
+   {
+    "name": "orig-terminal-bench-2-f53f38841c",
+    "path": "orig-terminal-bench-2-f53f38841c"
+   },
+   {
+    "name": "orig-terminal-bench-2-d146209641",
+    "path": "orig-terminal-bench-2-d146209641"
+   },
+   {
+    "name": "orig-terminal-bench-2-92850499fa",
+    "path": "orig-terminal-bench-2-92850499fa"
+   },
+   {
+    "name": "orig-terminal-bench-2-decdd19655",
+    "path": "orig-terminal-bench-2-decdd19655"
+   },
+   {
+    "name": "orig-terminal-bench-2-57af3d77a3",
+    "path": "orig-terminal-bench-2-57af3d77a3"
+   },
+   {
+    "name": "orig-terminal-bench-2-3dbbfcb616",
+    "path": "orig-terminal-bench-2-3dbbfcb616"
+   },
+   {
+    "name": "orig-terminal-bench-2-aee684fa62",
+    "path": "orig-terminal-bench-2-aee684fa62"
+   },
+   {
+    "name": "orig-terminal-bench-2-c4be0bf61a",
+    "path": "orig-terminal-bench-2-c4be0bf61a"
+   },
+   {
+    "name": "orig-terminal-bench-2-94de95e9f3",
+    "path": "orig-terminal-bench-2-94de95e9f3"
+   },
+   {
+    "name": "orig-terminal-bench-2-40d1970831",
+    "path": "orig-terminal-bench-2-40d1970831"
+   },
+   {
+    "name": "orig-terminal-bench-2-5743d7bad5",
+    "path": "orig-terminal-bench-2-5743d7bad5"
+   },
+   {
+    "name": "orig-terminal-bench-2-ff75906e27",
+    "path": "orig-terminal-bench-2-ff75906e27"
+   },
+   {
+    "name": "orig-terminal-bench-2-8575266532",
+    "path": "orig-terminal-bench-2-8575266532"
+   },
+   {
+    "name": "orig-terminal-bench-2-653e6e3579",
+    "path": "orig-terminal-bench-2-653e6e3579"
+   },
+   {
+    "name": "orig-terminal-bench-2-510a64b672",
+    "path": "orig-terminal-bench-2-510a64b672"
+   },
+   {
+    "name": "orig-terminal-bench-2-a5da8ce9c4",
+    "path": "orig-terminal-bench-2-a5da8ce9c4"
+   },
+   {
+    "name": "orig-terminal-bench-2-19b0e2cfa7",
+    "path": "orig-terminal-bench-2-19b0e2cfa7"
+   },
+   {
+    "name": "orig-terminal-bench-2-f552c61b2c",
+    "path": "orig-terminal-bench-2-f552c61b2c"
+   },
+   {
+    "name": "orig-terminal-bench-2-4ce59f1070",
+    "path": "orig-terminal-bench-2-4ce59f1070"
+   },
+   {
+    "name": "orig-terminal-bench-2-84bfae343a",
+    "path": "orig-terminal-bench-2-84bfae343a"
+   },
+   {
+    "name": "orig-terminal-bench-2-d119d73d1b",
+    "path": "orig-terminal-bench-2-d119d73d1b"
+   },
+   {
+    "name": "orig-terminal-bench-2-dc014c9ae9",
+    "path": "orig-terminal-bench-2-dc014c9ae9"
+   },
+   {
+    "name": "orig-terminal-bench-2-ce5230ddf7",
+    "path": "orig-terminal-bench-2-ce5230ddf7"
+   },
+   {
+    "name": "orig-terminal-bench-2-0dd8e4726a",
+    "path": "orig-terminal-bench-2-0dd8e4726a"
+   },
+   {
+    "name": "orig-terminal-bench-2-b897651ba6",
+    "path": "orig-terminal-bench-2-b897651ba6"
+   },
+   {
+    "name": "orig-terminal-bench-2-7ebcc9e741",
+    "path": "orig-terminal-bench-2-7ebcc9e741"
+   },
+   {
+    "name": "orig-terminal-bench-2-fc87c27aed",
+    "path": "orig-terminal-bench-2-fc87c27aed"
+   },
+   {
+    "name": "orig-terminal-bench-2-0c04b5fa91",
+    "path": "orig-terminal-bench-2-0c04b5fa91"
+   },
+   {
+    "name": "orig-terminal-bench-2-4a1e95000d",
+    "path": "orig-terminal-bench-2-4a1e95000d"
+   }
+  ]
+ }
+]

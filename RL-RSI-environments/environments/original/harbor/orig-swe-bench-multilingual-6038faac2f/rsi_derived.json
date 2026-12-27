@@ -1,0 +1,32 @@
+{
+ "task_id": "orig-swe-bench-multilingual-6038faac2f",
+ "derivation": "original",
+ "source_benchmark": "swe-bench-multilingual",
+ "source_item": "apache__lucene-13494",
+ "provenance": {
+  "source": "benchmark-derived:original",
+  "source_id": "apache__lucene-13494",
+  "upstream_license": "SWE-bench Multilingual (MIT); repository code under each repo's license",
+  "generator": {
+   "derivation": "original"
+  },
+  "parents": [
+   "apache__lucene-13494"
+  ],
+  "notes": "swe-bench-multilingual derive split; harbor dir apache__lucene-13494"
+ },
+ "canary": [
+  "0f7a6a07-a881-4409-a38a-a741fdbc5489"
+ ],
+ "holdout_gate": {
+  "passed": true,
+  "reasons": [],
+  "flags": [
+   "ngram_review"
+  ],
+  "ngram_hits": {
+   "swe-bench-multilingual:apache__lucene-12022": 2
+  },
+  "shingler": "words:10"
+ }
+}

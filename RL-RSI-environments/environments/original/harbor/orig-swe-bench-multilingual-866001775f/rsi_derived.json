@@ -1,0 +1,28 @@
+{
+ "task_id": "orig-swe-bench-multilingual-866001775f",
+ "derivation": "original",
+ "source_benchmark": "swe-bench-multilingual",
+ "source_item": "sharkdp__bat-1892",
+ "provenance": {
+  "source": "benchmark-derived:original",
+  "source_id": "sharkdp__bat-1892",
+  "upstream_license": "SWE-bench Multilingual (MIT); repository code under each repo's license",
+  "generator": {
+   "derivation": "original"
+  },
+  "parents": [
+   "sharkdp__bat-1892"
+  ],
+  "notes": "swe-bench-multilingual derive split; harbor dir sharkdp__bat-1892"
+ },
+ "canary": [
+  "0f7a6a07-a881-4409-a38a-a741fdbc5489"
+ ],
+ "holdout_gate": {
+  "passed": true,
+  "reasons": [],
+  "flags": [],
+  "ngram_hits": {},
+  "shingler": "words:10"
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "task_id": "orig-swe-bench-multilingual-a6c0dc25be",
+ "derivation": "original",
+ "source_benchmark": "swe-bench-multilingual",
+ "source_item": "preactjs__preact-4436",
+ "provenance": {
+  "source": "benchmark-derived:original",
+  "source_id": "preactjs__preact-4436",
+  "upstream_license": "SWE-bench Multilingual (MIT); repository code under each repo's license",
+  "generator": {
+   "derivation": "original"
+  },
+  "parents": [
+   "preactjs__preact-4436"
+  ],
+  "notes": "swe-bench-multilingual derive split; harbor dir preactjs__preact-4436"
+ },
+ "canary": [
+  "0f7a6a07-a881-4409-a38a-a741fdbc5489"
+ ],
+ "holdout_gate": {
+  "passed": true,
+  "reasons": [],
+  "flags": [],
+  "ngram_hits": {},
+  "shingler": "words:10"
+ }
+}

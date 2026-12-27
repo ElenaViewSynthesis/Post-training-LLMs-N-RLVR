@@ -1,0 +1,13 @@
+diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py
+index 364b24a..db74991 100644
+--- a/sympy/printing/latex.py
++++ b/sympy/printing/latex.py
+@@ -1034,7 +1034,7 @@ def _print_factorial2(self, expr, exp=None):
+             return tex
+ 
+     def _print_binomial(self, expr, exp=None):
+-        tex = r"{\binom{%s}{%s}}" % (self._print(expr.args[0]),
++        tex = r"{\binom{%s}{%s}}" % (self._print(expr.args[1]),
+                                      self._print(expr.args[1]))
+ 
+         if exp is not None:

@@ -1,0 +1,28 @@
+{
+ "task_id": "hint-swe-bench-multilingual-33b1ff11a7",
+ "derivation": "hinted",
+ "source_benchmark": "swe-bench-multilingual",
+ "source_item": "projectlombok__lombok-3042",
+ "provenance": {
+  "source": "benchmark-derived:hinted",
+  "source_id": "projectlombok__lombok-3042",
+  "upstream_license": "SWE-bench Multilingual (MIT); repository code under each repo's license",
+  "generator": {
+   "derivation": "hinted"
+  },
+  "parents": [
+   "projectlombok__lombok-3042"
+  ],
+  "notes": "swe-bench-multilingual derive split; harbor dir projectlombok__lombok-3042"
+ },
+ "canary": [
+  "0f7a6a07-a881-4409-a38a-a741fdbc5489"
+ ],
+ "holdout_gate": {
+  "passed": true,
+  "reasons": [],
+  "flags": [],
+  "ngram_hits": {},
+  "shingler": "words:10"
+ }
+}

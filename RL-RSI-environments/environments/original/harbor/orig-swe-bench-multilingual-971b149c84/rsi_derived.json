@@ -1,0 +1,32 @@
+{
+ "task_id": "orig-swe-bench-multilingual-971b149c84",
+ "derivation": "original",
+ "source_benchmark": "swe-bench-multilingual",
+ "source_item": "burntsushi__ripgrep-2576",
+ "provenance": {
+  "source": "benchmark-derived:original",
+  "source_id": "burntsushi__ripgrep-2576",
+  "upstream_license": "SWE-bench Multilingual (MIT); repository code under each repo's license",
+  "generator": {
+   "derivation": "original"
+  },
+  "parents": [
+   "burntsushi__ripgrep-2576"
+  ],
+  "notes": "swe-bench-multilingual derive split; harbor dir burntsushi__ripgrep-2576"
+ },
+ "canary": [
+  "0f7a6a07-a881-4409-a38a-a741fdbc5489"
+ ],
+ "holdout_gate": {
+  "passed": true,
+  "reasons": [],
+  "flags": [
+   "ngram_review"
+  ],
+  "ngram_hits": {
+   "swe-bench-multilingual:burntsushi__ripgrep-2209": 5
+  },
+  "shingler": "words:10"
+ }
+}

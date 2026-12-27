@@ -1,0 +1,28 @@
+{
+ "task_id": "orig-swe-bench-multilingual-0f5dd11a98",
+ "derivation": "original",
+ "source_benchmark": "swe-bench-multilingual",
+ "source_item": "fmtlib__fmt-1683",
+ "provenance": {
+  "source": "benchmark-derived:original",
+  "source_id": "fmtlib__fmt-1683",
+  "upstream_license": "SWE-bench Multilingual (MIT); repository code under each repo's license",
+  "generator": {
+   "derivation": "original"
+  },
+  "parents": [
+   "fmtlib__fmt-1683"
+  ],
+  "notes": "swe-bench-multilingual derive split; harbor dir fmtlib__fmt-1683"
+ },
+ "canary": [
+  "0f7a6a07-a881-4409-a38a-a741fdbc5489"
+ ],
+ "holdout_gate": {
+  "passed": true,
+  "reasons": [],
+  "flags": [],
+  "ngram_hits": {},
+  "shingler": "words:10"
+ }
+}

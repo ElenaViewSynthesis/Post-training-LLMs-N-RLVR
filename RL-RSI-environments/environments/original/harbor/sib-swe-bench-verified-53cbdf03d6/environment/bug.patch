@@ -1,0 +1,13 @@
+diff --git a/sympy/core/relational.py b/sympy/core/relational.py
+index 1dd4f44..ba60688 100644
+--- a/sympy/core/relational.py
++++ b/sympy/core/relational.py
+@@ -96,7 +96,7 @@ def unacceptable(side):
+                 '''))
+         # \\\
+ 
+-        return cls(lhs, rhs, **assumptions)
++        return cls(rhs, lhs, **assumptions)
+ 
+     @property
+     def lhs(self):

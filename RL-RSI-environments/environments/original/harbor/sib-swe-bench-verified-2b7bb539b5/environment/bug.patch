@@ -1,0 +1,13 @@
+diff --git a/django/utils/translation/trans_real.py b/django/utils/translation/trans_real.py
+index f4e35ea..560e80a 100644
+--- a/django/utils/translation/trans_real.py
++++ b/django/utils/translation/trans_real.py
+@@ -284,8 +284,6 @@ def deactivate():
+     Uninstall the active translation object so that further _() calls resolve
+     to the default translation object.
+     """
+-    if hasattr(_active, "value"):
+-        del _active.value
+ 
+ 
+ def deactivate_all():

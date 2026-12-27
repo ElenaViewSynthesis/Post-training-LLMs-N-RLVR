@@ -1,0 +1,28 @@
+{
+ "task_id": "orig-swe-bench-multilingual-35b3d5b6d4",
+ "derivation": "original",
+ "source_benchmark": "swe-bench-multilingual",
+ "source_item": "jqlang__jq-2750",
+ "provenance": {
+  "source": "benchmark-derived:original",
+  "source_id": "jqlang__jq-2750",
+  "upstream_license": "SWE-bench Multilingual (MIT); repository code under each repo's license",
+  "generator": {
+   "derivation": "original"
+  },
+  "parents": [
+   "jqlang__jq-2750"
+  ],
+  "notes": "swe-bench-multilingual derive split; harbor dir jqlang__jq-2750"
+ },
+ "canary": [
+  "0f7a6a07-a881-4409-a38a-a741fdbc5489"
+ ],
+ "holdout_gate": {
+  "passed": true,
+  "reasons": [],
+  "flags": [],
+  "ngram_hits": {},
+  "shingler": "words:10"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "task_id": "orig-swe-bench-multilingual-08d8bdfb2a",
+ "derivation": "original",
+ "source_benchmark": "swe-bench-multilingual",
+ "source_item": "briannesbitt__carbon-3098",
+ "provenance": {
+  "source": "benchmark-derived:original",
+  "source_id": "briannesbitt__carbon-3098",
+  "upstream_license": "SWE-bench Multilingual (MIT); repository code under each repo's license",
+  "generator": {
+   "derivation": "original"
+  },
+  "parents": [
+   "briannesbitt__carbon-3098"
+  ],
+  "notes": "swe-bench-multilingual derive split; harbor dir briannesbitt__carbon-3098"
+ },
+ "canary": [
+  "0f7a6a07-a881-4409-a38a-a741fdbc5489"
+ ],
+ "holdout_gate": {
+  "passed": true,
+  "reasons": [],
+  "flags": [
+   "ngram_review"
+  ],
+  "ngram_hits": {
+   "swe-bench-multilingual:briannesbitt__carbon-2665": 1
+  },
+  "shingler": "words:10"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "task_id": "orig-swe-bench-multilingual-67d1650957",
+ "derivation": "original",
+ "source_benchmark": "swe-bench-multilingual",
+ "source_item": "gohugoio__hugo-12562",
+ "provenance": {
+  "source": "benchmark-derived:original",
+  "source_id": "gohugoio__hugo-12562",
+  "upstream_license": "SWE-bench Multilingual (MIT); repository code under each repo's license",
+  "generator": {
+   "derivation": "original"
+  },
+  "parents": [
+   "gohugoio__hugo-12562"
+  ],
+  "notes": "swe-bench-multilingual derive split; harbor dir gohugoio__hugo-12562"
+ },
+ "canary": [
+  "0f7a6a07-a881-4409-a38a-a741fdbc5489"
+ ],
+ "holdout_gate": {
+  "passed": true,
+  "reasons": [],
+  "flags": [
+   "ngram_review"
+  ],
+  "ngram_hits": {
+   "swe-bench-multilingual:gohugoio__hugo-12343": 2
+  },
+  "shingler": "words:10"
+ }
+}

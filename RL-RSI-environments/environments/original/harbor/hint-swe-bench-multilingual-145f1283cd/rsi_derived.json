@@ -1,0 +1,32 @@
+{
+ "task_id": "hint-swe-bench-multilingual-145f1283cd",
+ "derivation": "hinted",
+ "source_benchmark": "swe-bench-multilingual",
+ "source_item": "gin-gonic__gin-2755",
+ "provenance": {
+  "source": "benchmark-derived:hinted",
+  "source_id": "gin-gonic__gin-2755",
+  "upstream_license": "SWE-bench Multilingual (MIT); repository code under each repo's license",
+  "generator": {
+   "derivation": "hinted"
+  },
+  "parents": [
+   "gin-gonic__gin-2755"
+  ],
+  "notes": "swe-bench-multilingual derive split; harbor dir gin-gonic__gin-2755"
+ },
+ "canary": [
+  "0f7a6a07-a881-4409-a38a-a741fdbc5489"
+ ],
+ "holdout_gate": {
+  "passed": true,
+  "reasons": [],
+  "flags": [
+   "ngram_review"
+  ],
+  "ngram_hits": {
+   "swe-bench-multilingual:gin-gonic__gin-4003": 1
+  },
+  "shingler": "words:10"
+ }
+}

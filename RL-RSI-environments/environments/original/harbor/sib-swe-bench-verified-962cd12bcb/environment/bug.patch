@@ -1,0 +1,13 @@
+diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py
+index 364b24a..b109982 100644
+--- a/sympy/printing/latex.py
++++ b/sympy/printing/latex.py
+@@ -1917,7 +1917,7 @@ def _print_Category(self, morphism):
+         return "\\mathbf{%s}" % self._print(Symbol(morphism.name))
+ 
+     def _print_Diagram(self, diagram):
+-        if not diagram.premises:
++        if diagram.premises:
+             # This is an empty diagram.
+             return self._print(S.EmptySet)
+ 
