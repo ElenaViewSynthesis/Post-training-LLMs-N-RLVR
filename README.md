@@ -5,13 +5,16 @@ folder is a self-contained project — its own `uv`/`pyproject.toml` environment
 scripts, and its own operational docs — covering the full spectrum from **synthetic data
 generation** through **SFT / DPO / GRPO / RLVR** to **merging, serving, and GPU profiling**.
 
-Two families live here:
+Three families live here:
 
 - **Generative post-training** (`Cerebras-Gemma4-31B-preview`, `Gemma-4-12B-it`) — a
   numbered-stage pipeline: inference → SFT (LoRA/QLoRA) → preference/RL (DPO / GRPO / RLVR)
   → merge & export → serve.
 - **Embedding fine-tuning** (`EmbeddingGemma300M`, `Qwen3Embedding4B`) — a lighter
   `finetune → train → training_logs` loop over financial-QA datasets.
+- **RL environments** (`RL-RSI-environments`) — turns public coding benchmarks into
+  cheat-resistant training environments: decontamination → filtering → hardened graders →
+  checks in the real containers.
 
 ## Projects at a glance
 
@@ -21,6 +24,7 @@ Two families live here:
 | **[Gemma-4-12B-it](Gemma-4-12B-it/)** | Gemma-4-12B-IT | Instruction-tuned model fine-tuned on **MITRE ATT&CK** for defensive security analysis, run on Lambda GPUs with Nsight profiling | `01_inference` → `02_sft_lora` → `03_dpo` → `04_grpo` → `05_merge_and_export` → `06_mitre_sft`; `serve_mitre_endpoint.py` |
 | **[EmbeddingGemma300M](EmbeddingGemma300M/)** | EmbeddingGemma-300M | Embedding + reranker fine-tune on **FinQA** via Unsloth + SentenceTransformers | `finetune.py` / `train.py` / `demo.py` |
 | **[Qwen3Embedding4B](Qwen3Embedding4B/)** | Qwen3-Embedding-4B | Embedding fine-tune on **ConvFinQA** (`grasson/t2-ragbench`) via Unsloth + LoRA | `finetune.py` / `train.py` |
+| **[RL-RSI-environments](RL-RSI-environments/)** | Any model behind an OpenAI-compatible API; first training config for Qwen3-8B (not run yet) | **160 checked RL environments** for coding agents from SWE-bench Pro, with graders for pytest, Jest, Mocha and Go that resist reward hacking. Start with the [design decision](RL-RSI-environments/docs/ADR-001-graders-for-jest-mocha-go.md) and the [results](RL-RSI-environments/rl_filter/README.md#results) | `rsi-upstream/` (build, decontaminate) → `rl_filter/` (filter, harden, check) → `environments/` (the tasks) → `tools/run_model.py` (try a model) |
 
 ## Conventions
 
