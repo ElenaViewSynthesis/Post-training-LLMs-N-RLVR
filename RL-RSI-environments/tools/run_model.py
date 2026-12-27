@@ -136,7 +136,7 @@ def run_attempt(trial, s, task, n, env):
            "-k", "1", "-n", "1", "-e", env, "--job-name", aid, "-o", (trial / "jobs").as_posix(), "-y", "-q"]
     if env == "modal":                           # if this program is killed, its containers stop by themselves
         cmd += ["--ek", f"sandbox_timeout_secs={container_sec(s)}"]
-    path = os.pathsep.join([str(ROOT / "tools"), str(ROOT / "rsi-upstream/src"), *filter(None, [os.environ.get("PYTHONPATH")])])
+    path = os.pathsep.join([str(ROOT / "tools"), str(ROOT), str(ROOT / "rsi-upstream/src"), *filter(None, [os.environ.get("PYTHONPATH")])])
     t0 = time.time()
     with open(trial / "jobs" / f"{aid}.log", "w", encoding="utf-8") as log:
         try:

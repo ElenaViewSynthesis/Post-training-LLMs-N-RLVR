@@ -1,8 +1,8 @@
-import json, subprocess, tempfile, tomllib, unittest
+import json, shutil, subprocess, tempfile, tomllib, unittest
 from pathlib import Path
 from helpers import P, ROOT, V, clean_files, make_release
 from rl_filter import hardened_grade as g
-from rl_filter.harden import decode_instruction, harden
+from rl_filter.harden import HIDE_HISTORY, decode_instruction, harden, hide_history, pack, packed_files
 from rl_filter.plan import FORCE_PASS
 from test_plan import PYTEST
 
@@ -146,6 +146,37 @@ class Harden(unittest.TestCase):
             self.assertIn("b" * 40, toml["verifier"]["collect"][0]["command"])
             self.assertIn(f"FROM img/x@{DIGEST}", (t / "environment/Dockerfile").read_text())
             self.assertEqual((t / "tests/grade.py").read_bytes(), (ROOT / "rl_filter/hardened_grade.py").read_bytes())
+
+    def test_only_the_agent_loses_the_history(self):
+        with tempfile.TemporaryDirectory() as d:
+            toml = tomllib.loads((self.build(d) / "task.toml").read_text())
+        agent, grader = toml["environment"], toml["verifier"]["environment"]
+        self.assertEqual(agent.pop("healthcheck"), {"command": HIDE_HISTORY, "timeout_sec": 600.0, "retries": 1})
+        self.assertEqual(agent, grader)                              # the same settings otherwise
+        self.assertEqual(agent["network_mode"], "no-network")
+        for other in ("[verifier]\n", "[environment]\nhealthcheck = 1\n", "[environment]\ncpus = 1\n[environment.healthcheck]\n", "[environment]\ncpus = 1\n[verifier.environment]\n"):
+            with self.subTest(other), self.assertRaises(ValueError):
+                hide_history(other)
+
+    def test_packing_changes_nothing_but_the_history(self):
+        with tempfile.TemporaryDirectory() as d:
+            new = self.build(d)
+            self.assertEqual(packed_files(new)["task.toml"], (new / "task.toml").read_bytes())       # hidden already
+            # a copy as they were made before
+            old, toml = Path(d) / "old" / P, (new / "task.toml").read_text()
+            shutil.copytree(new, old)
+            before = "".join(l for l in toml.split("\n[verifier.environment]\n")[0].splitlines(True) if not l.startswith("healthcheck"))
+            (old / "task.toml").write_text(before, newline="\n")
+            table = Path(d) / "ready.csv"
+            table.write_text(f"task_id,status,folder\n{P},READY,{old.as_posix()}\nother,HOLD,nowhere\n")
+            out = pack(Path(d) / "release", Path(d) / "packed", table)
+            files = lambda f: {p.relative_to(f).as_posix(): p.read_bytes() for p in f.rglob("*") if p.is_file()}
+            was, now = files(old), files(out / "harbor" / P)
+            self.assertEqual({k for k in now if now[k] != was.get(k)}, {"task.toml", "rsi_derived.json"})
+            self.assertEqual(tomllib.loads(now["task.toml"].decode()), tomllib.loads(toml))
+            self.assertEqual([t["name"] for t in json.loads((out / "harbor/registry.json").read_text())[0]["tasks"]], [P])
+            with self.assertRaises(FileExistsError):
+                pack(Path(d) / "release", Path(d) / "packed", table)
 
     def test_garbled_instruction_is_decoded_and_others_are_left_alone(self):
         parts = ["# Title\n\nBroken when `a\\nb` is \"x\".\n\n1. é\n2. b\n3. c", "- one\n- two\n- three", "None."]

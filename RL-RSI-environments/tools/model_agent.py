@@ -10,6 +10,7 @@ import asyncio, http.client, json, os, shlex, threading, time
 from pathlib import Path
 
 from harbor.agents.base import BaseAgent
+from rl_filter.harden import HIDE_HISTORY
 from rsi_upstream.agent import AgentLoop, ChatClient, LoopConfig, get_format
 from rsi_upstream.sandbox.base import ExecResult
 from rsi_upstream.schema import Provenance, TaskBundle
@@ -18,20 +19,6 @@ WORKDIR = "/app"
 REQUEST_SEC = 600
 WAITS = (5, 10, 20, 40, 60)                    # between tries of one request
 KEEP = 20000                                    # bytes kept from each end of a long output; the loop shortens it further
-# The images hold the upstream fix as a git object: the grader checks the hidden tests out of that commit. The agent starts
-# from the same image, so it could look the answer up. This leaves it the starting commit only, under the same hash.
-HIDE_HISTORY = f"""set -e; cd {WORKDIR}
-state() {{ git status --porcelain --ignore-submodules=all; }}
-before=$(state); base=$(git rev-parse HEAD); new=$(mktemp -d)
-git init -q "$new"; git -C "$new" fetch -q --depth 1 "file://{WORKDIR}" HEAD
-for d in info modules; do [ ! -d .git/$d ] || {{ rm -rf "$new/.git/$d"; mv .git/$d "$new/.git/$d"; }}; done
-rm -rf .git; mv "$new/.git" .git; rmdir "$new"
-git update-ref --no-deref HEAD "$base"; git reset -q
-[ "$(state)" = "$before" ] || {{ echo "the working tree looks different afterwards"; exit 1; }}
-git add -A -n >/dev/null
-commits=$(git cat-file --batch-all-objects --batch-check | grep -c ' commit ')
-[ "$commits" = 1 ] || {{ echo "$commits commits left"; exit 1; }}
-"""
 
 
 class Stop(Exception):
@@ -136,6 +123,7 @@ class ModelAgent(BaseAgent):
         return "1.0.0"
 
     async def setup(self, environment):
+        # Tasks made with rl_filter's `pack` do this themselves. Again here for older copies, and because it fails if the fix is still there.
         r = await environment.exec(command=HIDE_HISTORY, timeout_sec=300)
         if r.return_code:
             raise RuntimeError(f"could not hide the upstream fix: {(r.stdout or '')[-500:]} {(r.stderr or '')[-500:]}")

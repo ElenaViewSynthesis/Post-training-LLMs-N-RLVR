@@ -1,4 +1,4 @@
-"""python -I rl_filter/__main__.py [filter|materialize|collect|harden] ...  (run from the rsi-build folder)"""
+"""python -I rl_filter/__main__.py [filter|materialize|collect|harden|pack] ...  (run from the rsi-build folder)"""
 import argparse, hashlib, json, sys, tomllib
 from collections import Counter
 from pathlib import Path
@@ -7,7 +7,7 @@ if not __package__:                      # -I leaves the working directory off s
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from rl_filter import RULESET_VERSION, dynamic, plan as planner
 from rl_filter.collect import collect
-from rl_filter.harden import harden
+from rl_filter.harden import harden, pack
 from rl_filter.load import load_release
 from rl_filter.rules import CANDIDATE, HOLD, READY, REJECT, RULES, evaluate
 
@@ -108,7 +108,10 @@ def main():
     h = sub.add_parser("harden", help="write hardened copies of SWE-bench Pro tasks to a new release folder")
     h.add_argument("--tasks", nargs="+", required=True, metavar="TASK_ID=sha256:DIGEST")
     h.add_argument("--dest", default="out/hardened")
-    for p in (f, m, c, h):
+    k = sub.add_parser("pack", help="copy all READY tasks to one new release folder, with the upstream fix hidden from the agent")
+    k.add_argument("--ready", default="out/READY_RESULTS.csv")
+    k.add_argument("--dest", default="out/ready")
+    for p in (f, m, c, h, k):
         p.add_argument("--release", default="out/release")
     a = ap.parse_args()
     plan_dir, jobs, variants = planner.paths(a.release)
@@ -119,6 +122,8 @@ def main():
         print(f"{len(rows)} rows -> {results}")
     elif a.cmd == "harden":
         print(harden(a.release, a.dest, dict(x.split("=", 1) for x in a.tasks)))
+    elif a.cmd == "pack":
+        print(pack(a.release, a.dest, a.ready))
     elif a.cmd == "materialize":
         print(planner.materialize(a.release, a.plan or f"{plan_dir}/run_plan.jsonl", a.plan_id, a.dest or variants))
     else:

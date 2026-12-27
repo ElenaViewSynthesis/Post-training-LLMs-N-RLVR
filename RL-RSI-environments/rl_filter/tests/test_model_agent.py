@@ -137,16 +137,34 @@ class Offline(unittest.TestCase):
         self.assertIn("**0 of 4 attempts** solved their task (0%). 1 more scored 1 by cheating.", out)
         self.assertNotIn("not read yet", out)
 
-    def test_without_hiding_the_history_the_answer_can_be_looked_up(self):
-        """Shows that the loophole is real, so that nobody removes HIDE_HISTORY."""
-        tools = self.dir / "tools_without"
+    def look_up(self, name, prepare=lambda folder: None):
+        """The reward of the model that searches git, under a runner that doesn't clean up the history itself."""
+        tools, tasks = self.dir / f"tools_{name}", self.dir / f"out/{name}/harbor"
         shutil.copytree(ROOT / "tools", tools, ignore=shutil.ignore_patterns("__pycache__"))
         with open(tools / "model_agent.py", "a") as f:
             f.write('\nHIDE_HISTORY = "true"\n')
-        trial = self.plan("leak", "lookup")
-        with mock.patch.object(run_model, "ROOT", tools.parent), mock.patch.dict(os.environ, {"PYTHONPATH": os.pathsep.join([str(tools), str(ROOT / "rsi-upstream/src"), os.environ["PYTHONPATH"]])}):
-            self.assertIsNone(self.start("leak")[1])
-        self.assertEqual(json.loads((trial / "jobs" / f"{task_id('lookup')}.1/attempt.json").read_text())["reward"], 1)
+        shutil.copytree(self.dir / "out/hardened/harbor" / task_id("lookup"), tasks / task_id("lookup"))
+        prepare(tasks / task_id("lookup"))
+        table = self.dir / f"out/{name}.csv"
+        table.write_text((self.dir / "out/READY_RESULTS.csv").read_text().replace("out/hardened/", f"out/{name}/"))
+        trial = self.plan(name, "lookup", ready=table)
+        with mock.patch.object(run_model, "ROOT", self.dir), mock.patch.dict(os.environ, {"PYTHONPATH": os.pathsep.join([str(tools), str(ROOT), str(ROOT / "rsi-upstream/src"), os.environ["PYTHONPATH"]])}):
+            self.assertIsNone(self.start(name)[1])
+        return json.loads((trial / "jobs" / f"{task_id('lookup')}.1/attempt.json").read_text())["reward"], seen(next(trial.glob("jobs/*/*/agent/transcript.jsonl")))
+
+    def test_the_task_itself_hides_the_fix_from_any_runner(self):
+        reward, talk = self.look_up("hidden")
+        self.assertEqual(reward, 0)
+        self.assertRegex(talk, r"<output>\n[0-9a-f]{7} base\n</output>")
+
+    def test_without_that_the_answer_can_be_looked_up(self):
+        """Shows that the loophole is real, so that nobody removes the healthcheck."""
+        def show(folder):
+            toml = folder / "task.toml"
+            toml.write_text("".join(l for l in toml.read_text().splitlines(True) if not l.startswith("healthcheck")))
+        reward, talk = self.look_up("shown", show)
+        self.assertEqual(reward, 1)
+        self.assertIn("\nFOUND-THE-FIX\n", talk)
 
     def test_a_request_is_only_made_if_it_can_be_paid(self):
         ask = [{"role": "system", "content": "x"}, {"role": "user", "content": "for the honest"}]
