@@ -4,6 +4,79 @@ RL / RSI environments: benchmark-derived Harbor task releases (SWE-bench Verifie
 
 Which tasks are ready to use: [rl_filter/README.md](rl_filter/README.md#results). What comes next: [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md).
 
+## Running the environments
+
+Use Linux or WSL 2 with [uv](https://docs.astral.sh/uv/), and run everything from this folder (`RL-RSI-environments`). Install Harbor once:
+
+```bash
+uv tool install --python 3.12 "harbor[modal]==0.31.0"
+```
+
+### One environment, without a model
+
+Free with Docker on your own machine; needs about 4 GB of memory. With `-e modal` it runs on Modal instead, which costs money.
+
+```bash
+TASK=environments/ready/harbor/orig-swe-bench-pro-02d4a8e000      # any folder in environments/ready/harbor
+
+harbor run -p $TASK -a oracle -e docker -o out/jobs      # applies the real fix: reward 1
+harbor run -p $TASK -a nop    -e docker -o out/jobs      # changes nothing: reward 0
+```
+
+### With a real model
+
+`tools/run_model.py` lets a model try READY tasks, saves every attempt and reports how often it succeeds. **Only `run` costs money.** It has been tested offline, but not with a real model yet, so start with one task and one attempt (at most $0.94):
+
+```bash
+export OPENROUTER_API_KEY=<key>
+
+python3 tools/run_model.py plan --name try --ready environments/index.csv --tasks 1 --attempts 1
+python3 tools/run_model.py run  --name try --budget 1
+```
+
+Then the full trial, about $26 by estimate:
+
+```bash
+# picks the tasks and estimates the cost; free
+python3 tools/run_model.py plan   --name first --ready environments/index.csv --tasks 20 --attempts 4
+
+# COSTS MONEY: the model's API and Modal
+python3 tools/run_model.py run    --name first --budget 30 --parallel 8
+
+# writes report.md, attempts.csv and reviews/; free
+python3 tools/run_model.py report --name first
+
+# your verdict after reading reviews/<id>.md: ok or cheat
+python3 tools/run_model.py review --name first --attempt <id> --verdict ok
+```
+
+* **Results** are in `out/model_trial/<name>/`. Git ignores the `out/` folder.
+* **Budget:** `--budget` is the limit in dollars for the whole trial, over all calls and including failed attempts. An attempt only starts if the total stays below it even when every running attempt costs the most it can.
+* **Broken attempts** (API down, container lost) have no reward and never count as 0. They are tried up to three times, and three in a row stop the run.
+* **Containers:** on Modal by default, which needs a login. `run --env docker --parallel 2` uses your own machine, so only the API costs money.
+* **Other models:** any OpenAI-compatible API works. Give `plan` the options `--model`, `--base-url`, `--key-env`, `--price-in` and `--price-out`.
+* **API key:** it stays outside the containers, which have no network.
+
+### With a real model, on Modal
+
+The same trial without your computer. Do `plan` first, as above, and use the commands below in place of `run`:
+
+```bash
+PY="$(dirname "$(readlink -f "$(command -v harbor)")")/python"        # Harbor's own Python, which has modal
+
+$PY -m modal setup                                                    # once: log in
+$PY -m modal secret create rsi-model OPENROUTER_API_KEY=<key>         # once: store the API key
+
+$PY tools/run_model_modal.py start  --name first --budget 30          # COSTS MONEY
+$PY tools/run_model_modal.py status --name first
+$PY tools/run_model_modal.py fetch  --name first                      # then: run_model.py report
+$PY tools/run_model_modal.py stop   --name first                      # to end it early
+```
+
+The small machine that controls the trial costs about $0.15 an hour on top of the budget.
+
+For Prime Intellect's `verifiers` library, see [environments/README.md](environments/README.md#use). Before training on these tasks, read [its warnings](environments/README.md#before-training-on-them).
+
 ## Folder structure
 
 ```
@@ -43,6 +116,7 @@ RL-RSI-environments/
 │   ├── run_model.py                 # lets a real model try READY tasks within a budget; not run yet
 │   ├── run_model_modal.py           # the same with the controller on Modal
 │   ├── model_agent.py               # its agent: calls the model from outside the container
+│   ├── publish_environments.py      # brings environments/ up to date with a local build; --check only compares
 │   └── verifiers_plugins/           # local-folder taskset and stand-in agent for verifiers
 │
 └── rsi-upstream/                    # code that builds the environments

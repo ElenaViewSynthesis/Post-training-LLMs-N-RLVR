@@ -274,7 +274,7 @@ python3 tools/run_model.py report --name first                               # r
 python3 tools/run_model.py review --name first --attempt <id> --verdict ok   # or cheat
 ```
 
-* **Where:** WSL or Linux with Harbor and `OPENROUTER_API_KEY` set. To do `run` without your computer, use `tools/run_model_modal.py start`, `status`, `fetch` and `stop` instead.
+* **Where:** WSL or Linux with Harbor and `OPENROUTER_API_KEY` set. In a copy of the GitHub repo, add `--ready environments/index.csv` to `plan`. To do `run` without your computer, use `tools/run_model_modal.py start`, `status`, `fetch` and `stop` instead.
 * **Budget:** covers the whole trial, including failed attempts and earlier calls. An attempt starts only if the budget still holds when every running attempt costs the most it can ($0.94 by default). The API limit of one attempt is `--attempt-usd`.
 * **Isolation:** the model is called from outside the container, which has no network and never sees the API key.
 * **Errors:** an attempt that breaks has no reward and never counts as 0. It is tried up to three times, and three breaks in a row stop the run.
