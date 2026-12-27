@@ -179,65 +179,119 @@ class Volume:
         yield (self.folder / rel).read_bytes()
 
 
-# Does what run_model.py does to the files: the first call finishes one attempt and is cut off in another.
+# Does what run_model.py does to the files: the first call finishes one attempt and is cut off in another, the second does that one again.
 STUB = """import json, sys, time
 from pathlib import Path
 trial = Path("out/model_trial/x")
+def attempt(name, folder, usd, talk, over=True):
+    d = trial / "jobs" / name / folder / "agent"
+    d.mkdir(parents=True)
+    (d / "usage.json").write_text(json.dumps({"usd": usd}))
+    (d / "transcript.jsonl").write_text(talk)
+    if over:
+        (trial / "jobs" / name / "attempt.json").write_text(json.dumps({"reward": 1}))
 first = not (trial / "jobs/t0.1/attempt.json").exists()
-if not first:
-    assert json.loads((trial / "jobs/t1.1/t__a/agent/usage.json").read_text()) == {"usd": 0.3}
+if first:
+    attempt("t0.1", "t__a", 0.1, "1\\n")
+    attempt("t1.1", "t__b", 0.3, "1\\n2", over=False)
+else:
+    old = trial / "jobs/t1.1/t__b/agent"
+    assert ((old / "usage.json").read_text(), (old / "transcript.jsonl").read_text()) == ('{"usd": 0.3}', "1\\n")
     (trial / "broken").mkdir()
     while (trial / "jobs/t1.1").exists():
         try:
             (trial / "jobs/t1.1").rename(trial / "broken/t1.1.9")
         except PermissionError:          # Windows, while the controller reads it
             time.sleep(0.01)
-for name, use in (("t0.1", 0.1), ("t1.1", 0.3)):
-    d = trial / "jobs" / name / "t__a/agent"
-    if not d.exists():
-        d.mkdir(parents=True)
-        (d / "usage.json").write_text(json.dumps({"usd": use}))
-    if name == "t0.1" or not first:
-        (trial / "jobs" / name / "attempt.json").write_text(json.dumps({"reward": 1}))
+    attempt("t1.1", "t__c", 0.2, "1\\n2\\n")
 print("args", sys.argv[1:])
 sys.exit("stopped" if first else 0)
 """
 
 
 class Controller(Folder):
-    def test_a_trial_on_modal_can_be_stopped_continued_and_fetched(self):
-        trial, tmp = self.trial(tasks=2), Path(self.tmp.name)
+    def setUp(self):
+        super().setUp()
+        self.local, self.top, self.calls = self.trial(tasks=2), Path(self.tmp.name), []
         for f, text in {"tools/run_model.py": STUB, "rl_filter/config.toml": "", "rsi-upstream/src/rsi_upstream/agent/x.py": ""}.items():
             Path(f).parent.mkdir(parents=True, exist_ok=True)
             Path(f).write_text(text)
-        calls, volume = [], Volume(tmp / "volume")
-        function = types.SimpleNamespace(from_name=lambda app, name: types.SimpleNamespace(remote=getattr(mod, name), spawn=lambda *a: (calls.append(a), types.SimpleNamespace(object_id="fc-1"))[1]))
+        volume = Volume(self.top / "volume")
+        spawn = lambda *a: (self.calls.append(a), types.SimpleNamespace(object_id="fc-1"))[1]
+        function = types.SimpleNamespace(from_name=lambda app, name: types.SimpleNamespace(remote=getattr(self.mod, name), spawn=spawn))
         passthrough = types.SimpleNamespace(function=lambda **kw: lambda f: f, deploy=lambda name: None)
         image = types.SimpleNamespace(debian_slim=lambda **kw: types.SimpleNamespace(uv_pip_install=lambda *a: None))
         modal = types.SimpleNamespace(App=lambda name: passthrough, Volume=types.SimpleNamespace(from_name=lambda *a, **kw: volume), Image=image, Secret=types.SimpleNamespace(from_name=lambda n: n),
                                       Function=function, FunctionCall=types.SimpleNamespace(from_id=lambda c: types.SimpleNamespace(get=lambda timeout: 0)), exception=types.SimpleNamespace(TimeoutError=TimeoutError))
         with mock.patch.dict(sys.modules, {"modal": modal}):
             sys.modules.pop("run_model_modal", None)
-            mod = importlib.import_module("run_model_modal")
+            self.mod = importlib.import_module("run_model_modal")
+        for p in (mock.patch.object(self.mod.time, "sleep"), mock.patch.object(Path, "home", lambda: self.top), mock.patch.object(self.mod, "DATA", self.top / "volume")):
+            p.start()
+            self.addCleanup(p.stop)
 
-        def cli(*args):
-            with mock.patch.object(sys, "argv", ["x", *args, "--name", "x"]), contextlib.redirect_stdout(io.StringIO()) as out:
-                mod.main()
-            return out.getvalue()
-        with mock.patch.object(mod.time, "sleep"), mock.patch.object(Path, "home", lambda: tmp), mock.patch.object(mod, "DATA", tmp / "volume"):
-            with self.assertRaisesRegex(SystemExit, "budget"):
-                cli("start")
-            for n, code in ((1, 1), (2, 0)):                 # the second machine knows only what is in the volume
-                cli("start", "--budget", "30")
-                with mock.patch.object(mod, "WORK", tmp / f"work{n}"):
-                    self.assertEqual(mod.controller(*calls[-1]), code)
-            self.assertIn("--budget', '30.0', '--parallel', '8'", cli("status"))
-            self.assertIn("2 finished attempts", cli("fetch"))
-            with mock.patch.object(mod.shutil, "copy", side_effect=FileNotFoundError), mock.patch.object(mod.shutil, "copytree", side_effect=mod.shutil.Error):
-                rm.write(tmp / "j/a.1/t/agent/usage.json", {})
-                rm.write(tmp / "j/b.1/attempt.json", {})
-                self.assertEqual(mod.keep(tmp / "j", tmp / "k"), 1)          # an attempt that moves away while it is saved
-        self.assertEqual(sorted(p.relative_to(trial).as_posix() for p in trial.glob("*/*/t__a/agent/usage.json")), ["broken/t1.1.9/t__a/agent/usage.json", "jobs/t0.1/t__a/agent/usage.json", "jobs/t1.1/t__a/agent/usage.json"])
+    def cli(self, *args):
+        with mock.patch.object(sys, "argv", ["x", *args, "--name", "x"]), contextlib.redirect_stdout(io.StringIO()) as out:
+            self.mod.main()
+        return out.getvalue()
+
+    def controller(self, machine):
+        """`start`, and what Modal then does on a new machine, which knows only what is in the volume."""
+        self.cli("start", "--budget", "30")
+        with mock.patch.object(self.mod, "WORK", self.top / machine):
+            return self.mod.controller(*self.calls[-1])
+
+    def test_a_trial_on_modal_can_be_stopped_continued_and_fetched(self):
+        with self.assertRaisesRegex(SystemExit, "budget"):
+            self.cli("start")
+        for machine, code, finished in (("work1", 1, 1), ("work2", 0, 2)):
+            self.assertEqual(self.controller(machine), code)
+            self.assertIn(f"{finished} finished attempts", self.cli("fetch"))
+        self.assertIn("--budget', '30.0', '--parallel', '8'", self.cli("status"))
+        # The attempt that was cut off is only in broken/ now, although it was fetched under its old name before.
+        for name in ("usage.json", "transcript.jsonl"):
+            self.assertEqual(sorted(p.relative_to(self.local).as_posix() for p in self.local.glob(f"*/*/*/agent/{name}")),
+                             [f"broken/t1.1.9/t__b/agent/{name}", f"jobs/t0.1/t__a/agent/{name}", f"jobs/t1.1/t__c/agent/{name}"])
+
+    def test_what_is_saved_while_an_attempt_runs_breaks_and_is_done_again(self):
+        trial, kept = self.top / "work/out/model_trial/x", self.top / "volume/x/kept"
+
+        def attempt(folder, talk, **record):
+            rm.write(trial / "jobs/t0.1" / folder / "agent/usage.json", {})
+            rm.write(trial / "jobs/t0.1" / folder / "agent/transcript.jsonl", talk)
+            if record:
+                rm.write(trial / "jobs/t0.1/attempt.json", record)
+
+        def check(**want):
+            """Which conversation and reward the volume has for the attempt, and for the try that broke."""
+            got = {d: ({p.parts[-3]: p.read_text() for p in kept.glob(f"{d}/*/*/agent/transcript.jsonl")}, [rm.read(p)["reward"] for p in kept.glob(f"{d}/*/attempt.json")]) for d in ("jobs", "broken")}
+            self.assertEqual(got, {"broken": ({}, [])} | want)
+
+        def steps():
+            """What run_model.py does between two saves."""
+            attempt("t__a", "1\n2")
+            yield
+            check(jobs=({"t__a": "1\n"}, []))                          # never half a line
+            attempt("t__a", "1\n2\n", reward=None)
+            yield
+            check(jobs=({"t__a": "1\n2\n"}, [None]))
+            (trial / "broken").mkdir()
+            (trial / "jobs/t0.1").rename(trial / "broken/t0.1.5")
+            attempt("t__b", "3\n")
+            yield
+            check(jobs=({"t__b": "3\n"}, []), broken=({"t__a": "1\n2\n"}, [None]))
+            attempt("t__b", "3\n4\n", reward=1)
+            yield
+        run = steps()
+        with mock.patch.object(self.mod.subprocess, "Popen", return_value=types.SimpleNamespace(poll=lambda: next(run, 0), returncode=0)):
+            self.assertEqual(self.controller("work"), 0)
+        check(jobs=({"t__b": "3\n4\n"}, [1]), broken=({"t__a": "1\n2\n"}, [None]))
+
+    def test_an_attempt_that_moves_away_while_it_is_saved_is_no_error(self):
+        rm.write(self.top / "trial/jobs/a.1/t/agent/usage.json", {})
+        rm.write(self.top / "trial/jobs/b.1/attempt.json", {})
+        with mock.patch.object(self.mod.shutil, "copy", side_effect=FileNotFoundError), mock.patch.object(self.mod.shutil, "copytree", side_effect=self.mod.shutil.Error):
+            self.assertEqual(self.mod.keep(self.top / "trial", self.top / "kept"), 1)
 
 
 if __name__ == "__main__":

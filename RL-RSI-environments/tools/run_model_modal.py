@@ -11,11 +11,14 @@ Once, before the first start, store the API key as a Modal secret. It never goes
 
   modal secret create rsi-model OPENROUTER_API_KEY=<key>
 
-The attempts are kept in the private volume "rsi-model-trials", so a restarted trial carries on where it stopped. The budget is
-the one of run_model.py; the small machine that runs it costs about $0.15 an hour on top and stops after 8 hours at the latest.
+The attempts are kept in the private volume "rsi-model-trials", so a restarted trial carries on where it stopped. Of attempts that
+are still running, the spending and the conversation are saved every 20 seconds. The budget is the one of run_model.py; the small
+machine that runs it costs about $0.15 an hour on top and stops after 8 hours at the latest.
+
+`start` uploads the attempts in out/model_trial/<name>/ too. So `fetch` before you start a trial again: older copies replace newer ones.
 """
 import argparse, io, json, shutil, subprocess, sys, tarfile, time
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import modal
 
@@ -26,24 +29,36 @@ volume = modal.Volume.from_name(VOLUME, create_if_missing=True)
 image = modal.Image.debian_slim(python_version="3.12").uv_pip_install("harbor[modal]==0.31.0", "modal==1.7.1")
 
 
-def keep(jobs, kept):
-    """Copy what is new. A finished attempt never changes; from an unfinished one only the spending is kept."""
-    done = 0
-    for job in (p for p in jobs.glob("*/") if p.is_dir()):
-        try:
-            if (job / "attempt.json").exists():
-                done += 1
-                if not (kept / job.name / "attempt.json").exists():
-                    shutil.rmtree(kept / job.name, ignore_errors=True)
-                    shutil.copytree(job, kept / job.name)
-            else:
-                for use in job.glob("*/agent/usage.json"):
-                    to = kept / use.relative_to(jobs)
-                    to.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy(use, to)
-        except (FileNotFoundError, shutil.Error):
-            pass                                          # run_model.py moved it to broken/ just now: the next call sees it there
-    return done
+def keep_one(job, to):
+    """Copy an attempt: all of it once it is over, until then (or if it was cut off) its spending and the conversation so far."""
+    try:
+        if (job / "attempt.json").exists():
+            if not (to / "attempt.json").exists():
+                shutil.rmtree(to, ignore_errors=True)
+                shutil.copytree(job, to)
+            return
+        for use in job.glob("*/agent/usage.json"):
+            agent, talk = to / use.parent.relative_to(job), use.with_name("transcript.jsonl")
+            agent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(use, agent)
+            if talk.exists():                             # only whole lines: the agent may be in the middle of writing one
+                (agent / talk.name).write_bytes(b"".join(talk.read_bytes().rpartition(b"\n")[:2]))
+    except (FileNotFoundError, shutil.Error):
+        pass                                              # run_model.py moved it to broken/ just now: the next call sees it there
+
+
+def keep(trial, kept):
+    """Copy what is new. Returns how many attempts are over."""
+    for job in (trial / "broken").glob("*/"):
+        if not (kept / "broken" / job.name).exists():     # moved here since the last call, to be done again under its old name
+            (kept / "broken" / job.name).mkdir(parents=True)
+            keep_one(job, kept / "broken" / job.name)
+            # Its copy under the old name makes room for the new try: only now, so that its spending is never missing.
+            shutil.rmtree(kept / "jobs" / job.name.rpartition(".")[0], ignore_errors=True)
+    jobs = [*(trial / "jobs").glob("*/")]
+    for job in jobs:
+        keep_one(job, kept / "jobs" / job.name)
+    return sum((job / "attempt.json").exists() for job in jobs)
 
 
 @app.function(image=image, volumes={str(DATA): volume}, secrets=[modal.Secret.from_name(SECRET)], cpu=2, memory=4096, timeout=LIMIT_SEC, max_containers=1, scaledown_window=2)
@@ -58,11 +73,7 @@ def controller(name, budget, parallel):
             shutil.copytree(store / part, WORK if part == "in" else trial, dirs_exist_ok=True)
 
     def save(state, tail):
-        done = keep(trial / "jobs", store / "kept/jobs")
-        moved = [job for job in (store / "kept/jobs").glob("*/") if not (trial / "jobs" / job.name).exists()]
-        keep(trial / "broken", store / "kept/broken")
-        for job in moved:                                 # only now, so that its spending is never missing
-            shutil.rmtree(job)
+        done = keep(trial, store / "kept")
         (store / "progress.json").write_text(json.dumps({"state": state, "finished_attempts": done, "time": time.time(), "tail": tail}))
         volume.commit()
 
@@ -147,6 +158,10 @@ def main():
         app.deploy(name=APP)
         modal.Function.from_name(APP, "pack").remote(a.name)
         with tarfile.open(fileobj=io.BytesIO(download(a.name, "kept.tar.gz"))) as tar:
+            for kind, job, *folder in (p.parts for p in map(PurePosixPath, tar.getnames()) if len(p.parts) == 3):
+                old = trial / "jobs" / job.rpartition(".")[0]
+                if kind == "broken" and (old / folder[0]).is_dir():      # fetched earlier under its old name, and done again since
+                    shutil.rmtree(old)
             tar.extractall(trial, filter="data")
         print(f"{len(list(trial.glob('jobs/*/attempt.json')))} finished attempts in {trial}")
 
