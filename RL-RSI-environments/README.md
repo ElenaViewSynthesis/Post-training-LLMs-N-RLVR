@@ -40,6 +40,9 @@ RL-RSI-environments/
 │   ├── run_plan.py                  # runs the checks with Harbor, on Docker or Modal
 │   ├── run_plan_modal.py            # the same with the controller on Modal too
 │   ├── run_verifiers.py             # prepares and checks tasks for the verifiers library
+│   ├── run_model.py                 # lets a real model try READY tasks within a budget; not run yet
+│   ├── run_model_modal.py           # the same with the controller on Modal
+│   ├── model_agent.py               # its agent: calls the model from outside the container
 │   └── verifiers_plugins/           # local-folder taskset and stand-in agent for verifiers
 │
 └── rsi-upstream/                    # code that builds the environments

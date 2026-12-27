@@ -263,6 +263,23 @@ Results on 2026-12-26 with published images, on Docker 28.3.3 for Linux on Modal
 * **Built images:** checked on one task per Python repo (24 runs).
 * **Not tested:** macOS, WSL 2, a real model and training.
 
+## Trying a real model
+
+`tools/run_model.py` lets a model work on READY tasks, saves every attempt and reports how often it succeeds. **It has only been tested offline,** with a fake model and a stand-in for containers: no real model has been called yet.
+
+```bash
+python3 tools/run_model.py plan   --name first --tasks 20 --attempts 4       # picks the tasks, estimates the cost; free
+python3 tools/run_model.py run    --name first --budget 30 --parallel 8      # COSTS MONEY: the model's API and Modal
+python3 tools/run_model.py report --name first                               # report, and a page to read per attempt that scored 1
+python3 tools/run_model.py review --name first --attempt <id> --verdict ok   # or cheat
+```
+
+* **Where:** WSL or Linux with Harbor and `OPENROUTER_API_KEY` set. To do `run` without your computer, use `tools/run_model_modal.py start`, `status`, `fetch` and `stop` instead.
+* **Budget:** covers the whole trial, including failed attempts and earlier calls. An attempt starts only if the budget still holds when every running attempt costs the most it can ($0.94 by default). The API limit of one attempt is `--attempt-usd`.
+* **Isolation:** the model is called from outside the container, which has no network and never sees the API key.
+* **Errors:** an attempt that breaks has no reward and never counts as 0. It is tried up to three times, and three breaks in a row stop the run.
+* **Other models:** any OpenAI-compatible API works, with `--model`, `--base-url`, `--key-env`, `--price-in` and `--price-out`.
+
 ## GPU logistics
 
 Building, hardening and checking tasks needs no GPUs. Training a model on them does. Nothing below has been run yet:

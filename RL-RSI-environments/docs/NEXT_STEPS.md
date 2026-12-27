@@ -5,7 +5,7 @@ As of 2026-12-26, 161 SWE-bench Pro tasks are READY. That is enough to try a rea
 | Step | What to build | Done when | Cost |
 |---|---|---|---|
 | **1. Check the 73 new tasks in `verifiers`** (done 2026-12-26) | Nothing new; the task copies are ready | 656 of 657 runs gave the expected reward. The other showed that `f08cfccd27` is flaky, so it was taken out | About $3.30 on Modal |
-| **2. Try a real model** | A runner for 10–20 READY tasks, several attempts each, that saves every attempt | We know how often it succeeds, and every attempt that scored 1 has been read for cheating | About $27, no GPUs (see the GPU plan) |
+| **2. Try a real model** (runner written and tested offline, not run yet) | [`tools/run_model.py`](../rl_filter/README.md#trying-a-real-model): 10–20 READY tasks, several attempts each, every attempt saved | We know how often it succeeds, and every attempt that scored 1 has been read for cheating | About $27, no GPUs (see the GPU plan) |
 | **3. Package the training set** | One folder with all 161 tasks, split into training and validation by repository, with the upstream fix removed from the agent's git history | It loads in `verifiers`, no repository is in both parts, and the agent can't find the fix | Almost nothing |
 | **4. Small training run** | A short `prime-rl` run on the tasks the model solves only sometimes | The score rises on validation tasks, not just training ones | About $510 in three stages (see the GPU plan) |
 | **5. More Pro tasks** | See below | The same checks as the 161 | A few dollars on Modal |
@@ -75,6 +75,6 @@ Found on 2026-12-27. The graders check the hidden tests out of the upstream fix 
 
 ## Open decisions
 
-1. **Before step 2: an API account for INTELLECT-4,** at Prime Intellect or OpenRouter, with a spending limit of about $30.
+1. **Before step 2: an API account for INTELLECT-4,** at Prime Intellect or OpenRouter, with a spending limit of about $30. OpenRouter also lists a free version, `prime-intellect/intellect-4:free`; its limits on requests are not tested. The containers cost about $10 either way.
 2. **Before step 4: where to rent the GPU server,** and whether about $510 is acceptable for the first training run.
 3. **Before step 5: should tasks with one or two proving tests be allowed** if they have at least 10 "still works" tests? Best decided after step 2, which will show whether weak tests get exploited.
