@@ -234,6 +234,8 @@ python -I rl_filter/__main__.py harden --tasks <task_id>=sha256:<image digest> .
 
 **Not cheat-proof:** the agent's code runs in the same process as the tests. A cheat that already knew the names of the required tests and changed only those still got reward 1. Review high-scoring attempts during training.
 
+**The upstream fix is in the git history of all 161 images,** because the grader checks the hidden tests out of that commit. An agent that searches git can copy it, and the grader can't tell. `tools/run_model.py` removes that history before the model starts; `verifiers` doesn't yet.
+
 ## Using the tasks with `verifiers`
 
 Prime Intellect's [`verifiers`](https://github.com/PrimeIntellect-ai/verifiers) library can run hardened tasks, with the separate grading container and the network block intact. It doesn't build Dockerfiles, so each task must name an image it can download. `tools/run_verifiers.py` makes copies that do, and checks them:
