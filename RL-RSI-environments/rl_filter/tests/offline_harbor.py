@@ -11,8 +11,8 @@ ENTER = r"""set -e; n=/mnt; mount -t tmpfs none $n
 for d in usr etc dev; do mkdir $n/$d; mount --rbind /$d $n/$d; done
 for l in bin sbin lib lib64; do [ ! -L /$l ] || cp -P /$l $n/$l; done
 mkdir $n/proc; mount -t proc proc $n/proc
-for d in "$1"/*; do b=$(basename "$d"); mkdir $n/$b; mount --bind "$d" $n/$b; done
-exec /usr/sbin/chroot $n /usr/bin/env -i PATH=/usr/bin:/bin HOME=/root PYTHONPATH=/opt/site bash -c "cd '${3:-/app}'; $2"
+for d in "$1"/*; do b=$(basename "$d"); t=$n/$b; [ $b != usr_local ] || t=$n/usr/local; mkdir -p $t; mount --bind "$d" $t; done
+exec /usr/sbin/chroot $n /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/root PYTHONPATH=/opt/site bash -c "cd '${3:-/app}'; $2"
 """
 
 
@@ -20,7 +20,8 @@ LOSE = "echo LOSE-THE-CONTAINER"                # a model that runs this loses i
 
 
 class FolderEnvironment(BaseEnvironment):
-    """Starts from a copy of the folder $RSI_TEST_IMAGE, whose subfolders become /app, /opt, ..."""
+    """Starts from a copy of the folder $RSI_TEST_IMAGE, whose subfolders become /app, /opt, ... and usr_local /usr/local.
+    {task} in its name stands for the task, so that every task can have its own."""
     lost = False
 
     @staticmethod
@@ -46,7 +47,7 @@ class FolderEnvironment(BaseEnvironment):
 
     async def start(self, force_build):
         self.root = Path(tempfile.mkdtemp(prefix="rsi_box_"))
-        shutil.copytree(os.environ["RSI_TEST_IMAGE"], self.root, dirs_exist_ok=True, symlinks=True)
+        shutil.copytree(os.environ["RSI_TEST_IMAGE"].replace("{task}", self.environment_name), self.root, dirs_exist_ok=True, symlinks=True)
         for d in ("logs/agent", "logs/verifier", "logs/artifacts", "tmp", "root"):
             (self.root / d).mkdir(parents=True, exist_ok=True)
 
@@ -68,7 +69,7 @@ class FolderEnvironment(BaseEnvironment):
     async def exec(self, command, cwd=None, env=None, timeout_sec=None, user=None):
         self.lost = self.lost or LOSE in command
         self.check()
-        p = await asyncio.create_subprocess_exec("unshare", "-Urmn", "--pid", "--fork", "--kill-child", "bash", "-c", ENTER, "enter", str(self.root), command, cwd or "",
+        p = await asyncio.create_subprocess_exec("unshare", "-Urmn", "--pid", "--fork", "--kill-child", "bash", "-c", ENTER, "enter", str(self.root), command, cwd or self.task_env_config.workdir or "",
                                                  stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
         try:
             out, err = await asyncio.wait_for(p.communicate(), timeout_sec)
