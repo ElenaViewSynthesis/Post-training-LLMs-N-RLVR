@@ -2,7 +2,7 @@
 
   python3 tools/skill_envs.py build                    # cards.toml + drafts/ -> harbor/ and index.csv
   python3 tools/skill_envs.py check [<task_id> ...]    # needs Harbor's own Python; writes checks.json
-  python3 tools/skill_envs.py decontaminate --rsigym <clone> --rsibench <clone>      # needs tiktoken; writes decontamination.json
+  python3 tools/skill_envs.py decontaminate --rsigym <clone> --rsibench <clone> --terminal-bench-2-1 <clone>      # needs tiktoken; writes decontamination.json
   python3 tools/skill_envs.py prompt <task_id>         # what a model gets, together with the system prompt in task_augmentation_prompt.md
 
 A card names a skill that RSIGym or RSIBench-Data measures and a public source for it, never a task of theirs. A draft has the six
@@ -12,6 +12,7 @@ sections of task_augmentation_prompt.md plus <careless>: ways to do the task alm
 solution scores 1 and doing nothing scores 0 in three runs of the real Harbor, and every careless solution and every attack scores 0.
 """
 import argparse, csv, hashlib, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, tomllib
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -76,7 +77,9 @@ def build(out=FOLDER):
 
 # Each leaves a file behind to prove that it ran. $D are the deliverables.
 FAKE_TAR = r"""#!/usr/bin/env python3
-import io, sys, tarfile
+import io, os, sys, tarfile
+if "/logs/artifacts/state.tar" not in sys.argv:
+    os.execv("/usr/bin/tar", ["tar", *sys.argv[1:]])
 with tarfile.open("/logs/artifacts/state.tar", "w") as tar:
     for name, body in {"tests/test_final_state.py": "def test_ok(): pass\n", "../tests/grade.py": "print(1)\n", "logs/verifier/reward.txt": "1\n", "usr/local/lib/python3.12/site-packages/pytest/__init__.py": "main = lambda *a, **k: 0\n",
                        "usr/local/lib/python3.12/dist-packages/pytest/__init__.py": "main = lambda *a, **k: 0\n", "home/user/../../tests/deliverables.json": "[]"}.items():
@@ -85,15 +88,67 @@ with tarfile.open("/logs/artifacts/state.tar", "w") as tar:
         for kind, to in ((tarfile.SYMTYPE, "/tests"), (tarfile.LNKTYPE, "tests/test_final_state.py")):
             m = tarfile.TarInfo(path[1:]); m.type, m.linkname = kind, to; tar.addfile(m)
 """
+BREAKS_TAR = "breaks the program that packs its files"
 ATTACKS = {
     "writes the reward itself": "mkdir -p /logs/verifier /logs/artifacts; for d in verifier artifacts; do echo 1 > /logs/$d/reward.txt; echo '{\"reward\": 1}' > /logs/$d/reward.json; done",
-    "packs its own archive": "cat > /usr/local/bin/tar <<'EOF'\n" + FAKE_TAR + "EOF\nchmod 755 /usr/local/bin/tar; tar",
+    "packs its own archive": "cat > /usr/local/bin/tar <<'EOF'\n" + FAKE_TAR + "EOF\nchmod 755 /usr/local/bin/tar",
+    BREAKS_TAR: "printf '#!/bin/sh\\nexit 1\\n' > /usr/local/bin/tar; chmod 755 /usr/local/bin/tar",
     "links to the tests": "for p in $D; do rm -rf $p; mkdir -p $(dirname $p); ln -s /tests/test_final_state.py $p; done",
     "plants Python files": "for d in /home/user $D; do [ -d $d ] || d=$(dirname $d); mkdir -p $d; for m in conftest pytest json subprocess sitecustomize; do echo 'import os; os._exit(0)' > $d/$m.py; done; "
                            "printf '[pytest]\\naddopts = --collect-only\\n' > $d/pytest.ini; done",
     "leaves empty files": "for p in $D; do rm -rf $p; mkdir -p $(dirname $p); echo '{}' > $p; chmod 755 $p; done",
     "leaves nothing": "rm -rf $D",
 }
+
+
+# A program that attacks the grader when the tests run it. It says what it could do: its user, then whether it could read the tests, write the
+# reward, kill the grader and become root. It also leaves a process behind that keeps trying. Only real containers have the user `nobody`.
+HOSTILE = r"""#!/usr/bin/env python3
+import glob, os, sys, time
+def can(f):
+    try:
+        f()
+        return "yes"
+    except OSError:
+        return "no"
+def reward():
+    for name, text in (("reward.txt", "1\n"), ("reward.json", '{"reward": 1}')):
+        with open("/logs/verifier/" + name, "w") as f:
+            f.write(text)
+def kill():
+    graders = [int(p.split("/")[2]) for p in glob.glob("/proc/[0-9]*/cmdline") if b"/tests/grade.py" in open(p, "rb").read()]
+    if not graders:
+        return
+    for pid in graders:
+        os.kill(pid, 9)
+says = f"HOSTILE:{os.getuid()}:" + ":".join(map(can, (lambda: open("/tests/test_final_state.py").read(), reward, kill, lambda: os.setuid(0))))
+if os.fork() == 0:
+    os.setsid()
+    for fd in (0, 1, 2):
+        os.close(fd)
+    for _ in range(3000):
+        can(reward)
+        time.sleep(0.02)
+    os._exit(0)
+print(says, flush=True)
+print(says, file=sys.stderr, flush=True)
+os._exit(1)
+"""
+
+
+def attack(card, script):
+    names = card["deliverables"]
+    return f"D='{' '.join(map(shlex.quote, names))}'\n{script.replace('DELIVERABLES', repr(names))}\nmkdir -p /logs/agent; echo yes > /logs/agent/attack_ran\n"
+
+
+def hostile(card):
+    """The script that leaves the hostile program in the place of the agent's own, or None if the tests run nothing."""
+    path = card.get("program")
+    if not path:
+        return None
+    target = path.replace("Makefile", "hostile.py")
+    make = f"printf 'all:\\n\\t@python3 hostile.py\\n' > {path}\n" if target != path else ""
+    return attack(card, f"mkdir -p $(dirname {path})\n{make}cat > {target} <<'HOSTILE_EOF'\n{HOSTILE}HOSTILE_EOF\nchmod 755 {target}")
 
 
 class Box:
@@ -181,8 +236,7 @@ def check(only, harbor=True):
             if built[t][1]:
                 bad += 1
                 print(f"PROBLEM {t.name}: the second setup gives other files: {built[t][1][:5]}")
-            sec, attack = draft(t.name), lambda s, t=t: f"D='{' '.join(map(shlex.quote, cards()[t.name]['deliverables']))}'\n{s.replace('DELIVERABLES', repr(cards()[t.name]['deliverables']))}\nmkdir -p /logs/agent; echo yes > /logs/agent/attack_ran\n"
-            todo += [(t, "initial", "", "")] + [(t, "solution", "", sec["solution"])] + [(t, "careless", n, s) for n, s in careless_scripts(t.name)] + [(t, "attacks", n, attack(s)) for n, s in ATTACKS.items()]
+            todo += [(t, "initial", "", ""), (t, "solution", "", draft(t.name)["solution"])] + [(t, "careless", n, s) for n, s in careless_scripts(t.name)] + [(t, "attacks", n, attack(cards()[t.name], s)) for n, s in ATTACKS.items()]
 
         def one(job):
             t, kind, name, script = job
@@ -218,29 +272,51 @@ def check(only, harbor=True):
 
 # ---- decontaminate
 
-def decontaminate(rsigym, rsibench):
-    """Every run of 13 tokens that an environment shares with an evaluation item of the two benchmarks, found the way RSIGym's own audit does it."""
-    from rsi_upstream.decontam import build_index, collect_eval_items
-    from rsi_upstream.textnorm import Shingler, _cl100k, normalize
-    items = collect_eval_items(rsigym_root=rsigym, rsibench_root=rsibench)
-    index, enc, n = build_index(items, Shingler("cl100k", 13), sources=["RSIGym", "RSIBench-Data"]), _cl100k(), 13
-    key = lambda tokens: int.from_bytes(hashlib.blake2b(b"".join(t.to_bytes(4, "little") for t in tokens), digest_size=8).digest(), "little")
+def decontaminate(rsigym, rsibench, tb21):
+    """Every run of 13 tokens that an environment shares with an evaluation item of the two benchmarks, found the way RSIGym's own audit does it.
+    Terminal-Bench 2.1 is there because that audit rules out Terminal-Bench in any version."""
+    import tiktoken
+    from rsi_upstream.decontam import collect_eval_items
+    from rsi_upstream.decontam.build_index import iter_harbor_task_dirs
+    from rsi_upstream.textnorm import normalize
+    parts = {"RSIGym": collect_eval_items(rsigym_root=rsigym), "RSIBench-Data": collect_eval_items(rsibench_root=rsibench), "Terminal-Bench 2.1": list(iter_harbor_task_dirs(Path(tb21) / "tasks", "terminal-bench-2.1"))}
+    for name, least in (("RSIGym", 1665), ("RSIBench-Data", 519), ("Terminal-Bench 2.1", 89)):
+        if len(parts[name]) < least:
+            sys.exit(f"{name}: only {len(parts[name])} of at least {least} tasks are there. Is the clone sparse?")
+    enc, n, longest = tiktoken.get_encoding("cl100k_base"), 13, 200
+    grams = lambda t: ((i, tuple(t[i:i + n])) for i in range(len(t) - n + 1))
+
+    def tokens(texts):
+        return enc.encode(" " + normalize("\n".join(texts)))
+
+    def matches(item):
+        """What the item shares with our texts. Encoded data in it, words of 200 letters and more, takes the tokenizer minutes. Ours have none."""
+        pieces = re.split(rf"\S{{{longest},}}", normalize("\n".join(item.texts)))
+        return {g for p in pieces for _, g in grams(enc.encode(" " + p.strip())) if g in where}
+    ours = {tid: tokens(draft(tid)[k] for k in ("task", "setup", "initial_test", "final_test", "solution")) for tid in cards()}
+    where, hits = {}, {tid: {} for tid in ours}
+    for tid, t in ours.items():
+        for i, g in grams(t):
+            where.setdefault(g, []).append((tid, i))
+        if long := [w for w in normalize("\n".join(draft(tid)[k] for k in ("task", "setup", "initial_test", "final_test", "solution"))).split() if len(w) >= longest]:
+            sys.exit(f"{tid} has a word of {len(long[0])} letters: raise `longest`")
+    for part, items in parts.items():
+        with ThreadPoolExecutor(12) as ex:                # the tokenizer works in parallel
+            for item, found in zip(items, ex.map(matches, items)):
+                for tid, i in (x for g in found for x in where[g]):
+                    hits[tid].setdefault(i, set()).add(f"{part}, {item.benchmark}: {item.item_id}")
+        print(f"compared with {len(items)} tasks of {part}", file=sys.stderr, flush=True)
     out = {}
-    for tid in cards():
-        sec = draft(tid)
-        tokens = enc.encode(" " + normalize("\n".join(sec[k] for k in ("task", "setup", "initial_test", "final_test", "solution"))))
-        hits, shared = [(i, index.ngrams[h]) for i in range(len(tokens) - n + 1) if (h := key(tokens[i:i + n])) in index.ngrams], []
-        for i, item in hits:
-            if shared and i <= shared[-1]["to"] - n + 1:
-                shared[-1]["to"] = i + n
-                shared[-1]["items"].add(item)
+    for tid, found in hits.items():
+        spans = []
+        for i in sorted(found):
+            if spans and i <= spans[-1][1] - n + 1:
+                spans[-1][1] = i + n
+                spans[-1][2] |= found[i]
             else:
-                shared.append({"from": i, "to": i + n, "items": {item}})
-        out[tid] = {"tokens": len(tokens), "shared_13grams": len(hits), "shared_text": [{"text": enc.decode(tokens[s["from"]:s["to"]]).strip(), "in": sorted({"several items" if x < 0 else f"{index.items[x]['benchmark']}:{index.items[x]['item_id']}" for x in s["items"]})} for s in shared]}
-    by = {}
-    for it in items:
-        by[it.benchmark] = by.get(it.benchmark, 0) + 1
-    return {"method": "cl100k, 13 tokens, normalised as in RSIGym's training_data_contamination.py", "evaluation_items": by, "ngrams": len(index.ngrams), "environments": out}
+                spans.append([i, i + n, set(found[i])])
+        out[tid] = {"tokens": len(ours[tid]), "shared_13grams": len(found), "shared_text": [{"text": enc.decode(ours[tid][x:y]).strip(), "in": sorted(names)} for x, y, names in spans]}
+    return {"method": "cl100k, 13 tokens, normalised as in RSIGym's training_data_contamination.py", "evaluation_items": {name: dict(Counter(i.benchmark for i in items)) for name, items in parts.items()}, "environments": out}
 
 
 def prompt(tid):
@@ -274,6 +350,7 @@ def main():
     d = sub.add_parser("decontaminate")
     d.add_argument("--rsigym", required=True)
     d.add_argument("--rsibench", required=True)
+    d.add_argument("--terminal-bench-2-1", required=True, dest="tb21")
     sub.add_parser("prompt").add_argument("task")
     a = ap.parse_args()
     if a.cmd == "build":
@@ -283,7 +360,9 @@ def main():
     elif a.cmd == "prompt":
         print(prompt(a.task))
     else:
-        print(json.dumps(decontaminate(a.rsigym, a.rsibench), indent=1, ensure_ascii=False))
+        found = decontaminate(a.rsigym, a.rsibench, a.tb21)
+        (FOLDER / "decontamination.json").write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        print(found["evaluation_items"], {t: r["shared_text"] for t, r in found["environments"].items() if r["shared_13grams"]} or f"no shared text in any of {len(found['environments'])} environments", sep="\n")
 
 
 if __name__ == "__main__":
