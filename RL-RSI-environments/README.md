@@ -226,6 +226,8 @@ RL-RSI-environments/
 │   ├── ready/                       # 160 hardened and checked tasks, for Harbor and for verifiers
 │   └── original/                    # all 1,486 tasks before filtering and hardening
 │
+├── rsigym-rsibench/                 # 10 RL environments for skills that RSIGym and RSIBench-Data measure; start with its README.md
+│
 ├── docs/
 │   ├── NEXT_STEPS.md                # open steps, GPU plan and costs
 │   └── ADR-001-graders-for-jest-mocha-go.md   # why each test tool gets its own grader
@@ -253,6 +255,8 @@ RL-RSI-environments/
 │   ├── run_model_modal.py           # the same with the controller on Modal
 │   ├── model_agent.py               # its agent: calls the model from outside the container
 │   ├── publish_environments.py      # brings environments/ up to date with a local build; --check only compares
+│   ├── skill_envs.py                # builds and checks rsigym-rsibench/, offline and free
+│   ├── skill_envs_modal.py          # the same checks in real containers on Modal
 │   └── verifiers_plugins/           # local-folder taskset and stand-in agent for verifiers
 │
 └── rsi-upstream/                    # code that builds the environments

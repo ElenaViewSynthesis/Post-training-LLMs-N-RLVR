@@ -1,6 +1,6 @@
 # RL environments for the skills that RSIGym and RSIBench-Data measure
 
-10 environments for training, as Harbor task folders. State of 2026-12-27. **They have only been checked offline: not in real containers, and no model has tried them yet.**
+10 environments for training, as Harbor task folders. State of 2026-12-28. **All checks pass in real containers. Nobody but the writer has tried to solve or cheat them yet, and no model has.**
 
 ## They contain none of the benchmarks' tasks
 
@@ -35,17 +35,20 @@ harbor run -p rsigym-rsibench/harbor/skill-cron-freeze -a oracle -e docker      
 
 The agent is root in its container, so nothing there is trusted. Only the files that the task asks for go into a second, clean container, as plain files. The tests run there, and programs of the agent run as `nobody`, away from the tests and the reward. The reward is 1 if every test passes, otherwise 0.
 
+If nothing arrives from the agent's container, the reward is 0 as well. Otherwise an agent could avoid a 0 by breaking its container. So leave out every run for which Harbor reports an error, whatever its reward says: that is how a container lost by the infrastructure shows up.
+
 ## Checked
 
-- **`checks.json`:** the reference solution scored 1 and doing nothing scored 0 in three runs each of the real Harbor, with folders in place of containers. Every careless solution (4 to 7 per environment, each misses one requirement) and every attack on the grader (6 per environment) scored 0.
-- **`decontamination.json`:** shared runs of 13 tokens with the evaluation items of both benchmarks, counted as in RSIGym's own audit.
+- **In real containers** (`checks_modal.json`, Harbor 0.31.0 on Modal, 2026-12-28): the reference solution scored 1 and doing nothing scored 0, three times each. Every careless solution (5 to 7 per environment, each misses one requirement) and every attack on the grader (7 or 8 per environment) scored 0. One attack is a hostile program that the tests run. It couldn't read the tests, write the reward, stop the grader or become root.
+- **Offline** (`checks.json`): the same except for the hostile program, with folders in place of containers. This costs nothing.
+- **Shared text** (`decontamination.json`): no run of 13 tokens is shared with any of 2,273 benchmark tasks, counted as in RSIGym's own audit. These are all tasks in RSIGym's audit files and in RSIBench-Data, and Terminal-Bench 2.1.
 
 ## Not checked yet
 
-- Real containers: building the images, and that programs really run as `nobody`.
-- Attacks by somebody other than the writer, and whether a model solves a task sometimes but not always.
-- SWE tasks from real repositories. RSIBench-Data allows SWE-Gym, SWE-smith and swe-factory as sources.
+- **An independent test.** One was started with two other agents, but they were stopped before they finished.
+- **Difficulty:** whether a model solves a task sometimes, but not always.
+- **SWE tasks from real repositories** aren't here yet. RSIBench-Data allows SWE-Gym, SWE-smith and swe-factory as sources.
 
 ## More environments
 
-Add a card to `cards.toml`. `python3 tools/skill_envs.py prompt <task_id>` prints the request for a model, to go with the system prompt in [task_augmentation_prompt.md](../task_augmentation_prompt.md). Save the answer in `drafts/`, then run `build`, `check` and `decontaminate`.
+Add a card to `cards.toml`. `python3 tools/skill_envs.py prompt <task_id>` prints the request for a model, to go with the system prompt in [task_augmentation_prompt.md](../task_augmentation_prompt.md). Save the answer in `drafts/`, then run `build`, `check` and `decontaminate`. `tools/skill_envs_modal.py` runs the same checks in real containers; all ten cost about $0.15.

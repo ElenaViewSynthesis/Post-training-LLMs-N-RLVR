@@ -96,7 +96,9 @@ def run_tests():
 def grade():
     names = json.loads((TESTS / "deliverables.json").read_text())
     if not STATE.exists():
-        sys.exit("nothing was collected from the agent's container")       # not the agent's fault: no reward
+        # Mostly an agent that broke its container, and that must not be a way around the 0. If the machine lost the container,
+        # Harbor reports an error for the run: such runs don't count, whatever the reward says.
+        return 0, "nothing arrived from the agent's container", {}
     try:
         left_out = restore(names)
     except (OSError, ValueError, EOFError, tarfile.TarError) as e:

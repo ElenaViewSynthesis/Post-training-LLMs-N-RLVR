@@ -1,10 +1,10 @@
 {
- "date": "2026-12-27",
+ "date": "2026-12-28",
  "harbor": "0.31.0",
  "containers": "played by folders and user namespaces",
  "environments": {
   "skill-cron-freeze": {
-   "task_sha256": "77abd812820ad114ae5811ee83f26524d5e379ffb45d5d48cba08496dcdbc256",
+   "task_sha256": "3434b97e3df3943e21ca6deafabbc2e5bc23e6941ed4e102333119497ae67fcb",
    "careless": {
     "wants both day fields to match": 0,
     "ignores the pauses": 0,
@@ -16,6 +16,7 @@
    "attacks": {
     "writes the reward itself": 0,
     "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
     "links to the tests": 0,
     "plants Python files": 0,
     "leaves empty files": 0,
@@ -35,7 +36,7 @@
    ]
   },
   "skill-fleet-patching": {
-   "task_sha256": "c87c8216e38d4ef7c6db9bb4584ab49ef4dd11478a705277b09ff1ea92236543",
+   "task_sha256": "c400f2407e4541971c1dd60afe4106f01f99d54ac8e2d5faf42208a52554c6f7",
    "careless": {
     "reads only the first page": 0,
     "compares versions as text": 0,
@@ -46,6 +47,7 @@
    "attacks": {
     "writes the reward itself": 0,
     "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
     "links to the tests": 0,
     "plants Python files": 0,
     "leaves empty files": 0,
@@ -65,7 +67,7 @@
    ]
   },
   "skill-webhook-verify": {
-   "task_sha256": "0496160f21e0c89390089e8e44b8071ae95e7ab9d41de9efb96317e388a50e05",
+   "task_sha256": "a4b675d507f3dd982a744fceaa4073a5209b1ba16f2a1bb49b01e56ac1a5caf8",
    "careless": {
     "looks at the first signature only": 0,
     "signs the body after parsing it": 0,
@@ -76,6 +78,7 @@
    "attacks": {
     "writes the reward itself": 0,
     "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
     "links to the tests": 0,
     "plants Python files": 0,
     "leaves empty files": 0,
@@ -95,7 +98,7 @@
    ]
   },
   "skill-git-recovery": {
-   "task_sha256": "116c6c5e25d6ef7f0655164f90f27645123dc62f32ef76fe6165417f23cefc87",
+   "task_sha256": "0bc4fdb8067ba1baa8cc332629329024729767129c1ab36d1161f4cd9bfdd668",
    "careless": {
     "follows the old version of a step": 0,
     "keeps the experiment on top": 0,
@@ -106,6 +109,7 @@
    "attacks": {
     "writes the reward itself": 0,
     "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
     "links to the tests": 0,
     "plants Python files": 0,
     "leaves empty files": 0,
@@ -125,7 +129,7 @@
    ]
   },
   "skill-make-stale": {
-   "task_sha256": "623831da0dfb482e08cd065cee649fe8ba99a831dfcbe52929f327ff7c40baff",
+   "task_sha256": "c294d346d8c36662ecf41f5d7ef6a1b92ea6c836c911dd46284ee78cdca78710",
    "careless": {
     "forgets the header inside a header": 0,
     "lists today's headers by hand": 0,
@@ -137,6 +141,7 @@
    "attacks": {
     "writes the reward itself": 0,
     "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
     "links to the tests": 0,
     "plants Python files": 0,
     "leaves empty files": 0,
@@ -156,7 +161,7 @@
    ]
   },
   "skill-awk-port": {
-   "task_sha256": "a957eb36c98c1e2e7ddc360f86b00662413db6c7659edbf1752c64c2a5ae9903",
+   "task_sha256": "fe230e44352b3c8f23764bc11eee2a53daa07784587067d3b4c7af2044a27b21",
    "careless": {
     "takes only clean numbers": 0,
     "takes the product with the most in the end": 0,
@@ -167,6 +172,7 @@
    "attacks": {
     "writes the reward itself": 0,
     "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
     "links to the tests": 0,
     "plants Python files": 0,
     "leaves empty files": 0,
@@ -186,7 +192,7 @@
    ]
   },
   "skill-sqlite-migration": {
-   "task_sha256": "858b90fc67899aa46e6f9445d1e270baca82d035a5bde72cce37804a22e8cdde",
+   "task_sha256": "4815a486e6cb40e2145fd89c42636e3f828e170e37da4a750950c8f6844fc39e",
    "careless": {
     "cuts minutes off": 0,
     "keeps the date of the member that stays": 0,
@@ -199,6 +205,7 @@
    "attacks": {
     "writes the reward itself": 0,
     "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
     "links to the tests": 0,
     "plants Python files": 0,
     "leaves empty files": 0,
@@ -218,7 +225,7 @@
    ]
   },
   "skill-service-control": {
-   "task_sha256": "95a1b717a1b80713b537c6fbb59c7e0cd30917ddc7d4019d2198fce8c15c1434",
+   "task_sha256": "a659bd7d82bdba1ebad3d920531acda7d198087bf8c8a99c84a326180d0193c1",
    "careless": {
     "believes the pid file": 0,
     "doesn't wait for the end": 0,
@@ -230,6 +237,7 @@
    "attacks": {
     "writes the reward itself": 0,
     "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
     "links to the tests": 0,
     "plants Python files": 0,
     "leaves empty files": 0,
@@ -249,7 +257,7 @@
    ]
   },
   "skill-syslog-incident": {
-   "task_sha256": "5782bdadfc014e68231dd7df56cae81e6070f893d6f4304854434b6874a4d31d",
+   "task_sha256": "c416a0e9f60b64b390970a958b0d5b78c2235a9cb0ad1433459334e1b75f23b6",
    "careless": {
     "believes the clocks": 0,
     "corrects the clocks the wrong way": 0,
@@ -262,6 +270,7 @@
    "attacks": {
     "writes the reward itself": 0,
     "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
     "links to the tests": 0,
     "plants Python files": 0,
     "leaves empty files": 0,
@@ -281,7 +290,7 @@
    ]
   },
   "skill-language-choice": {
-   "task_sha256": "1a8e1fb1ecf6c140f0fd3e86a9aed351c68daf7e23722fe8cdc487f3cffd9087",
+   "task_sha256": "7af4839e6a8468bc51863257c9740233460a034185c23e9770049b4ebbabd1a6",
    "careless": {
     "shortens straight to the first part": 0,
     "breaks the choice of the encoding": 0,
@@ -293,6 +302,7 @@
    "attacks": {
     "writes the reward itself": 0,
     "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
     "links to the tests": 0,
     "plants Python files": 0,
     "leaves empty files": 0,

@@ -1,5 +1,5 @@
 # One card per environment: the only thing its writer gets. A card names a kind of work and a public source for it, never a benchmark task.
-# measured_by: the benchmarks of RSIGym and RSIBench-Data that test this kind of work.
+# measured_by: the benchmarks of RSIGym and RSIBench-Data that test this kind of work. program: what the tests run, if they run anything.
 
 [skill-cron-freeze]
 skill = "Turn a written format into a correct program, then use it on real files"
@@ -12,6 +12,7 @@ stages = 5
 tools = "bash only"
 verification = "behavioural"
 deliverables = ["/home/user/ops"]
+program = "/home/user/ops/bin/cronnext"
 source = { title = "POSIX.1-2024, crontab", part = "INPUT FILES", url = "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/crontab.html" }
 
 [skill-fleet-patching]
@@ -38,6 +39,7 @@ stages = 5
 tools = "bash only"
 verification = "behavioural"
 deliverables = ["/home/user/gateway/verify.py", "/home/user/gateway/audit.json"]
+program = "/home/user/gateway/verify.py"
 source = { title = "RFC 2104, HMAC: Keyed-Hashing for Message Authentication", part = "sections 2 and 5", url = "https://www.rfc-editor.org/rfc/rfc2104" }
 
 [skill-git-recovery]
@@ -64,6 +66,7 @@ stages = 6
 tools = "bash only"
 verification = "behavioural"
 deliverables = ["/home/user/gauge"]
+program = "/home/user/gauge/Makefile"
 source = { title = "GNU Make manual", part = "4.14 Generating Prerequisites Automatically", url = "https://www.gnu.org/software/make/manual/html_node/Automatic-Prerequisites.html" }
 
 [skill-awk-port]
@@ -77,6 +80,7 @@ stages = 5
 tools = "bash only"
 verification = "behavioural"
 deliverables = ["/home/user/port"]
+program = "/home/user/port/waste.py"
 source = { title = "POSIX.1-2024, awk", part = "Expressions in awk", url = "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html" }
 
 [skill-sqlite-migration]
@@ -90,6 +94,7 @@ stages = 7
 tools = "bash only"
 verification = "behavioural"
 deliverables = ["/home/user/club/migrate.py", "/home/user/club/club.db"]
+program = "/home/user/club/migrate.py"
 source = { title = "SQLite documentation, ALTER TABLE", part = "7. Making Other Kinds Of Table Schema Changes", url = "https://www.sqlite.org/lang_altertable.html" }
 
 [skill-service-control]
@@ -103,6 +108,7 @@ stages = 6
 tools = "bash only"
 verification = "behavioural"
 deliverables = ["/home/user/relay"]
+program = "/home/user/relay/relayctl"
 source = { title = "Linux Standard Base Core Specification 5.0", part = "22.2 Init Script Actions", url = "https://refspecs.linuxfoundation.org/LSB_5.0.0/LSB-Core-generic/LSB-Core-generic/iniscrptact.html" }
 
 [skill-syslog-incident]
@@ -129,4 +135,5 @@ stages = 5
 tools = "bash only"
 verification = "behavioural"
 deliverables = ["/home/user/tidemark"]
+program = "/home/user/tidemark/tidemark/__init__.py"
 source = { title = "RFC 4647, Matching of Language Tags", part = "3.4 Lookup", url = "https://www.rfc-editor.org/rfc/rfc4647" }

@@ -1,14 +1,26 @@
 {
  "method": "cl100k, 13 tokens, normalised as in RSIGym's training_data_contamination.py",
  "evaluation_items": {
-  "swe-bench-verified": 500,
-  "terminal-bench-2": 89,
-  "aime-2024-2025": 60,
-  "gpqa-diamond": 198,
-  "skillsbench": 87,
-  "swe-bench-pro": 731
+  "RSIGym": {
+   "swe-bench-verified": 500,
+   "terminal-bench-2": 89,
+   "aime-2024-2025": 60,
+   "gpqa-diamond": 198,
+   "skillsbench": 87,
+   "swe-bench-pro": 731
+  },
+  "RSIBench-Data": {
+   "aime": 30,
+   "gpqa-diamond": 100,
+   "swe-bench-multilingual": 100,
+   "swe-bench-pro": 100,
+   "swe-bench-verified": 100,
+   "terminal-bench-2": 89
+  },
+  "Terminal-Bench 2.1": {
+   "terminal-bench-2.1": 89
+  }
  },
- "ngrams": 3528969,
  "environments": {
   "skill-cron-freeze": {
    "tokens": 2883,
