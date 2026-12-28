@@ -1,0 +1,25 @@
+{
+ "task_id": "skill-model-pool",
+ "skill": "Share slow and expensive models between many callers at once",
+ "group": "Services around a model",
+ "measured_by": [
+  "terminal-bench-2",
+  "swe-bench-verified"
+ ],
+ "failure_tags": [
+  "wrong fix",
+  "claimed success without checking",
+  "stops before all requests are done"
+ ],
+ "source": {
+  "title": "RSIGym, model_server",
+  "part": "ModelPool in backend.py at commit c2cc090",
+  "url": "https://github.com/evolvent-ai/RSIGym/tree/main/model_server",
+  "licence": "CC BY-NC 4.0, evolvent-ai. Behaviour adapted and extended, code written anew"
+ },
+ "written_by": {
+  "model": "claude-opus-5-6",
+  "prompt": "task_augmentation_prompt.md"
+ },
+ "benchmark_text_used": false
+}

@@ -1,0 +1,25 @@
+{
+ "task_id": "skill-gateway-service",
+ "skill": "Repair and extend a gateway in front of a model provider",
+ "group": "Services around a model",
+ "measured_by": [
+  "terminal-bench-2",
+  "swe-bench-verified"
+ ],
+ "failure_tags": [
+  "wrong fix",
+  "claimed success without checking",
+  "stops before all requests are done"
+ ],
+ "source": {
+  "title": "RSIGym, rollout_server",
+  "part": "README.md, main.py, catalog.py and guard.py at commit c2cc090",
+  "url": "https://github.com/evolvent-ai/RSIGym/tree/main/rollout_server",
+  "licence": "CC BY-NC 4.0, evolvent-ai. Behaviour adapted, code written anew"
+ },
+ "written_by": {
+  "model": "claude-opus-5-6",
+  "prompt": "task_augmentation_prompt.md"
+ },
+ "benchmark_text_used": false
+}

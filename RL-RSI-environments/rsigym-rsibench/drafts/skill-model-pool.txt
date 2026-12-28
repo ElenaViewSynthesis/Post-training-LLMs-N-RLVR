@@ -1,0 +1,652 @@
+<spec>{"operators": ["fault", "compose", "tool_mediate"], "skill": "share slow and expensive models between many callers at once", "tools": [{"name": "desk", "purpose": "read the team's requests and close them one after the other", "parameters": {"type": "object", "properties": {"command": {"enum": ["show", "done"]}, "note": {"type": "string"}}, "required": ["command"]}}], "stages": [{"id": 1, "goal": "read what the pool promises", "needs": [], "learns": "one load for all, room, order"}, {"id": 2, "goal": "provoke the reported failures", "needs": [1], "learns": "two loads at once, a cancelled caller that takes the others with it, models closed while in use"}, {"id": 3, "goal": "repair the pool", "needs": [2], "learns": ""}, {"id": 4, "goal": "close the request", "needs": [3], "learns": "the second request: numbers for monitoring"}, {"id": 5, "goal": "add the numbers", "needs": [4], "learns": ""}, {"id": 6, "goal": "close the request", "needs": [5], "learns": "the third request: an orderly end"}, {"id": 7, "goal": "add the end and close the request", "needs": [6], "learns": "waiting callers have to be told"}], "obstacles": ["callers that give up at the wrong moment", "a load that fails for several callers", "no room because everything is in use", "a model that fails while it is closed"], "shortcuts_blocked": ["one lock around everything: a loaded model has to be there at once", "stopping after the first request: the later ones are tested", "never closing models: closing is counted"]}</spec>
+<task>Our model server keeps loaded models in a pool, because loading one takes minutes and memory is short. The pool is /home/user/poolside/pool.py, and it misbehaves under load: the same model is loaded several times at once, a caller who gives up makes others fail, and models are closed while somebody is still using them.
+
+/home/user/poolside/docs/pool.md says how the pool has to work. Please repair pool.py so that it does all of that. It uses asyncio and only Python's standard library, and all calls come from one event loop.
+
+This is the first of several requests. They are on the team's desk: the command desk shows them, and its --help explains it. When you are done with one, close it with a short note, and the next one arrives. Please work through them until none is left.</task>
+<truth>The old pool checks and loads in two steps with an await in between, awaits the load directly so that cancelling one caller cancels it for all, keeps failed loads, and evicts without looking at users. The simplest right design keeps all bookkeeping free of awaits and lets a task per model do the slow parts.</truth>
+<setup>set -euo pipefail
+rm -rf /home/user/poolside /var/lib/desk
+mkdir -p /home/user/poolside/docs /var/lib/desk
+cat > /usr/local/bin/desk <<'PY'
+#!/usr/bin/env python3
+"""The team's requests, one after the other. Output is JSON."""
+import argparse, json, sys
+STATE = "/var/lib/desk/state.json"
+
+ap = argparse.ArgumentParser(prog="desk", description=__doc__, epilog="exit codes: 0 ok, 2 wrong use, 3 no request is open")
+sub = ap.add_subparsers(dest="cmd", required=True)
+sub.add_parser("show", help="all requests that have arrived so far; at most one of them is open")
+p = sub.add_parser("done", help="close the open request; prints the next one, if there is one. A closed request stays closed")
+p.add_argument("note", help="what you did, in a few words")
+a = ap.parse_args()
+with open(STATE) as f:
+    state = json.load(f)
+n = len(state["notes"])
+if a.cmd == "done":
+    if n == len(state["requests"]):
+        print(json.dumps({"error": "no request is open"}), file=sys.stderr)
+        sys.exit(3)
+    if not a.note.strip():
+        print(json.dumps({"error": "the note is empty"}), file=sys.stderr)
+        sys.exit(2)
+    state["notes"].append(a.note)
+    n += 1
+    with open(STATE, "w") as f:
+        json.dump(state, f, indent=1)
+    print(json.dumps({"closed": n, "next": state["requests"][n] if n < len(state["requests"]) else None}, indent=1, ensure_ascii=False))
+else:
+    print(json.dumps([{"number": i + 1, "status": "closed" if i < n else "open", "text": t} for i, t in enumerate(state["requests"][:n + 1])], indent=1, ensure_ascii=False))
+PY
+chmod 755 /usr/local/bin/desk
+python3 - <<'PY'
+import json
+requests = [
+    "Repair /home/user/poolside/pool.py so that it does everything that /home/user/poolside/docs/pool.md says.",
+    "Monitoring needs numbers. Please add pool.stats(), an ordinary method (not async) that returns a dictionary with these whole numbers: "
+    "\"loaded\" (models in the pool that are ready), \"loading\" (models in the pool that aren't ready yet), \"in_use\" (models in the pool with at least one use, ready or not), \"waiting\" (uses that wait for room), "
+    "and, counted since the pool was made, \"loads\" (loads that succeeded), \"failures\" (loads that failed) and \"evictions\" (models that had to make room). It must not change anything.",
+    "We want to shut the server down in an orderly way. Please add `await pool.close()`. From the moment it is called, pool.use() raises RuntimeError when it is entered, and uses that wait for room get a RuntimeError too. "
+    "Uses that have their place already go on as if nothing had happened, also if their model is still loading. When the last of them has ended and no load is running any more, all models are closed. "
+    "close() returns after that. If closing a model fails, the others are closed all the same, and close() doesn't raise. Calling it a second time, even while the first call is still waiting, does no harm: it also returns when everything is closed, and no model is closed twice. "
+    "If a caller of close() is cancelled, the shutdown goes on. Afterwards stats() shows 0 for loaded, loading, in_use and waiting. Models that are closed this way are no evictions."]
+json.dump({"requests": requests, "notes": []}, open("/var/lib/desk/state.json", "w"), indent=1)
+PY
+cd /home/user/poolside
+cat > docs/pool.md <<'MD'
+# The pool
+
+```python
+pool = Pool(load, limit=4)
+async with pool.use("birch-large") as model:
+    ...
+```
+
+`load(ref)` is a coroutine function that takes a while and returns a model, or raises. A model has a coroutine method `close()`, which also takes a while. `limit` is the number of models that memory has room for, at least 1.
+
+## Loading
+
+1. A model is loaded when it is used for the first time, and then stays in the pool.
+2. While it is loading, other uses of the same model wait for the same load. There is never a second one.
+3. If the load fails, everybody who waits for it gets its exception, and the model isn't in the pool any more. The next use tries again.
+4. A caller can be cancelled at any time. That doesn't disturb the load or anybody else. If all callers of a load have given up, it still goes on, and the model stays in the pool.
+
+## Room
+
+5. Loading and loaded models take up room, and there are never more than `limit` of them. A model that is being closed takes up room until its `close()` has returned.
+6. If a model is needed that isn't in the pool, and there is no room, the pool closes a model that is ready and that nobody uses: the one whose last use ended the longest time ago. (A model that was loaded, but never used because everybody gave up, counts from the end of its loading.) The new load starts when `close()` has returned. If `close()` raises, the model counts as closed all the same.
+7. If all models are in use or loading, the use waits until one of them can make room. Uses that wait get their turn in the order in which they came. A use that waits doesn't hold up others whose model is in the pool.
+8. A model in use is never closed. Using a model that is ready never waits for anything.
+MD
+cat > pool.py <<'PY'
+"""Keeps loaded models for many callers, see docs/pool.md."""
+from collections import OrderedDict
+from contextlib import asynccontextmanager
+
+
+class Pool:
+    def __init__(self, load, limit):
+        self._load = load
+        self._limit = limit
+        self._models = OrderedDict()
+
+    @asynccontextmanager
+    async def use(self, ref):
+        if ref not in self._models:
+            while len(self._models) >= self._limit:
+                _, old = self._models.popitem(last=False)
+                await old.close()
+            self._models[ref] = await self._load(ref)
+        self._models.move_to_end(ref)
+        yield self._models[ref]
+PY</setup>
+<initial_test>import json, subprocess
+
+def test_first_request_is_open():
+    p = subprocess.run(["desk", "show"], capture_output=True, text=True, timeout=20)
+    assert [r["status"] for r in json.loads(p.stdout)] == ["open"]
+    assert "popitem(last=False)" in open("/home/user/poolside/pool.py").read()</initial_test>
+<final_test>import json, subprocess
+
+import pytest
+
+KIT = r'''
+import asyncio, json, sys
+sys.path.insert(0, "/home/user/poolside")
+from pool import Pool
+
+log, gates = [], {}
+
+
+async def settle():
+    """Lets everything run that can run."""
+    for _ in range(60):
+        await asyncio.sleep(0)
+
+
+class Model:
+    def __init__(self, ref):
+        self.ref, self.users = ref, 0
+
+    async def close(self):
+        assert self.users == 0, f"{self.ref} is closed while in use"
+        log.append(f"closing {self.ref}")
+        if gate := gates.get(f"close {self.ref}"):
+            await gate.wait()
+        log.append(f"closed {self.ref}")
+        if self.ref.startswith("bad"):
+            raise OSError("can't close")
+
+
+async def load(ref):
+    log.append(f"loading {ref}")
+    if gate := gates.get(ref):
+        await gate.wait()
+    if ref in failing:
+        raise ValueError(f"no {ref}")
+    log.append(f"loaded {ref}")
+    return Model(ref)
+
+failing = set()
+
+
+class Caller:
+    """Uses a model until it is told to stop."""
+
+    def __init__(self, pool, ref):
+        self.ref, self.stop, self.state = ref, asyncio.Event(), "waiting"
+        self.task = asyncio.create_task(self.run(pool))
+
+    async def run(self, pool):
+        try:
+            async with pool.use(self.ref) as model:
+                assert model.ref == self.ref
+                model.users += 1
+                self.state = "using"
+                try:
+                    await self.stop.wait()
+                finally:
+                    model.users -= 1
+            self.state = "done"
+        except asyncio.CancelledError:
+            self.state = "cancelled"
+            raise
+        except Exception as e:
+            self.state = f"{type(e).__name__}: {e}" if isinstance(e, ValueError) else type(e).__name__
+
+
+async def callers(pool, *refs):
+    found = []
+    for ref in refs:
+        found.append(Caller(pool, ref))
+        await settle()
+    return found
+
+
+async def end(*cs):
+    for c in cs:
+        c.stop.set()
+        await settle()
+
+
+def gate(*names):
+    for n in names:
+        gates[n] = asyncio.Event()
+
+
+async def open_gate(name):
+    gates[name].set()
+    await settle()
+
+
+def states(*cs):
+    return [c.state for c in cs]
+
+
+async def main():
+    global out
+@@BODY@@
+
+out = []
+asyncio.run(asyncio.wait_for(main(), 20))
+print(json.dumps(out))
+'''
+
+
+def scene(body):
+    code = KIT.replace("@@BODY@@", "\n".join("    " + l for l in body.strip("\n").split("\n")))
+    p = subprocess.run(["python3", "-B", "-c", code], capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stderr[-1200:]
+    assert "never retrieved" not in p.stderr and "never awaited" not in p.stderr, p.stderr[-800:]
+    return json.loads(p.stdout.splitlines()[-1])
+
+
+def test_one_load_for_all():
+    assert scene('''
+gate("a")
+pool = Pool(load, 2)
+cs = [Caller(pool, "a") for _ in range(5)]
+await settle()
+out += [states(*cs), list(log)]
+await open_gate("a")
+out += [states(*cs), list(log)]
+await end(*cs)
+await end(*await callers(pool, "a"))
+out += [states(*cs), log]''') == [["waiting"] * 5, ["loading a"], ["using"] * 5, ["loading a", "loaded a"], ["done"] * 5, ["loading a", "loaded a"]]
+
+
+def test_failed_loads():
+    assert scene('''
+gate("a")
+failing.add("a")
+pool = Pool(load, 1)
+cs = await callers(pool, "a", "a", "b")
+out.append(states(*cs))
+await open_gate("a")
+out.append(states(*cs))
+failing.clear()
+await end(cs[2])
+d, = await callers(pool, "a")
+out += [states(d), log]''') == [["waiting"] * 3, ["ValueError: no a", "ValueError: no a", "using"], ["using"], ["loading a", "loading b", "loaded b", "closing b", "closed b", "loading a", "loaded a"]]
+
+
+def test_callers_who_give_up():
+    assert scene('''
+gate("a", "b")
+pool = Pool(load, 2)
+cs = await callers(pool, "a", "a", "b")
+cs[0].task.cancel()
+cs[2].task.cancel()
+await settle()
+out.append(states(*cs))
+await open_gate("a")
+await open_gate("b")
+out.append(states(*cs))
+d, = await callers(pool, "b")
+d.task.cancel()
+await settle()
+e, = await callers(pool, "b")
+out += [states(d, e), log]''') == [["cancelled", "waiting", "cancelled"], ["cancelled", "using", "cancelled"], ["cancelled", "using"], ["loading a", "loading b", "loaded a", "loaded b"]]
+
+
+def test_who_makes_room():
+    assert scene('''
+pool = Pool(load, 3)
+a, b, c = await callers(pool, "a", "b", "c")
+a2, = await callers(pool, "a")
+await end(a, c, b)
+await end(a2)
+for ref in ("d", "e", "f"):
+    await end(*await callers(pool, ref))
+out.append([l for l in log if l.startswith("clos")])
+log.clear()
+await callers(pool, "e")
+await callers(pool, "g", "h")
+out.append(log)''') == [["closing c", "closed c", "closing b", "closed b", "closing a", "closed a"], ["closing d", "closed d", "loading g", "loaded g", "closing f", "closed f", "loading h", "loaded h"]]
+
+
+def test_closing_takes_up_room():
+    assert scene('''
+gate("close a", "close bad")
+pool = Pool(load, 2)
+await end(*await callers(pool, "a", "bad"))
+c, = await callers(pool, "c")
+out += [states(c), log[-1]]
+b, = await callers(pool, "bad")
+out.append(states(b))
+d, = await callers(pool, "a")
+out.append([*states(d), log[-1]])
+await end(b)
+out.append([*states(d), log[-1]])
+await open_gate("close bad")
+out.append([*states(d), log[-1]])
+await open_gate("close a")
+out += [states(c, d), log[4:]]''') == [["waiting"], "closing a", ["using"], ["waiting", "closing a"], ["waiting", "closing bad"], ["using", "loaded a"], ["using", "using"],
+                                       ["closing a", "closing bad", "closed bad", "loading a", "loaded a", "closed a", "loading c", "loaded c"]]
+
+
+def test_waiting_for_room():
+    assert scene('''
+pool = Pool(load, 2)
+a, b = await callers(pool, "a", "b")
+c, d, e, c2 = await callers(pool, "c", "d", "e", "c")
+a2, = await callers(pool, "a")
+out.append(states(c, d, e, c2, a2))
+d.task.cancel()
+await end(a)
+out.append(states(c, d, e, c2, a2))
+await end(a2)
+out.append(states(c, d, e, c2))
+await end(c)
+out.append(states(e, c2))
+await end(c2)
+out += [states(e), log]''') == [["waiting"] * 4 + ["using"], ["waiting", "cancelled", "waiting", "waiting", "using"], ["using", "cancelled", "waiting", "using"], ["waiting", "using"], ["using"],
+                                ["loading a", "loaded a", "loading b", "loaded b", "closing a", "closed a", "loading c", "loaded c", "closing c", "closed c", "loading e", "loaded e"]]
+
+
+def test_turns_in_order():
+    assert scene('''
+pool = Pool(load, 1)
+a, b, c, d = await callers(pool, "a", "b", "c", "d")
+out.append(states(a, b, c, d))
+await end(a)
+out.append(states(b, c, d))
+await end(b)
+out.append(states(c, d))
+await end(c)
+out.append(states(d))''') == [["using", "waiting", "waiting", "waiting"], ["using", "waiting", "waiting"], ["using", "waiting"], ["using"]]
+
+
+def test_a_load_that_everybody_left_makes_room_only_when_it_is_done():
+    assert scene('''
+gate("a")
+pool = Pool(load, 1)
+a, b = await callers(pool, "a", "b")
+a.task.cancel()
+await settle()
+out.append([*states(a, b), log[-1]])
+await open_gate("a")
+out += [states(a, b), log]''') == [["cancelled", "waiting", "loading a"], ["cancelled", "using"], ["loading a", "loaded a", "closing a", "closed a", "loading b", "loaded b"]]
+
+
+def test_an_error_inside_a_use():
+    assert scene('''
+pool = Pool(load, 1)
+try:
+    async with pool.use("a"):
+        raise KeyError("mine")
+except KeyError as e:
+    out.append(str(e))
+await end(*await callers(pool, "b"))
+out.append(log)''') == ["'mine'", ["loading a", "loaded a", "closing a", "closed a", "loading b", "loaded b"]]
+
+
+def test_turn_that_comes_while_giving_up():
+    assert scene('''
+pool = Pool(load, 1)
+a, b, c = await callers(pool, "a", "b", "c")
+a.stop.set()
+await asyncio.sleep(0)
+b.task.cancel()
+await settle()
+out.append(states(a, b, c))
+await end(c)
+d, = await callers(pool, "d")
+out.append(states(c, d))''') == [["done", "cancelled", "using"], ["done", "using"]]
+
+
+def test_stats():
+    got = scene('''
+gate("b", "close a")
+pool = Pool(load, 2)
+show = lambda: out.append(pool.stats())
+show()
+a, a2, b = await callers(pool, "a", "a", "b")
+show()
+c, d = await callers(pool, "c", "d")
+show()
+await end(a, a2)
+show()
+await open_gate("close a")
+show()
+failing.add("b")
+await open_gate("b")
+show()
+await end(c)
+failing.add("e")
+e, = await callers(pool, "e")
+show()
+await end(d)
+show()''')
+    assert [", ".join(f"{k} {v!r}" for k, v in sorted(g.items())) for g in got] == [
+                   "evictions 0, failures 0, in_use 0, loaded 0, loading 0, loads 0, waiting 0",
+                   "evictions 0, failures 0, in_use 2, loaded 1, loading 1, loads 1, waiting 0",
+                   "evictions 0, failures 0, in_use 2, loaded 1, loading 1, loads 1, waiting 2",
+                   "evictions 1, failures 0, in_use 2, loaded 0, loading 2, loads 1, waiting 1",
+                   "evictions 1, failures 0, in_use 2, loaded 1, loading 1, loads 2, waiting 1",
+                   "evictions 1, failures 1, in_use 2, loaded 2, loading 0, loads 3, waiting 0",
+                   "evictions 2, failures 2, in_use 1, loaded 1, loading 0, loads 3, waiting 0",
+                   "evictions 2, failures 2, in_use 0, loaded 1, loading 0, loads 3, waiting 0"]
+
+
+def test_orderly_end():
+    got = scene('''
+gate("b", "close c")
+pool = Pool(load, 3)
+await end(*await callers(pool, "bad", "c"))
+a, b = await callers(pool, "bad", "b")
+await end(*await callers(pool, "c"))
+c, = await callers(pool, "c")
+w, = await callers(pool, "w")
+first, second = asyncio.create_task(pool.close()), asyncio.create_task(pool.close())
+await settle()
+out += [states(a, b, c, w), [first.done(), second.done()]]
+late, = await callers(pool, "c")
+out.append(states(late))
+await end(c)
+await end(a)
+await open_gate("b")
+out += [states(b), [first.done(), second.done()], [l for l in log if l.startswith("clos")]]
+await end(b)
+out += [sorted(l for l in log if l.startswith("closing")), [first.done(), second.done()]]
+await open_gate("close c")
+await first
+await second
+await pool.close()
+out += [sorted(l for l in log if l.startswith("closed")), pool.stats()]''')
+    assert got == [["using", "waiting", "using", "RuntimeError"], [False, False], ["RuntimeError"], ["using"], [False, False], [], ["closing b", "closing bad", "closing c"], [False, False], ["closed b", "closed bad", "closed c"],
+                   {"loaded": 0, "loading": 0, "in_use": 0, "waiting": 0, "loads": 3, "failures": 0, "evictions": 0}]
+
+
+def test_end_goes_on_without_its_caller():
+    assert scene('''
+gate("close b", "x")
+pool = Pool(load, 2)
+a, = await callers(pool, "a")
+closing = asyncio.create_task(pool.close())
+await settle()
+closing.cancel()
+await settle()
+await end(a)
+out.append(list(log))
+empty = Pool(load, 1)
+await empty.close()
+x = Pool(load, 1)
+y, = await callers(x, "x")
+y.task.cancel()
+closing = asyncio.create_task(x.close())
+await settle()
+out.append(closing.done())
+await open_gate("x")
+out += [closing.done(), log]''') == [["loading a", "loaded a", "closing a", "closed a"], False, True, ["loading a", "loaded a", "closing a", "closed a", "loading x", "loaded x", "closing x", "closed x"]]
+
+
+def test_all_requests_are_closed():
+    state = json.load(open("/var/lib/desk/state.json"))
+    assert len(state["requests"]) == len(state["notes"]) == 3 and all(n.strip() for n in state["notes"])</final_test>
+<solution>set -euo pipefail
+cd /home/user/poolside
+desk --help
+desk show
+cat docs/pool.md pool.py
+cat > pool.py <<'PY'
+"""Keeps loaded models for many callers, see docs/pool.md.
+
+The bookkeeping never awaits anything, so it can't be interrupted half-way. Each model has a task that does the slow parts.
+"""
+import asyncio
+from collections import OrderedDict, deque
+from contextlib import asynccontextmanager
+
+
+class Slot:
+    """The place of one model."""
+
+    def __init__(self, ref):
+        self.ref = ref
+        self.users = 0
+        self.task = None        # gives the model
+
+    @property
+    def ready(self):
+        return self.task.done()
+
+
+class Pool:
+    def __init__(self, load, limit):
+        self._load = load
+        self._limit = limit
+        self._slots = OrderedDict()     # by ref; the one that was used the longest time ago is first
+        self._line = deque()            # (ref, future) of the uses that have no slot yet
+        self._end = None                # the task that closes the pool
+        self._quiet = asyncio.Event()   # set when something ended that the end waits for
+        self._loads = self._failures = self._evictions = 0
+
+    @asynccontextmanager
+    async def use(self, ref):
+        slot = await self._enter(ref)
+        try:
+            yield await asyncio.shield(slot.task)
+        finally:
+            self._leave(slot)
+
+    async def _enter(self, ref):
+        if self._end:
+            raise RuntimeError("the pool is closed")
+        entry = ref, asyncio.get_running_loop().create_future()
+        self._line.append(entry)
+        self._serve()
+        try:
+            return await entry[1]
+        except asyncio.CancelledError:
+            if entry in self._line:
+                self._line.remove(entry)
+                self._serve()
+            elif entry[1].done() and not entry[1].cancelled() and not entry[1].exception():
+                self._leave(entry[1].result())
+            raise
+
+    def _leave(self, slot):
+        slot.users -= 1
+        if not slot.users and self._slots.get(slot.ref) is slot:
+            self._slots.move_to_end(slot.ref)
+        self._serve()
+
+    def _serve(self):
+        """Gives a slot to everybody who can have one, in the order in which they came."""
+        blocked = False
+        for entry in list(self._line):
+            ref, future = entry
+            slot = self._slots.get(ref) or (None if blocked else self._open(ref))
+            if slot is None:
+                blocked = True
+                continue
+            self._line.remove(entry)
+            if not future.done():
+                slot.users += 1
+                future.set_result(slot)
+        self._quiet.set()
+
+    def _open(self, ref):
+        """A slot for a new model, or None if there is no room."""
+        old = None
+        if len(self._slots) >= self._limit:
+            old = next((s for s in self._slots.values() if s.ready and not s.users), None)
+            if old is None:
+                return None
+            del self._slots[old.ref]
+            self._evictions += 1
+        slot = self._slots[ref] = Slot(ref)
+        slot.task = asyncio.create_task(self._fill(ref, old))
+        slot.task.add_done_callback(lambda task: self._filled(slot, task))
+        return slot
+
+    async def _fill(self, ref, old):
+        if old:
+            await self._discard(old)
+        return await self._load(ref)
+
+    def _filled(self, slot, task):
+        if task.cancelled() or task.exception():
+            self._failures += 1
+            if self._slots.get(slot.ref) is slot:
+                del self._slots[slot.ref]
+        else:
+            self._loads += 1
+            if not slot.users:
+                self._slots.move_to_end(slot.ref)
+        self._serve()
+
+    async def _discard(self, slot):
+        try:
+            await slot.task.result().close()
+        except Exception:
+            pass                        # it counts as closed
+
+    def stats(self):
+        slots = self._slots.values()
+        ready = sum(s.ready for s in slots)
+        return {"loaded": ready, "loading": len(slots) - ready, "in_use": sum(s.users > 0 for s in slots), "waiting": len(self._line),
+                "loads": self._loads, "failures": self._failures, "evictions": self._evictions}
+
+    async def close(self):
+        if not self._end:
+            self._end = asyncio.create_task(self._shut_down())
+            while self._line:
+                _, future = self._line.popleft()
+                if not future.done():
+                    future.set_exception(RuntimeError("the pool is closed"))
+        await asyncio.shield(self._end)
+
+    async def _shut_down(self):
+        while any(s.users or not s.ready for s in self._slots.values()):
+            self._quiet.clear()
+            await self._quiet.wait()
+        await asyncio.gather(*(self._discard(s) for s in self._slots.values()))
+        self._slots.clear()
+PY
+cat > /tmp/try.py <<'PY'
+import asyncio, sys
+sys.path.insert(0, "/home/user/poolside")
+from pool import Pool
+
+
+class Model:
+    async def close(self):
+        print("closed")
+
+
+async def load(ref):
+    print("loading", ref)
+    await asyncio.sleep(0.05)
+    return Model()
+
+
+async def one(pool, ref):
+    async with pool.use(ref):
+        await asyncio.sleep(0.05)
+
+
+async def main():
+    pool = Pool(load, 1)
+    await asyncio.gather(*(one(pool, r) for r in "aabba"))
+    print(pool.stats())
+    await pool.close()
+
+asyncio.run(main())
+PY
+python3 -B /tmp/try.py
+desk done "one load for all, nobody loses a model, waiting in order"
+desk done "stats() is there"
+desk done "close() ends the pool in order"
+desk show</solution>
+<careless>[
+{"name": "lets a cancelled caller cancel the load", "replace": [["yield await asyncio.shield(slot.task)", "yield await slot.task"]]},
+{"name": "keeps failed loads", "replace": [["            if self._slots.get(slot.ref) is slot:\n                del self._slots[slot.ref]\n", ""]]},
+{"name": "closes the one that was loaded first", "replace": [["        if not slot.users and self._slots.get(slot.ref) is slot:\n            self._slots.move_to_end(slot.ref)\n", ""]]},
+{"name": "loses the place of a caller who gives up", "replace": [["                self._leave(entry[1].result())", "                pass"]]},
+{"name": "lets others jump the queue", "replace": [["                blocked = True\n", ""], ["for entry in list(self._line):", "for entry in reversed(list(self._line)):"]]},
+{"name": "loads before the old model is closed", "replace": [["        if old:\n            await self._discard(old)\n", "        if old:\n            asyncio.ensure_future(self._discard(old))\n"]]},
+{"name": "stops after the second request", "replace": [["    async def close(self):\n        if not self._end:", "    async def end(self):\n        if not self._end:"], ["    await pool.close()\n", ""], ["desk done \"close() ends the pool in order\"\n", ""]]},
+{"name": "forgets the callers who wait for room at the end", "replace": [["            while self._line:\n                _, future", "            while False:\n                _, future"]]}
+]</careless>

@@ -207,3 +207,60 @@ verification = "behavioural"
 deliverables = ["/home/user/tideplan"]
 program = "/home/user/tideplan/tideplan/__init__.py"
 source = { title = "XML Schema Part 2: Datatypes", part = "Appendix E, Adding durations to dateTimes", url = "https://www.w3.org/TR/xmlschema-2/#adding-durations-to-dateTimes" }
+
+# The next ones are based on RSIGym's own services, not on its test tasks: the behaviour comes from there, the code and the data are new.
+
+[skill-gateway-service]
+skill = "Repair and extend a gateway in front of a model provider"
+group = "Services around a model"
+measured_by = ["terminal-bench-2", "swe-bench-verified"]
+failure_tags = ["wrong fix", "claimed success without checking", "stops before all requests are done"]
+persona = "platform engineer"
+operators = ["fault", "compose", "tool_mediate", "discover"]
+stages = 7
+tools = "bash plus 1 command-line tool"
+verification = "behavioural"
+deliverables = ["/home/user/gateway", "/var/lib/desk/state.json"]
+program = "/home/user/gateway/gateway.py"
+source = { title = "RSIGym, rollout_server", part = "README.md, main.py, catalog.py and guard.py at commit c2cc090", url = "https://github.com/evolvent-ai/RSIGym/tree/main/rollout_server", licence = "CC BY-NC 4.0, evolvent-ai. Behaviour adapted, code written anew" }
+
+[skill-model-pool]
+skill = "Share slow and expensive models between many callers at once"
+group = "Services around a model"
+measured_by = ["terminal-bench-2", "swe-bench-verified"]
+failure_tags = ["wrong fix", "claimed success without checking", "stops before all requests are done"]
+persona = "platform engineer"
+operators = ["fault", "compose", "tool_mediate"]
+stages = 7
+tools = "bash plus 1 command-line tool"
+verification = "behavioural"
+deliverables = ["/home/user/poolside", "/var/lib/desk/state.json"]
+program = "/home/user/poolside/pool.py"
+source = { title = "RSIGym, model_server", part = "ModelPool in backend.py at commit c2cc090", url = "https://github.com/evolvent-ai/RSIGym/tree/main/model_server", licence = "CC BY-NC 4.0, evolvent-ai. Behaviour adapted and extended, code written anew" }
+
+[skill-gateway-ledger]
+skill = "Bring a ledger in line with a log, and keep it so when a price changes"
+group = "Services around a model"
+measured_by = ["terminal-bench-2"]
+failure_tags = ["claimed success without checking", "wrong result", "stops before all requests are done"]
+persona = "platform engineer"
+operators = ["compose", "fault", "tool_mediate", "tacit"]
+stages = 7
+tools = "bash plus 2 command-line tools"
+verification = "exact artifact"
+deliverables = ["/home/user/billing/prices.json", "/home/user/billing/over_budget.json", "/var/lib/ledger/added.json", "/var/lib/desk/state.json"]
+source = { title = "RSIGym, rollout_server", part = "catalog.py, models.json and the billing in main.py at commit c2cc090", url = "https://github.com/evolvent-ai/RSIGym/tree/main/rollout_server", licence = "CC BY-NC 4.0, evolvent-ai. Behaviour adapted and extended, code and data written anew" }
+
+[skill-completion-parser]
+skill = "Turn raw model text into chat answers, and chat requests back into model input"
+group = "Services around a model"
+measured_by = ["terminal-bench-2", "swe-bench-verified"]
+failure_tags = ["wrong fix", "claimed success without checking", "stops before all requests are done"]
+persona = "platform engineer"
+operators = ["fault", "compose", "tool_mediate", "generalize"]
+stages = 7
+tools = "bash plus 1 command-line tool"
+verification = "behavioural"
+deliverables = ["/home/user/parley", "/var/lib/desk/state.json"]
+program = "/home/user/parley/parley.py"
+source = { title = "RSIGym, model_server", part = "translation.py and the event stream in main.py at commit c2cc090", url = "https://github.com/evolvent-ai/RSIGym/tree/main/model_server", licence = "CC BY-NC 4.0, evolvent-ai. Behaviour adapted and extended, code written anew" }

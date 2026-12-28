@@ -1,0 +1,24 @@
+{
+ "task_id": "skill-gateway-ledger",
+ "skill": "Bring a ledger in line with a log, and keep it so when a price changes",
+ "group": "Services around a model",
+ "measured_by": [
+  "terminal-bench-2"
+ ],
+ "failure_tags": [
+  "claimed success without checking",
+  "wrong result",
+  "stops before all requests are done"
+ ],
+ "source": {
+  "title": "RSIGym, rollout_server",
+  "part": "catalog.py, models.json and the billing in main.py at commit c2cc090",
+  "url": "https://github.com/evolvent-ai/RSIGym/tree/main/rollout_server",
+  "licence": "CC BY-NC 4.0, evolvent-ai. Behaviour adapted and extended, code and data written anew"
+ },
+ "written_by": {
+  "model": "claude-opus-5-6",
+  "prompt": "task_augmentation_prompt.md"
+ },
+ "benchmark_text_used": false
+}

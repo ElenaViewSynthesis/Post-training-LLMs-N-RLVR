@@ -63,6 +63,22 @@
    {
     "name": "skill-calendar-steps",
     "path": "rsigym-rsibench/harbor/skill-calendar-steps"
+   },
+   {
+    "name": "skill-gateway-service",
+    "path": "rsigym-rsibench/harbor/skill-gateway-service"
+   },
+   {
+    "name": "skill-model-pool",
+    "path": "rsigym-rsibench/harbor/skill-model-pool"
+   },
+   {
+    "name": "skill-gateway-ledger",
+    "path": "rsigym-rsibench/harbor/skill-gateway-ledger"
+   },
+   {
+    "name": "skill-completion-parser",
+    "path": "rsigym-rsibench/harbor/skill-completion-parser"
    }
   ]
  }
