@@ -6,8 +6,8 @@ from pathlib import Path
 from harbor.environments.base import BaseEnvironment, ExecResult
 from harbor.environments.capabilities import EnvironmentCapabilities
 
-# A new root folder holding the "container's" own folders and the host's programs, with no network and its own processes.
-ENTER = r"""set -e; n=/mnt; mount -t tmpfs none $n
+# A new root folder holding the "container's" own folders and the host's programs, with no network but 127.0.0.1, and its own processes.
+ENTER = r"""set -e; ip link set lo up; n=/mnt; mount -t tmpfs none $n
 for d in usr etc dev; do mkdir $n/$d; mount --rbind /$d $n/$d; done
 for l in bin sbin lib lib64; do [ ! -L /$l ] || cp -P /$l $n/$l; done
 mkdir $n/proc; mount -t proc proc $n/proc
