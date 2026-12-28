@@ -383,13 +383,13 @@ match an eval harness exactly, drop in that harness's templates.
 
 ## What was verified in this build
 
-* **46 unit tests** (`pytest`) cover mutation operators, reverse-patch round trips through git, action
+* **50 unit tests** (`pytest`) cover mutation operators, reverse-patch round trips through git, action
   parsing, the decontam checks, local end-to-end SWE and terminal flows with real pytest runs, the
   forest with heuristic and scripted-LLM policies, the pool evaluator and the meta-task split. Fifteen
   of them run the exported SWE grader on correct fixes and cheats, with folders in place of containers.
   Eight cover the benchmark-derived mode: split determinism and stratification, the holdout gate,
   canary propagation, the release build and export, portable paths, sibling bugs on a git repo,
-  upstream grading of originals, and the grader's offline build step.
+  upstream grading of originals, and the grader's offline build step. Four cover the grader of terminal tasks.
 * **Benchmark-derived release (1,620 items).** Split: SWE-bench Verified 400 derive / 100 holdout,
   SWE-bench Pro 631 / 100, SWE-bench Multilingual 200 / 100, Terminal-Bench 2 59 / 29 / 1 excluded
   (encrypted). 1,737 derived tasks, 1,486 passed the holdout gate and were exported. The 251 failures
