@@ -80,7 +80,8 @@ def sample_axes(rng: random.Random, weights: dict[str, dict[str, float]] | None 
 
 
 def parse_sections(text: str) -> dict[str, str] | None:
-    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
+    # Only the model's own thinking, which comes before the first section. A task can be about these tags.
+    text = re.sub(r"\A(?:[^<]*<think>.*?</think>)+", "", text, flags=re.S)
     out = {}
     for s in _SECTIONS:
         m = re.search(rf"<{s}>\s*(.*?)\s*</{s}>", text, re.S)

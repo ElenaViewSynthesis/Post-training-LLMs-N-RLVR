@@ -15,6 +15,7 @@ from rsi_upstream.augment.terminal_derive import original_bundle as tb_original
 from rsi_upstream.decontam import DecontamGate
 from rsi_upstream.sandbox import LocalSandbox, make_factory
 from rsi_upstream.schema import read_jsonl
+from rsi_upstream.synth.terminal_gen import parse_sections
 from rsi_upstream.textnorm import Shingler
 from rsi_upstream.verify import verify_harbor_upstream, verify_swe, verify_terminal
 
@@ -292,3 +293,10 @@ def test_grader_build_steps_cache_uv_script_deps(tmp_path):
     subprocess.run(["sh", "-n", "-c", step], check=True)
     (d / "tests" / "test.sh").write_text("#!/bin/bash\npython3 /tests/parser.py\n")    # SWE-bench Pro style: offline
     assert grader_build_steps(d) == []
+
+
+def test_sections_keep_think_tags_that_belong_to_the_task():
+    body = {k: f"{k} text" for k in ("task", "truth", "setup", "initial_test", "final_test")} | {"solution": "sed 's/<think>.*<\\/think>//' in.txt; echo '<think>a</think>b'"}
+    text = "\n".join(f"<{k}>{v}</{k}>" for k, v in body.items())
+    assert parse_sections(text) == body
+    assert parse_sections("<think>I will write <task>nonsense</task></think>\nHere it is:\n<think>again</think>" + text) == body
