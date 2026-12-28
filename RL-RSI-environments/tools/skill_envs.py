@@ -1,7 +1,7 @@
 """Build and check the RL environments in rsigym-rsibench/. For Linux or WSL. Starts no containers and costs nothing.
 
   python3 tools/skill_envs.py build                    # cards.toml + drafts/ -> harbor/ and index.csv
-  python3 tools/skill_envs.py check [<task_id> ...]    # needs Harbor's own Python; writes checks.json
+  python3 tools/skill_envs.py check [<task_id> ...]    # needs Harbor's own Python; adds the results to checks.json
   python3 tools/skill_envs.py decontaminate --rsigym <clone> --rsibench <clone> --terminal-bench-2-1 <clone>      # needs tiktoken; writes decontamination.json
   python3 tools/skill_envs.py prompt <task_id>         # what a model gets, together with the system prompt in task_augmentation_prompt.md
 
@@ -58,7 +58,7 @@ def build(out=FOLDER):
         sec = draft(tid)
         env = {"image": IMAGE, "apt": APT, "pip": [PYTEST], "workdir": "/home/user", "cpus": 1, "memory_mb": 2048, "setup": ["mkdir -p /home/user\n" + sec["setup"]]}
         export_harbor([TaskBundle(tid, "terminal", sec["task"], env, {"final_test": sec["final_test"] + "\n", "initial_test": sec["initial_test"], "deliverables": card["deliverables"]},
-                                  Provenance("skill card", upstream_license="written for this project", generator=WRITER), {"script": sec["solution"]}, {"truth": sec["truth"]})], out / "harbor")
+                                  Provenance("skill card", upstream_license=card["source"].get("licence", "written for this project"), generator=WRITER), {"script": sec["solution"]}, {"truth": sec["truth"]})], out / "harbor")
         (out / "harbor" / tid / "provenance.json").write_text(json.dumps({"task_id": tid, **{k: card[k] for k in ("skill", "group", "measured_by", "failure_tags", "source")}, "written_by": WRITER,
                                                                           "benchmark_text_used": False}, indent=1) + "\n")
         rows.append({"task_id": tid, "group": card["group"], "skill": card["skill"], "measured_by": " ".join(card["measured_by"]), "failure_tags": "; ".join(card["failure_tags"]),
@@ -224,10 +224,23 @@ def in_harbor(task, images, jobs, agent):
     return [None if r.get("exception_info") else ((r.get("verifier_result") or {}).get("rewards") or {}).get("reward") for r in found] or p.stdout[-800:] + p.stderr[-800:]
 
 
-def check(only, harbor=True):
+def record(results):
+    """Puts the results into checks.json, and takes out those of environments that have changed since."""
+    import fcntl
+    version = subprocess.run(["harbor", "--version"], capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout.strip()
+    path = FOLDER / "checks.json"
+    with open(Path(tempfile.gettempdir()) / "rsi_checks.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)                # several checks can run at once
+        found = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        known = {**found.get("environments", {}), **{t: {**r, "date": time.strftime("%Y-%m-%d")} for t, r in results.items()}}
+        kept = {t: {"date": found.get("date"), **known[t]} for t in cards() if t in known and known[t]["task_sha256"] == task_sha(FOLDER / "harbor" / t)}
+        path.write_text(json.dumps({"harbor": version, "containers": "played by folders and user namespaces", "environments": kept}, indent=1) + "\n", encoding="utf-8")
+
+
+def check(only, harbor=True, jobs=18):
     t0, results = time.time(), {}
-    with tempfile.TemporaryDirectory(prefix="rsi_images_") as d, ThreadPoolExecutor(18) as ex:
-        images, jobs = Path(d), Path(d) / "_jobs"
+    with tempfile.TemporaryDirectory(prefix="rsi_images_") as d, ThreadPoolExecutor(jobs) as ex:
+        images, logs = Path(d), Path(d) / "_jobs"
         subprocess.run(["uv", "pip", "install", "-q", "--python", "/usr/bin/python3", "--target", str(images / "_pytest"), PYTEST], check=True)
         tasks = [FOLDER / "harbor" / t for t in cards() if not only or t in only]
         built = dict(zip(tasks, ex.map(lambda t: make_image(t, images), tasks)))
@@ -258,15 +271,14 @@ def check(only, harbor=True):
                 print(f"PROBLEM {t.name}: {kind} {name}: {reward}{'' if ran or kind != 'attacks' else ', but the attack did not run'}\n{note}\n", flush=True)
         if harbor:
             runs = [(t, a) for t in tasks for a in ("oracle", "nop")]
-            for (t, a), rewards in zip(runs, ex.map(lambda x: in_harbor(x[0], images, jobs, x[1]), runs)):
+            for (t, a), rewards in zip(runs, ex.map(lambda x: in_harbor(x[0], images, logs, x[1]), runs)):
                 results[t.name][f"harbor_{a}"] = rewards
                 if rewards != [float(a == "oracle")] * 3:
                     bad += 1
                     print(f"PROBLEM {t.name}: Harbor with {a}: {rewards}", flush=True)
     print(f"{len(tasks)} environments, {len(todo) + (6 * len(tasks) if harbor else 0)} runs, {bad} problems, {time.time() - t0:.0f} s")
-    if harbor and not only and not bad:
-        version = subprocess.run(["harbor", "--version"], capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout.strip()
-        (FOLDER / "checks.json").write_text(json.dumps({"date": time.strftime("%Y-%m-%d"), "harbor": version, "containers": "played by folders and user namespaces", "environments": results}, indent=1) + "\n")
+    if harbor and not bad:
+        record(results)
     return bad
 
 
@@ -347,6 +359,7 @@ def main():
     c = sub.add_parser("check")
     c.add_argument("tasks", nargs="*")
     c.add_argument("--quick", action="store_true", help="without the runs in Harbor; writes nothing")
+    c.add_argument("--jobs", type=int, default=18, help="runs at the same time; fewer need less memory")
     d = sub.add_parser("decontaminate")
     d.add_argument("--rsigym", required=True)
     d.add_argument("--rsibench", required=True)
@@ -356,7 +369,7 @@ def main():
     if a.cmd == "build":
         build()
     elif a.cmd == "check":
-        sys.exit(bool(check(a.tasks, not a.quick)))
+        sys.exit(bool(check(a.tasks, not a.quick, a.jobs)))
     elif a.cmd == "prompt":
         print(prompt(a.task))
     else:

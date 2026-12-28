@@ -94,6 +94,8 @@ def main():
         # A careless solution may stop with an error of its own. Harbor grades it all the same.
         stopped = kind == "careless" and (row["error"] or "").startswith("Oracle solution exited with code") and row["grade"]
         reward = row["grade"]["reward"] if stopped else None if row["error"] else row["reward"]
+        if stopped:
+            print(f"note: {tid}: the careless solution {what!r} stopped with an error. Is that the mistake it stands for?\n{row['agent'][-300:]}\n")
         if what:
             done[tid][kind][what] = reward
             if "hostile" in what:
