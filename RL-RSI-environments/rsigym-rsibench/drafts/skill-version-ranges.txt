@@ -1,0 +1,306 @@
+<spec>{"operators": ["fault", "discover", "constrain"], "skill": "fix how a package compares and selects versions", "tools": [], "stages": [{"id": 1, "goal": "read the report and the rules", "needs": [], "learns": "order of prereleases, ranges below 1.0.0, when a prerelease may be chosen"}, {"id": 2, "goal": "find the code and run its tests", "needs": [], "learns": "comparing, ranges and choosing are three modules"}, {"id": 3, "goal": "reproduce the complaints", "needs": [2], "learns": ""}, {"id": 4, "goal": "fix the order and the ranges", "needs": [1, 3], "learns": "better comparing alone lets prereleases slip into ranges"}, {"id": 5, "goal": "check the remaining rules and the tests", "needs": [4], "learns": ""}], "obstacles": ["numbers and words in one prerelease", "the first part that is not zero decides", "a prerelease of the next major version is below its release", "build data that must not count"], "shortcuts_blocked": ["handling only the reported versions: others are tried", "refusing all prereleases: some ranges ask for them"]}</spec>
+<task>Berth, the package in /home/user/berth, picks the version of a component to install. People complain:
+
+- With `1.0.0-rc.9` and `1.0.0-rc.10` available, `^1.0.0-rc.1` picks rc.9.
+- `^0.4.2` accepts 0.5.0, which isn't compatible.
+- `^1.2.0` picked `2.0.0-beta.1`.
+
+/home/user/berth/docs/versions.md says how versions and ranges work. Please fix the package so that it follows the document in every respect, not only in these cases. The functions that README.md describes keep their names and arguments, and the tests in tests/ have to pass as they do now.</task>
+<truth>Three mistakes: the prerelease and the build are compared as text, the caret always goes to the next major version, and nothing keeps prereleases out. The parser also takes leading zeros and empty identifiers.</truth>
+<setup>set -euo pipefail
+rm -rf /home/user/berth
+mkdir -p /home/user/berth/{berth,docs,tests}
+cd /home/user/berth
+cat > README.md <<'MD'
+# Berth
+
+- `compare(a, b)`: -1, 0 or 1, if version `a` is lower than, equal to or higher than `b`
+- `satisfies(version, range)`: whether the version is in the range
+- `best(versions, range)`: the highest version in the range as it was given, or `None`. Of several equal ones the first.
+
+Text that is no version or no range raises `ValueError`. The rules are in docs/versions.md.
+MD
+cat > docs/versions.md <<'MD'
+# Versions
+
+A version is `MAJOR.MINOR.PATCH`, then maybe `-` and a prerelease, then maybe `+` and build data: `1.4.0-rc.2+linux.7`. The three numbers have no leading zeros. Prerelease and build data are one or more identifiers separated by dots, and an identifier is one or more ASCII letters, digits and hyphens. An identifier of the prerelease that has only digits has no leading zeros either.
+
+## Order
+
+1. MAJOR, MINOR and PATCH are compared as numbers, in this order.
+2. A version with a prerelease is lower than the same version without one.
+3. Two prereleases are compared identifier by identifier. Identifiers of digits only are compared as numbers, others as ASCII text, and digits only is lower than the others. If all identifiers of the shorter one are equal, the shorter one is lower.
+4. Build data doesn't count.
+
+# Ranges
+
+A range is one or more alternatives separated by `||`; one of them has to fit. An alternative is one or more conditions separated by spaces; all of them have to fit. A condition is a full version with a sign directly in front of it:
+
+- `=` or no sign: equal
+- `<`, `<=`, `>`, `>=`
+- `~1.4.2`: at least 1.4.2 and lower than 1.5.0
+- `^1.4.2`: at least 1.4.2 and lower than the next version in which the first number that isn't 0 is higher. So `^1.4.2` ends before 2.0.0, `^0.4.2` before 0.5.0 and `^0.0.4` before 0.0.5. `^0.0.0` ends before 0.0.1.
+
+A version with a prerelease only fits an alternative if one of its conditions names a prerelease of the same MAJOR.MINOR.PATCH. `>=1.4.0-rc.1` can give 1.4.0-rc.2, but not 1.5.0-rc.1, although that is higher.
+MD
+cat > berth/__init__.py <<'PY'
+from .choose import best
+from .ranges import satisfies
+from .version import compare
+
+__all__ = ["best", "compare", "satisfies"]
+PY
+cat > berth/version.py <<'PY'
+"""Versions such as 1.4.0-rc.2+linux.7."""
+import re
+
+PATTERN = re.compile(r"(\d+)\.(\d+)\.(\d+)(?:-([a-z0-9A-Z.-]+))?(?:\+([a-z0-9A-Z.-]+))?")
+
+
+class Version:
+    def __init__(self, text):
+        m = PATTERN.fullmatch(text)
+        if not m:
+            raise ValueError(f"not a version: {text!r}")
+        self.text = text
+        self.core = tuple(int(n) for n in m.group(1, 2, 3))
+        self.prerelease = m[4] or ""
+        self.build = m[5] or ""
+
+    @property
+    def key(self):
+        """Sorts versions from low to high."""
+        return self.core, not self.prerelease, self.prerelease, self.build
+
+
+def compare(a, b):
+    a, b = Version(a).key, Version(b).key
+    return (a > b) - (a < b)
+PY
+cat > berth/ranges.py <<'PY'
+"""Ranges such as ">=1.4.0 <2.0.0 || ^3.1.0"."""
+import re
+
+from .version import Version
+
+CONDITION = re.compile(r"(<=|>=|<|>|=|~|\^|)(\d.*)")
+
+
+def upper(sign, core):
+    """The first version that ~ or ^ leave out."""
+    major, minor, _ = core
+    return (major, minor + 1, 0) if sign == "~" else (major + 1, 0, 0)
+
+
+def fits(version, sign, wanted):
+    if sign in ("", "="):
+        return version.key == wanted.key
+    if sign == "<":
+        return version.key < wanted.key
+    if sign == "<=":
+        return version.key <= wanted.key
+    if sign == ">":
+        return version.key > wanted.key
+    if sign == ">=":
+        return version.key >= wanted.key
+    return version.key >= wanted.key and version.core < upper(sign, wanted.core)
+
+
+def parse(text):
+    """[[(sign, version), ...], ...]: the alternatives with their conditions."""
+    alternatives = []
+    for part in text.split("||"):
+        conditions = []
+        for word in part.split():
+            m = CONDITION.fullmatch(word)
+            if not m:
+                raise ValueError(f"not a condition: {word!r}")
+            conditions.append((m[1], Version(m[2])))
+        if not conditions:
+            raise ValueError(f"empty alternative in {text!r}")
+        alternatives.append(conditions)
+    return alternatives
+
+
+def satisfies(version, text):
+    version = Version(version)
+    return any(all(fits(version, *c) for c in conditions) for conditions in parse(text))
+PY
+cat > berth/choose.py <<'PY'
+"""Which version to install."""
+from .ranges import satisfies
+from .version import Version
+
+
+def best(versions, text):
+    found = [v for v in versions if satisfies(v, text)]
+    return max(found, key=lambda v: Version(v).key, default=None)
+PY
+cat > tests/test_berth.py <<'PY'
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from berth import best, compare, satisfies  # noqa: E402
+
+
+def test_compare():
+    assert compare("1.10.0", "1.9.3") == 1 and compare("1.0.0-rc.1", "1.0.0") == -1 and compare("2.0.0", "2.0.0") == 0
+
+
+def test_ranges():
+    assert satisfies("1.9.0", "^1.4.2") and not satisfies("2.0.0", "^1.4.2")
+    assert satisfies("1.4.9", "~1.4.2") and not satisfies("1.5.0", "~1.4.2")
+    assert satisfies("3.0.0", ">=1.0.0 <2.0.0 || >=3.0.0")
+
+
+def test_best():
+    assert best(["1.2.0", "1.10.0", "1.9.0", "2.3.1"], "^1.0.0") == "1.10.0" and best(["1.5.2"], ">1.5.2") is None
+
+
+@pytest.mark.parametrize("text", ["1.2", "v1.2.3", "", "1.2.3-"])
+def test_no_version(text):
+    with pytest.raises(ValueError):
+        compare(text, "1.0.0")
+PY</setup>
+<initial_test>import subprocess
+
+def test_the_tests_of_the_package_pass():
+    p = subprocess.run(["python3", "-m", "pytest", "-q", "-p", "no:cacheprovider", "/home/user/berth/tests"], capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stdout[-500:]</initial_test>
+<final_test>import json, subprocess
+
+DRIVER = """
+import json, sys
+sys.path.insert(0, "/home/user/berth")
+import berth
+out = []
+for name, args in json.load(sys.stdin):
+    try:
+        out.append(getattr(berth, name)(*args))
+    except ValueError:
+        out.append("ValueError")
+print(json.dumps(out))
+"""
+LADDER = ["0.0.9", "0.10.0-0", "0.10.0-1", "0.10.0-9", "0.10.0-10", "0.10.0-10.x", "0.10.0--", "0.10.0-10a", "0.10.0-RC", "0.10.0-dev", "0.10.0-dev.2", "0.10.0-dev.11", "0.10.0-dev.a", "0.10.0-dev.a.0", "0.10.0-dev-1", "0.10.0", "0.10.1-a", "0.10.1", "6.0.0", "10.0.0"]
+
+
+def call(*calls):
+    p = subprocess.run(["python3", "-B", "-c", DRIVER], input=json.dumps(calls), capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stderr[-800:]
+    return json.loads(p.stdout)
+
+
+def check(name, cases):
+    got = call(*[(name, c[:-1]) for c in cases])
+    assert [[*c[:-1], g] for c, g in zip(cases, got)] == [list(c) for c in cases]
+
+
+def test_complaints():
+    check("best", [(["6.0.0-rc.9", "6.0.0-rc.10"], "^6.0.0-rc.1", "6.0.0-rc.10"), (["0.4.3", "0.5.0"], "^0.4.2", "0.4.3"), (["6.2.0", "6.8.1", "7.0.0-beta.1"], "^6.2.0", "6.8.1")])
+
+
+def test_order():
+    pairs = [(a, b) for a in LADDER for b in LADDER]
+    assert call(*[("compare", p) for p in pairs]) == [(LADDER.index(a) > LADDER.index(b)) - (LADDER.index(a) < LADDER.index(b)) for a, b in pairs]
+
+
+def test_build_data_does_not_count():
+    check("compare", [("6.0.0+9", "6.0.0+10", 0), ("6.0.0+a", "6.0.0", 0), ("6.0.0-a+b.01", "6.0.0-a", 0)])
+    check("satisfies", [("6.0.0+x", "=6.0.0", True), ("6.0.0+x", ">6.0.0", False), ("6.0.0", "6.0.0+y", True), ("6.0.0+x", "<=6.0.0", True)])
+    check("best", [(["6.0.0+b", "6.0.0+c", "6.0.0"], "6.0.0", "6.0.0+b"), (["0.9.0", "6.0.0", "6.0.0+z"], ">=0.1.0", "6.0.0")])
+
+
+def test_caret_and_tilde():
+    check("satisfies", [("0.4.2", "^0.4.2", True), ("0.4.99", "^0.4.2", True), ("0.5.0", "^0.4.2", False), ("0.0.4", "^0.0.4", True), ("0.0.5", "^0.0.4", False), ("0.0.0", "^0.0.0", True), ("0.0.1", "^0.0.0", False),
+                        ("0.1.0", "^0.0.0", False), ("6.99.0", "^6.0.0", True), ("6.4.1", "^6.4.2", False), ("0.4.9", "~0.4.2", True), ("0.5.0", "~0.4.2", False), ("0.0.9", "~0.0.4", True), ("8.0.0", "^7.0.5", False)])
+
+
+def test_prereleases_need_a_condition_that_names_them():
+    check("satisfies", [("6.4.0-rc.2", ">=6.4.0-rc.1", True), ("6.5.0-rc.1", ">=6.4.0-rc.1", False), ("6.5.0", ">=6.4.0-rc.1", True), ("7.0.0-a", "<7.0.0", False), ("7.0.0-a", "^6.0.0", False), ("6.4.0-a", "~6.4.0-0", True),
+                        ("6.4.1-a", "~6.4.0-0", False), ("7.0.0-a", ">=6.0.0 <7.0.0-b", True), ("7.0.0-c", ">=6.0.0 <7.0.0-b", False), ("7.0.0-a", "^6.0.0 || >=7.0.0-0 <7.0.0", True), ("7.0.0-a", ">=6.0.0 || <7.0.0-0", False),
+                        ("6.0.0-a", "6.0.0-a", True), ("6.0.0-a", "6.0.0", False), ("0.4.2-b", "^0.4.2-a", True), ("0.4.3-b", "^0.4.2-a", False)])
+
+
+def test_what_is_no_version_or_range():
+    bad = ["01.0.0", "6.02.0", "6.0.0-01", "6.0.0-a..b", "6.0.0-", "6.0.0+", "6.0.0+a..b", "6.0.0-a_b", "1.0", "6.0.0 ", "\u0661.0.0", "6.0.0-a.", "-6.0.0"]
+    assert call(*[("compare", (b, "6.0.0")) for b in bad]) == ["ValueError"] * len(bad)
+    check("compare", [("6.0.0-0a", "6.0.0-0a", 0), ("6.4.0-0", "6.4.0", -1), ("6.0.8+01", "6.0.8", 0), ("6.3.7--.-", "6.3.7", -1)])
+    ranges = ["", "^1.0", "> 6.0.0", "6.0.0 ||", "|| 6.0.0", "^^6.0.0", ">=01.0.0", "6.0.0,7.0.0"]
+    assert call(*[("satisfies", ("6.0.0", r)) for r in ranges]) == ["ValueError"] * len(ranges)
+
+
+def test_best():
+    check("best", [(["6.2.0", "6.10.0", "6.9.0", "7.0.0"], "^6.0.0", "6.10.0"), (["6.0.0"], ">6.0.0", None), ([], "6.0.0", None), (["7.1.0-rc.1", "7.0.0"], ">=6.0.0", "7.0.0"), (["8.0.0", "0.2.9", "0.2.10"], "^0.2.0 || 8.0.1", "0.2.10")])</final_test>
+<solution>set -euo pipefail
+cd /home/user/berth
+cat README.md docs/versions.md berth/*.py
+python3 -m pytest -q -p no:cacheprovider tests
+python3 - <<'PY'
+from pathlib import Path
+
+p = Path("berth/version.py")
+s = p.read_text()
+start, end = s.index("PATTERN ="), s.index("def compare")
+p.write_text(s[:start] + '''NUMBER = r"(0|[1-9][0-9]*)"
+PATTERN = re.compile(rf"{NUMBER}\\.{NUMBER}\\.{NUMBER}(?:-([a-z0-9A-Z.-]+))?(?:\\+([a-z0-9A-Z.-]+))?")
+
+
+def identifier(text):
+    """Digits only is lower than anything else, and is compared as a number."""
+    return (0, int(text), "") if text.isdigit() else (1, 0, text)
+
+
+class Version:
+    def __init__(self, text):
+        m = PATTERN.fullmatch(text)
+        if not m:
+            raise ValueError(f"not a version: {text!r}")
+        self.text = text
+        self.core = tuple(int(n) for n in m.group(1, 2, 3))
+        self.prerelease = m[4].split(".") if m[4] else []
+        build = m[5].split(".") if m[5] else []
+        if "" in self.prerelease + build or any(i.isdigit() and i != "0" and i[0] == "0" for i in self.prerelease):
+            raise ValueError(f"not a version: {text!r}")
+
+    @property
+    def key(self):
+        """Sorts versions from low to high. Build data doesn't count."""
+        return self.core, not self.prerelease, [identifier(i) for i in self.prerelease]
+
+
+''' + s[end:])
+
+p = Path("berth/ranges.py")
+s = p.read_text()
+old = "    return (major, minor + 1, 0) if sign == \"~\" else (major + 1, 0, 0)\n"
+new = '''    if sign == "~" or (major == 0 and minor > 0):
+        return major, minor + 1, 0
+    return (major + 1, 0, 0) if major else (0, 0, patch + 1)
+'''
+assert old in s
+s = s.replace(old, new).replace("major, minor, _ = core", "major, minor, patch = core")
+s = s[:s.index("def satisfies")] + '''def allowed(version, conditions):
+    """A prerelease has to be asked for."""
+    return not version.prerelease or any(w.prerelease and w.core == version.core for _, w in conditions)
+
+
+def satisfies(version, text):
+    version = Version(version)
+    return any(allowed(version, conditions) and all(fits(version, *c) for c in conditions) for conditions in parse(text))
+'''
+p.write_text(s)
+PY
+python3 -m pytest -q -p no:cacheprovider tests
+python3 -c "
+from berth import best
+print(best(['1.0.0-rc.9', '1.0.0-rc.10'], '^1.0.0-rc.1'), best(['0.4.3', '0.5.0'], '^0.4.2'), best(['1.8.1', '2.0.0-beta.1'], '^1.2.0'))"</solution>
+<careless>[
+{"name": "lets prereleases into every range", "replace": [["return not version.prerelease or any(w.prerelease and w.core == version.core for _, w in conditions)", "return True"]]},
+{"name": "accepts any prerelease once one is named", "replace": [["any(w.prerelease and w.core == version.core for _, w in conditions)", "any(w.prerelease for _, w in conditions)"]]},
+{"name": "compares words and numbers the wrong way round", "replace": [["(0, int(text), \"\") if text.isdigit() else (1, 0, text)", "(1, int(text), \"\") if text.isdigit() else (0, 0, text)"]]},
+{"name": "forgets versions below 0.1.0", "replace": [["(major + 1, 0, 0) if major else (0, 0, patch + 1)", "(major + 1, 0, 0) if major else (0, 1, 0)"]]},
+{"name": "still takes leading zeros", "replace": [["(0|[1-9][0-9]*)", "([0-9]+)"]]}
+]</careless>

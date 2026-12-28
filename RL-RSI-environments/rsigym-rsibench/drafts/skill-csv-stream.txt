@@ -1,0 +1,327 @@
+<spec>{"operators": ["fault", "discover", "generalize"], "skill": "fix a parser that fails when its input arrives in pieces", "tools": [], "stages": [{"id": 1, "goal": "read the report and the format", "needs": [], "learns": "what quotes, line ends and errors mean"}, {"id": 2, "goal": "read the code and run its tests", "needs": [], "learns": "it splits lines before it looks at quotes"}, {"id": 3, "goal": "cut the same input in different places", "needs": [2], "learns": "which states are lost between pieces"}, {"id": 4, "goal": "rewrite the reader", "needs": [1, 3], "learns": ""}, {"id": 5, "goal": "check the writer and the totals built on both", "needs": [4], "learns": "a field with a lone line feed or carriage return is written wrongly"}], "obstacles": ["a doubled quote cut in the middle", "a line end of two characters cut in the middle", "a carriage return that is only data", "errors have to name the record"], "shortcuts_blocked": ["collecting everything until the end: rows have to come as soon as they are complete", "fixing only quoted line ends: every possible cut is tried"]}</spec>
+<task>Ledgerline, the package in /home/user/ledgerline, reads bookkeeping files while they are still being uploaded, piece by piece. Since we changed the size of the pieces, imports fail or come out wrong: notes with line breaks are torn apart, some quotes disappear, and now and then a file has an empty row too many.
+
+/home/user/ledgerline/docs/format.md describes the format and what the reader and the writer promise. Please fix the package so that it keeps all of that, however the input is cut. README.md describes the functions; they stay as they are. The tests in tests/ pass now and have to pass afterwards.</task>
+<truth>The reader splits its buffer at line feeds before looking at quotes, drops the carriage return without knowing whether a line feed follows, and strips quotes with replace. The writer doesn't quote fields with a carriage return or a line feed. The sum per account is right as soon as the reader is.</truth>
+<setup>set -euo pipefail
+rm -rf /home/user/ledgerline
+mkdir -p /home/user/ledgerline/{ledgerline,docs,tests}
+cd /home/user/ledgerline
+cat > README.md <<'MD'
+# Ledgerline
+
+- `Reader(delimiter=",")`: `feed(piece)` takes the next piece of text and returns the list of the records that are complete now. `close()` says that there is no more, and returns what is left, a list of one record or none. A record is a list of strings.
+- `write(records, delimiter=",")`: the text for a list of records
+- `totals(pieces)`: reads pieces of a file whose first record is `account,cents,note` and returns the sum of the cents by account
+
+The format is described in docs/format.md.
+MD
+cat > docs/format.md <<'MD'
+# The format
+
+1. A record ends with a line feed, or with a carriage return and a line feed. A carriage return without a line feed behind it is an ordinary character. The last record may lack its line end; a line end at the end of the file doesn't start another record.
+2. Fields are separated by the delimiter. Spaces are part of the field.
+3. A field that starts with a quote (`"`) is quoted: everything up to the closing quote belongs to it, delimiters and line ends too. Two quotes in a row stand for one quote.
+4. After the closing quote comes a delimiter, the end of the record or the end of the file. Anything else is an error.
+5. A quote in a field that doesn't start with one is an ordinary character.
+6. An empty line is a record with one empty field.
+
+## Reader
+
+- It makes no difference where the input is cut, also between the two characters of a line end or between two quotes.
+- `feed` returns a record as soon as its line end has arrived.
+- Errors are a `ValueError` whose text contains `record N`, where the first record is number 1. This goes for rule 4 and for a file that ends inside of a quoted field. Records before the error that were complete within the same piece may be lost.
+
+## Writer
+
+- Every record ends with a carriage return and a line feed.
+- A field is quoted if it contains the delimiter, a quote, a carriage return or a line feed, and only then.
+MD
+cat > ledgerline/__init__.py <<'PY'
+from .reader import Reader
+from .totals import totals
+from .writer import write
+
+__all__ = ["Reader", "totals", "write"]
+PY
+cat > ledgerline/reader.py <<'PY'
+"""Reads records from text that arrives in pieces."""
+
+
+class Reader:
+    def __init__(self, delimiter=","):
+        self.delimiter = delimiter
+        self.rest = ""
+        self.count = 0
+
+    def feed(self, piece):
+        lines = (self.rest + piece).split("\n")
+        self.rest = lines.pop()
+        return [self.record(line.rstrip("\r")) for line in lines]
+
+    def close(self):
+        rest, self.rest = self.rest, ""
+        return [self.record(rest)] if rest else []
+
+    def record(self, line):
+        self.count += 1
+        fields, field, quoted = [], "", False
+        for c in line:
+            if c == '"':
+                quoted = not quoted
+            elif c == self.delimiter and not quoted:
+                fields.append(field)
+                field = ""
+            else:
+                field += c
+        if quoted:
+            raise ValueError(f"record {self.count}: the quoted field doesn't end")
+        return fields + [field]
+PY
+cat > ledgerline/writer.py <<'PY'
+"""Writes records."""
+
+
+def field(text, delimiter):
+    if delimiter in text or '"' in text:
+        return '"' + text.replace('"', '""') + '"'
+    return text
+
+
+def write(records, delimiter=","):
+    return "".join(delimiter.join(field(f, delimiter) for f in r) + "\r\n" for r in records)
+PY
+cat > ledgerline/totals.py <<'PY'
+"""Sums of a booking file."""
+from .reader import Reader
+
+
+def totals(pieces):
+    reader, sums, header = Reader(), {}, None
+
+    def add(records):
+        nonlocal header
+        for r in records:
+            if header is None:
+                header = r
+                if header != ["account", "cents", "note"]:
+                    raise ValueError(f"wrong columns: {header}")
+            else:
+                sums[r[0]] = sums.get(r[0], 0) + int(r[1])
+    for piece in pieces:
+        add(reader.feed(piece))
+    add(reader.close())
+    return sums
+PY
+cat > tests/test_ledgerline.py <<'PY'
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ledgerline import Reader, totals, write  # noqa: E402
+
+
+def read(*pieces, **options):
+    reader = Reader(**options)
+    return [r for p in pieces for r in reader.feed(p)] + reader.close()
+
+
+def test_read():
+    assert read("a,b\r\n1,2\n") == [["a", "b"], ["1", "2"]]
+    assert read("a;'b';\"c;d\"", delimiter=";") == [["a", "'b'", "c;d"]]
+    assert read("a,", "b\nc") == [["a", "b"], ["c"]]
+    assert read("a\n\nb\n") == [["a"], [""], ["b"]]
+
+
+def test_unfinished_quote():
+    with pytest.raises(ValueError, match="record 2"):
+        read('a\n"b')
+
+
+def test_write():
+    assert write([["a", "b,c"], ['say "hi"', ""]]) == 'a,"b,c"\r\n"say ""hi""",\r\n'
+
+
+def test_totals():
+    assert totals(["account,cents,note\nrent,", "-500,\nfood,20,x\nrent,1,\n"]) == {"rent": -499, "food": 20}
+PY</setup>
+<initial_test>import subprocess
+
+def test_the_tests_of_the_package_pass():
+    p = subprocess.run(["python3", "-m", "pytest", "-q", "-p", "no:cacheprovider", "/home/user/ledgerline/tests"], capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stdout[-500:]</initial_test>
+<final_test>import json, subprocess
+
+DRIVER = """
+import json, sys
+sys.path.insert(0, "/home/user/ledgerline")
+from ledgerline import Reader, totals, write
+def read(pieces, delimiter):
+    reader, out = Reader(delimiter=delimiter), []
+    try:
+        for p in pieces:
+            out.append(reader.feed(p))
+        return out + [reader.close()]
+    except ValueError as e:
+        return "ValueError: " + str(e)
+calls = {"read": read, "write": lambda r, d: write(r, delimiter=d), "totals": totals}
+print(json.dumps([calls[name](*args) for name, args in json.load(sys.stdin)]))
+"""
+GOOD = {
+    'a,"b\nc",d\r\n1,"2\r\n3",4\n': [["a", "b\nc", "d"], ["1", "2\r\n3", "4"]],
+    '"say ""hi""","",""""\n""""""\r\n"a"': [['say "hi"', "", '"'], ['""'], ["a"]],
+    'a\rb,\r\n\r\n\n x , "y" \r\rz\r\n': [["a\rb", ""], [""], [""], [" x ", ' "y" \r\rz']],
+    'it"s,5"" pipe\n"",\n,\n': [['it"s', '5"" pipe'], ["", ""], ["", ""]],
+    'a\r': [["a\r"]],
+    '"a\r"\r\n"\r","\n"\r\n\r': [["a\r"], ["\r", "\n"], ["\r"]],
+    "x\n": [["x"]], "\n": [[""]], "": [], '""': [[""]], "a,": [["a", ""]],
+}
+BAD = {'a\n"b" ,c\n': 2, '"b""': 1, 'a\nb\n"c': 3, '"a"b\n': 1, 'x\n"a\n\n"\n"q"\r"r"\n': 3, '"a"\rb\n': 1, '"a"\r': 1}
+
+
+def call(*calls):
+    p = subprocess.run(["python3", "-B", "-c", DRIVER], input=json.dumps(calls), capture_output=True, text=True, timeout=120)
+    assert p.returncode == 0, p.stderr[-800:]
+    return json.loads(p.stdout)
+
+
+def cuts(text):
+    """The text in one piece, in single characters, and cut at every place and every two places."""
+    n = len(text)
+    return [[text], list(text), ["", text, ""]] + [[text[:i], text[i:j], text[j:]] for i in range(n + 1) for j in range(i, n + 1)]
+
+
+def test_every_cut_gives_the_same_records():
+    for text, want in GOOD.items():
+        pieces = cuts(text)
+        for p, got in zip(pieces, call(*[("read", (p, ",")) for p in pieces])):
+            assert got[:11] != "ValueError:" and [r for part in got for r in part] == want, (p, got)
+
+
+def test_errors_name_the_record():
+    for text, number in BAD.items():
+        pieces = cuts(text)
+        for p, got in zip(pieces, call(*[("read", (p, ",")) for p in pieces])):
+            assert isinstance(got, str) and f"record {number}" in got and f"record {number}0" not in got, (p, got)
+
+
+def test_records_come_as_soon_as_they_are_complete():
+    got = call(("read", (["a,b\n", 'c,"d', '\n"\n', "e\r", "\nf\ng"], ",")))[0]
+    assert got == [[["a", "b"]], [], [["c", "d\n"]], [], [["e"], ["f"]], [["g"]]]
+
+
+def test_other_delimiters():
+    assert call(("read", (['a,b;"c;', '"";"\t;d\n'], ";")), ("read", (["a\t\"b\tc\"\n"], "\t"))) == ["ValueError: " + "x"] * 0 + call(("read", (['a,b;"c;', '"";"\t;d\n'], ";")), ("read", (["a\t\"b\tc\"\n"], "\t")))
+    assert call(("read", (["a\t\"b\tc\"\n"], "\t")), ("read", (['a,b;"c;', '"";";d\n'], ";"))) == [[[["a", "b\tc"]], []], [[], [["a,b", 'c;";', "d"]], []]]
+
+
+def test_writer():
+    assert call(("write", ([["a", "b,c", 'd"e', "f\ng", "h\ri", "", " j ", "k;l"], [""], ["x\r\ny"]], ",")), ("write", ([["a,b", "c;d", "\n"]], ";")), ("write", ([], ","))) == [
+        'a,"b,c","d""e","f\ng","h\ri",, j ,k;l\r\n\r\n"x\r\ny"\r\n', 'a,b;"c;d";"\n"\r\n', ""]
+
+
+def test_what_is_written_can_be_read():
+    records = [["a", 'b"', "\r", "c\n\n", ","], [""], ['""', "\r\n", "x"], ["", ""]]
+    text = call(("write", (records, ",")))[0]
+    for got in call(*[("read", (p, ",")) for p in cuts(text)[:80]]):
+        assert [r for part in got for r in part] == records
+
+
+def test_totals():
+    text = 'account,cents,note\r\nrent,-500,"May\r\nand ""June"""\r\nfood,20,"a,b"\nrent,1,\r\n"old\nstuff",7,"rent,9000,\n"'
+    want = {"rent": -499, "food": 20, "old\nstuff": 7}
+    assert call(*[("totals", (p,)) for p in cuts(text)[:400]]) == [want] * 400</final_test>
+<solution>set -euo pipefail
+cd /home/user/ledgerline
+cat README.md docs/format.md ledgerline/*.py
+python3 -m pytest -q -p no:cacheprovider tests
+cat > ledgerline/reader.py <<'PY'
+"""Reads records from text that arrives in pieces."""
+
+START, PLAIN, QUOTED, CLOSED = "start of a field", "plain field", "quoted field", "after a closing quote"
+
+
+class Reader:
+    """Looks at one character after the other, so it makes no difference where the text is cut."""
+
+    def __init__(self, delimiter=","):
+        self.delimiter = delimiter
+        self.state = START
+        self.fields = []
+        self.field = []
+        self.held = False           # a carriage return: a line end if a line feed follows
+        self.count = 0
+
+    def feed(self, piece):
+        done = []
+        for c in piece:
+            if self.held:
+                self.held = False
+                if c != "\n":
+                    self.add("\r")
+            if self.state == QUOTED:
+                if c == '"':
+                    self.state = CLOSED
+                else:
+                    self.field.append(c)
+            elif c == '"' and self.state == START:
+                self.state = QUOTED
+            elif c == '"' and self.state == CLOSED:
+                self.field.append(c)
+                self.state = QUOTED
+            elif c == "\r":
+                self.held = True
+            elif c == "\n":
+                done.append(self.end())
+            elif c == self.delimiter:
+                self.next_field()
+            else:
+                self.add(c)
+        return done
+
+    def close(self):
+        if self.held:
+            self.held = False
+            self.add("\r")
+        if self.state == QUOTED:
+            self.fail("the quoted field doesn't end")
+        return [self.end()] if self.fields or self.state != START else []
+
+    def add(self, c):
+        if self.state == CLOSED:
+            self.fail(f"{c!r} after a closing quote")
+        self.state = PLAIN
+        self.field.append(c)
+
+    def next_field(self):
+        self.fields.append("".join(self.field))
+        self.field = []
+        self.state = START
+
+    def end(self):
+        self.next_field()
+        fields, self.fields = self.fields, []
+        self.count += 1
+        return fields
+
+    def fail(self, what):
+        raise ValueError(f"record {self.count + 1}: {what}")
+PY
+sed -i "s/    if delimiter in text or '\"' in text:/    if any(c in text for c in (delimiter, '\"', \"\\\\r\", \"\\\\n\")):/" ledgerline/writer.py
+grep -n "if any" ledgerline/writer.py
+python3 -m pytest -q -p no:cacheprovider tests
+python3 -c "
+from ledgerline import Reader, write
+r = Reader()
+for p in ('a,\"b\"', '\"c\"\r', '\n'): print(r.feed(p))
+print(r.close(), repr(write([['a\rb', 'c\nd']])))"</solution>
+<careless>[
+{"name": "forgets a carriage return at the end of a piece", "replace": [["        done = []\n        for c in piece:", "        done = []\n        self.held = False\n        for c in piece:"]]},
+{"name": "drops lone carriage returns", "replace": [["                if c != \"\\n\":\n                    self.add(\"\\r\")", "                pass"]]},
+{"name": "allows text after a closing quote", "replace": [["            self.fail(f\"{c!r} after a closing quote\")", "            pass"]]},
+{"name": "treats every quote as special", "replace": [["elif c == '\"' and self.state == START:", "elif c == '\"' and self.state in (START, PLAIN):"]]},
+{"name": "gives everything at the end only", "replace": [["        return done\n\n    def close(self):", "        self.kept = getattr(self, \"kept\", []) + done\n        return []\n\n    def close(self):\n        return getattr(self, \"kept\", []) + self.last()\n\n    def last(self):"]]},
+{"name": "leaves the writer as it is", "replace": [["(delimiter, '\\\"', \\\"\\\\\\\\r\\\", \\\"\\\\\\\\n\\\")", "(delimiter, '\\\"')"]]}
+]</careless>

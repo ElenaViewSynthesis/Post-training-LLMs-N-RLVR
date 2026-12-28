@@ -1,0 +1,3 @@
+Ledgerline, the package in /home/user/ledgerline, reads bookkeeping files while they are still being uploaded, piece by piece. Since we changed the size of the pieces, imports fail or come out wrong: notes with line breaks are torn apart, some quotes disappear, and now and then a file has an empty row too many.
+
+/home/user/ledgerline/docs/format.md describes the format and what the reader and the writer promise. Please fix the package so that it keeps all of that, however the input is cut. README.md describes the functions; they stay as they are. The tests in tests/ pass now and have to pass afterwards.

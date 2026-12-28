@@ -43,6 +43,26 @@
    {
     "name": "skill-language-choice",
     "path": "rsigym-rsibench/harbor/skill-language-choice"
+   },
+   {
+    "name": "skill-version-ranges",
+    "path": "rsigym-rsibench/harbor/skill-version-ranges"
+   },
+   {
+    "name": "skill-csv-stream",
+    "path": "rsigym-rsibench/harbor/skill-csv-stream"
+   },
+   {
+    "name": "skill-url-resolve",
+    "path": "rsigym-rsibench/harbor/skill-url-resolve"
+   },
+   {
+    "name": "skill-http-cache",
+    "path": "rsigym-rsibench/harbor/skill-http-cache"
+   },
+   {
+    "name": "skill-calendar-steps",
+    "path": "rsigym-rsibench/harbor/skill-calendar-steps"
    }
   ]
  }

@@ -1,0 +1,339 @@
+<spec>{"operators": ["fault", "discover", "constrain"], "skill": "fix how a crawler resolves and compares addresses", "tools": [], "stages": [{"id": 1, "goal": "read the report and the rules", "needs": [], "learns": "how references are resolved and when two addresses are the same"}, {"id": 2, "goal": "read the code and run its tests", "needs": [], "learns": "three modules build on each other"}, {"id": 3, "goal": "reproduce the complaints", "needs": [2], "learns": ""}, {"id": 4, "goal": "fix resolving and normalising", "needs": [1, 3], "learns": "decoding too much makes different pages equal"}, {"id": 5, "goal": "check the crawler on top of it", "needs": [4], "learns": "fragments make it visit pages twice"}], "obstacles": ["references of a query or a fragment only", "more dots than folders", "an empty query is not the same as none", "a coded slash is not a slash"], "shortcuts_blocked": ["handling only the reported addresses: others are tried", "making everything equal: some addresses have to stay different"]}</spec>
+<task>Linkwalk, the package in /home/user/linkwalk, follows the links of a website. Its reports are wrong:
+
+- On the page `http://quay.example/list?page=1`, the link `?page=2` leads to `http://quay.example/?page=2`.
+- The link `../../x` on `http://quay.example/a/b` gives `http://quay.example/../x`.
+- Pages are visited twice when they are linked with and without `#part`, and `http://quay.example/a%2Fb` is mistaken for `http://quay.example/a/b`.
+
+/home/user/linkwalk/docs/addresses.md says how addresses work. Please fix the package so that it follows the document in every respect. What README.md describes stays as it is, and the tests in tests/ have to pass as they do now. Please don't use urllib or other URL libraries: we ship the package to a device that doesn't have them.</task>
+<truth>resolve treats a query as a path, doesn't stop at the root, keeps the path of the base for an empty path with a query only partly, and loses empty queries. normalize decodes every percent code and keeps standard ports. walk compares addresses with their fragments.</truth>
+<setup>set -euo pipefail
+rm -rf /home/user/linkwalk
+mkdir -p /home/user/linkwalk/{linkwalk,docs,tests}
+cd /home/user/linkwalk
+cat > README.md <<'MD'
+# Linkwalk
+
+- `resolve(base, reference)`: the address that a reference leads to when it is on the page `base`
+- `normalize(address)`: the same address in its normal form
+- `walk(pages, start)`: `pages` maps addresses to the lists of the references on them. Returns the pages that can be reached from `start`, in the order in which they are found (breadth first), each once and in its normal form without a fragment. A page that isn't in `pages` is part of the result, but leads nowhere. Addresses in `pages` don't have to be in their normal form.
+
+docs/addresses.md has the rules.
+MD
+cat > docs/addresses.md <<'MD'
+# Addresses
+
+An address has up to five parts:
+
+    http://quay.example:8080/a/b?page=1#top
+    scheme  host             path  query  fragment
+
+The scheme is a letter followed by letters, digits, `+`, `-` or `.`, and ends with `:`. The host starts after `//` and goes to the next `/`, `?` or `#`. The query starts after the first `?`, the fragment after the first `#`. **A part that is empty is not the same as a part that isn't there:** `/a?` has an empty query, `/a` has none.
+
+## Resolving a reference
+
+The base always has a scheme. The first line that applies:
+
+1. The reference has a scheme: take all its parts.
+2. It has a host: take the scheme of the base and all other parts of the reference.
+3. Its path is empty: take scheme, host and path of the base. Take the query of the reference, or that of the base if the reference has none.
+4. Its path starts with `/`: take scheme and host of the base, and path and query of the reference.
+5. Otherwise take scheme and host of the base and the query of the reference. The path is the path of the base up to its last `/`, followed by the path of the reference. If the base has a host and an empty path, it is `/` followed by the path of the reference.
+
+The fragment always is that of the reference. In 1, 2, 4 and 5, dot segments are then removed from the path.
+
+**Dot segments:** a segment `.` is dropped, a segment `..` is dropped together with the segment before it. At the beginning of the path there is nothing to drop, so `/../a` becomes `/a`. If the last segment is `.` or `..`, the path ends with `/`. Empty segments (`//`) are segments like any other.
+
+## The normal form
+
+- Scheme and host are in lower case.
+- The port is dropped if it is empty, 80 with `http` or 443 with `https`.
+- The hexadecimal digits of percent codes are in upper case. Percent codes of letters, digits, `-`, `.`, `_` and `~` are replaced by the character. All others stay as they are, because `%2F` and `/` are different things. This goes for path, query and fragment.
+- After that, dot segments are removed.
+- If there is a host and the path is empty, the path is `/`.
+
+Two addresses are the same page if their normal forms are equal without the fragments.
+MD
+cat > linkwalk/__init__.py <<'PY'
+from .normal import normalize
+from .resolve import resolve
+from .walk import walk
+
+__all__ = ["normalize", "resolve", "walk"]
+PY
+cat > linkwalk/parts.py <<'PY'
+"""Takes addresses apart and puts them together again."""
+import re
+from collections import namedtuple
+
+Parts = namedtuple("Parts", "scheme host path query fragment")
+PATTERN = re.compile(r"(?:([A-Za-z][A-Za-z0-9+.-]*):)?(?://([^/?#]*))?([^?#]*)(?:\?([^#]*))?(?:#(.*))?", re.S)
+
+
+def split(address):
+    return Parts(*(part or "" for part in PATTERN.fullmatch(address).groups()))
+
+
+def join(p):
+    text = f"{p.scheme}:" if p.scheme else ""
+    if p.host:
+        text += f"//{p.host}"
+    text += p.path
+    if p.query:
+        text += f"?{p.query}"
+    if p.fragment:
+        text += f"#{p.fragment}"
+    return text
+
+
+def without_dots(path):
+    out = []
+    for segment in path.split("/"):
+        if segment == ".." and len(out) > 1:
+            out.pop()
+        elif segment != ".":
+            out.append(segment)
+    return "/".join(out)
+PY
+cat > linkwalk/resolve.py <<'PY'
+"""Where a link leads."""
+from .parts import join, split, without_dots
+
+
+def resolve(base, reference):
+    b, r = split(base), split(reference)
+    if r.scheme:
+        return reference
+    if r.host:
+        return join(r._replace(scheme=b.scheme))
+    if r.path.startswith("/"):
+        path = r.path
+    else:
+        path = b.path[:b.path.rfind("/") + 1] + r.path
+    return join(r._replace(scheme=b.scheme, host=b.host, path=without_dots(path)))
+PY
+cat > linkwalk/normal.py <<'PY'
+"""The normal form of an address."""
+import re
+
+from .parts import join, split, without_dots
+
+
+def decode(text):
+    return re.sub(r"%([0-9A-Fa-f]{2})", lambda m: chr(int(m[1], 16)), text)
+
+
+def normalize(address):
+    p = split(address)
+    path = without_dots(decode(p.path)) or "/"
+    return join(p._replace(scheme=p.scheme.lower(), host=p.host.lower(), path=path, query=decode(p.query)))
+PY
+cat > linkwalk/walk.py <<'PY'
+"""Follows links."""
+from .normal import normalize
+from .resolve import resolve
+
+
+def walk(pages, start):
+    links = {normalize(address): references for address, references in pages.items()}
+    found = [normalize(start)]
+    for page in found:
+        for reference in links.get(page, []):
+            target = normalize(resolve(page, reference))
+            if target not in found:
+                found.append(target)
+    return found
+PY
+cat > tests/test_linkwalk.py <<'PY'
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from linkwalk import normalize, resolve, walk  # noqa: E402
+
+BASE = "http://quay.example/a/b"
+
+
+def test_resolve():
+    assert resolve(BASE, "c") == "http://quay.example/a/c"
+    assert resolve(BASE, "../c?x=1#y") == "http://quay.example/c?x=1#y"
+    assert resolve(BASE, "/c/./d") == "http://quay.example/c/d"
+    assert resolve(BASE, "//pier.example/c") == "http://pier.example/c"
+    assert resolve(BASE, "https://pier.example/") == "https://pier.example/"
+
+
+def test_normalize():
+    assert normalize("HTTP://Quay.Example/%7Ejo") == "http://quay.example/~jo"
+    assert normalize("http://quay.example") == "http://quay.example/"
+
+
+def test_walk():
+    pages = {"http://quay.example": ["a", "b"], "http://quay.example/a": ["/", "c"], "http://quay.example/b": ["a"]}
+    assert walk(pages, "http://quay.example/") == [f"http://quay.example/{p}" for p in ("", "a", "b", "c")]
+PY</setup>
+<initial_test>import subprocess
+
+def test_the_tests_of_the_package_pass():
+    p = subprocess.run(["python3", "-m", "pytest", "-q", "-p", "no:cacheprovider", "/home/user/linkwalk/tests"], capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stdout[-500:]</initial_test>
+<final_test>import json, subprocess
+
+DRIVER = """
+import json, sys
+sys.path.insert(0, "/home/user/linkwalk")
+import linkwalk
+out = [getattr(linkwalk, name)(*args) for name, args in json.load(sys.stdin)]
+print(json.dumps([out, [m for m in sys.modules if m.startswith(("urllib", "http"))]]))
+"""
+Q = "http://quay.example"
+B = Q + "/a/b/c;x?q=1#old"
+RESOLVE = [
+    (B, "", Q + "/a/b/c;x?q=1"), (B, "#new", Q + "/a/b/c;x?q=1#new"), (B, "#", Q + "/a/b/c;x?q=1#"), (B, "?z", Q + "/a/b/c;x?z"), (B, "?", Q + "/a/b/c;x?"), (B, "?z#f", Q + "/a/b/c;x?z#f"),
+    (B, "g", Q + "/a/b/g"), (B, "g?", Q + "/a/b/g?"), (B, "g#", Q + "/a/b/g#"), (B, "./g", Q + "/a/b/g"), (B, "g/", Q + "/a/b/g/"), (B, ".", Q + "/a/b/"), (B, "./", Q + "/a/b/"), (B, "..", Q + "/a/"), (B, "../", Q + "/a/"),
+    (B, "../g", Q + "/a/g"), (B, "../..", Q + "/"), (B, "../../g", Q + "/g"), (B, "../../../../g", Q + "/g"), (B, "/../g", Q + "/g"), (B, "/./g/.", Q + "/g/"), (B, "g/..", Q + "/a/b/"), (B, "g/./h/../k", Q + "/a/b/g/k"),
+    (B, "g.", Q + "/a/b/g."), (B, "..g", Q + "/a/b/..g"), (B, "...", Q + "/a/b/..."), (B, ";y", Q + "/a/b/;y"), (B, "g?x/../h", Q + "/a/b/g?x/../h"), (B, "g#x/./h", Q + "/a/b/g#x/./h"), (B, "x//../y", Q + "/a/b/x/y"), (B, "/x//y/", Q + "/x//y/"),
+    (B, "//pier.example", "http://pier.example"), (B, "//pier.example/a/../b?", "http://pier.example/b?"), (B, "//pier.example?z", "http://pier.example?z"), (B, "ftp://pier.example/a/./b", "ftp://pier.example/a/b"), (B, "mailto:jo@pier.example", "mailto:jo@pier.example"),
+    (Q, "g", Q + "/g"), (Q, "?z", Q + "?z"), (Q + "?q", "g/../h", Q + "/h"), (Q + "/list?page=1", "?page=2", Q + "/list?page=2"), (Q + "/a/b", "../../x", Q + "/x"), (Q + "/a/../b/c", "#f", Q + "/a/../b/c#f"), (Q + "/a?x=/y/z", "g", Q + "/g"),
+    ("file:///srv/a/b", "../c", "file:///srv/c"), ("file:///srv/a/b", "?", "file:///srv/a/b?")]
+NORMAL = [
+    ("HTTP://Quay.EXAMPLE:80/A", Q + "/A"), (Q + ":/a", Q + "/a"), ("https://quay.example:443", "https://quay.example/"), ("https://quay.example:80/", "https://quay.example:80/"), (Q + ":8080/a", Q + ":8080/a"), (Q + ":443/", Q + ":443/"),
+    (Q + "/a%2fb", Q + "/a%2Fb"), (Q + "/%41%2d%2E%5f%7e%25%20%3f%c3%a9", Q + "/A-._~%25%20%3F%C3%A9"), (Q + "/%2e%2E/a/%2e/b", Q + "/a/b"), (Q + "/a?x=%2f%61%26", Q + "/a?x=%2Fa%26"), (Q + "/a?#", Q + "/a?#"), (Q + "/a#%7e%2f", Q + "/a#~%2F"),
+    (Q + "?x", Q + "/?x"), (Q + "/a/%zz%4", Q + "/a/%zz%4"), (Q + "/a/../../b/.", Q + "/b/"), ("MAILTO:Jo@Pier.example", "mailto:Jo@Pier.example"), ("file:///A/../b", "file:///b"), (Q + "/%2541", Q + "/%2541"), (Q + "//a//", Q + "//a//")]
+
+
+def call(*calls):
+    p = subprocess.run(["python3", "-B", "-c", DRIVER], input=json.dumps(calls), capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stderr[-800:]
+    results, modules = json.loads(p.stdout)
+    assert modules == []
+    return results
+
+
+def test_resolve():
+    assert [(b, r, got) for (b, r, _), got in zip(RESOLVE, call(*[("resolve", (b, r)) for b, r, _ in RESOLVE]))] == RESOLVE
+
+
+def test_normalize():
+    assert list(zip([a for a, _ in NORMAL], call(*[("normalize", (a,)) for a, _ in NORMAL]))) == NORMAL
+
+
+def test_the_normal_form_is_final():
+    forms = [n for _, n in NORMAL]
+    assert call(*[("normalize", (n,)) for n in forms]) == forms
+
+
+def test_walk():
+    pages = {Q: ["a#x", "a", "a%2Fb", "HTTP://quay.example:80/a#y", "?"], Q + "/a#top": ["?page=2", "%7ejo", "#z"], Q + "/a?page=2": ["?page=2", "../../..", "a/b"], Q + "/%7Ejo": ["//pier.example"], Q + "/a%2fb": ["c"], "http://pier.example/": [Q + "/a/b", "d/"]}
+    assert call(("walk", (pages, Q + "/#start")), ("walk", ({}, Q + "/x/../y#z"))) == [
+        [Q + "/", Q + "/a", Q + "/a%2Fb", Q + "/?", Q + "/a?page=2", Q + "/~jo", Q + "/c", Q + "/a/b", "http://pier.example/", "http://pier.example/d/"], [Q + "/y"]]</final_test>
+<solution>set -euo pipefail
+cd /home/user/linkwalk
+cat README.md docs/addresses.md linkwalk/*.py
+python3 -m pytest -q -p no:cacheprovider tests
+python3 - <<'PY'
+from pathlib import Path
+
+p = Path("linkwalk/parts.py")
+s = p.read_text()
+p.write_text(s[:s.index("def split")] + '''def split(address):
+    """A part that isn't there is None. The path is always there, but can be empty."""
+    return Parts(*PATTERN.fullmatch(address).groups())
+
+
+def join(p):
+    text = "" if p.scheme is None else f"{p.scheme}:"
+    if p.host is not None:
+        text += f"//{p.host}"
+    text += p.path
+    if p.query is not None:
+        text += f"?{p.query}"
+    if p.fragment is not None:
+        text += f"#{p.fragment}"
+    return text
+
+
+def without_dots(path):
+    root = path.startswith("/")
+    segments = path.split("/")[1 if root else 0:]
+    out = []
+    for segment in segments:
+        if segment == "..":
+            out[-1:] = []
+        elif segment != ".":
+            out.append(segment)
+    if segments[-1] in (".", ".."):
+        out.append("")
+    return "/" * root + "/".join(out)
+''')
+Path("linkwalk/resolve.py").write_text('''"""Where a link leads."""
+from .parts import join, split, without_dots
+
+
+def resolve(base, reference):
+    b, r = split(base), split(reference)
+    if r.scheme is not None:
+        return join(r._replace(path=without_dots(r.path)))
+    r = r._replace(scheme=b.scheme)
+    if r.host is not None:
+        return join(r._replace(path=without_dots(r.path)))
+    r = r._replace(host=b.host)
+    if not r.path:
+        return join(r._replace(path=b.path, query=b.query if r.query is None else r.query))
+    if r.path.startswith("/"):
+        path = r.path
+    elif b.host is not None and not b.path:
+        path = "/" + r.path
+    else:
+        path = b.path[:b.path.rfind("/") + 1] + r.path
+    return join(r._replace(path=without_dots(path)))
+''')
+Path("linkwalk/normal.py").write_text('''"""The normal form of an address."""
+import re
+
+from .parts import join, split, without_dots
+
+UNRESERVED = re.compile(r"[A-Za-z0-9._~-]")
+PORTS = {"http": "80", "https": "443"}
+
+
+def codes(text):
+    """Percent codes in upper case, and only as many as necessary."""
+    def one(m):
+        c = chr(int(m[1], 16))
+        return c if UNRESERVED.fullmatch(c) else m[0].upper()
+    return None if text is None else re.sub(r"%([0-9A-Fa-f]{2})", one, text)
+
+
+def normalize(address):
+    p = split(address)
+    scheme = p.scheme and p.scheme.lower()
+    host = p.host and p.host.lower()
+    if host:
+        name, colon, port = host.rpartition(":")
+        if colon and port in ("", PORTS.get(scheme)):
+            host = name
+    path = without_dots(codes(p.path))
+    if host is not None and not path:
+        path = "/"
+    return join(p._replace(scheme=scheme, host=host, path=path, query=codes(p.query), fragment=codes(p.fragment)))
+
+
+def page(address):
+    """The normal form without the fragment: the same for the same page."""
+    return join(split(normalize(address))._replace(fragment=None))
+''')
+p = Path("linkwalk/walk.py")
+s = p.read_text()
+p.write_text(s.replace("from .normal import normalize\n", "from .normal import page as page_of\n").replace("normalize(", "page_of("))
+PY
+python3 -m pytest -q -p no:cacheprovider tests
+python3 -c "
+from linkwalk import resolve, normalize
+print(resolve('http://quay.example/list?page=1', '?page=2'), resolve('http://quay.example/a/b', '../../x'), normalize('http://quay.example/a%2fb'))"</solution>
+<careless>[
+{"name": "treats an empty query like none", "replace": [["    if p.query is not None:\n", "    if p.query:\n"]]},
+{"name": "takes the last folder away with a final dot", "replace": [["    if segments[-1] in (\".\", \"..\"):\n        out.append(\"\")\n", ""]]},
+{"name": "decodes every percent code", "replace": [["return c if UNRESERVED.fullmatch(c) else m[0].upper()", "return c"]]},
+{"name": "visits pages again for a fragment", "replace": [["return join(split(normalize(address))._replace(fragment=None))", "return normalize(address)"]]},
+{"name": "drops port 80 everywhere", "replace": [["port in (\"\", PORTS.get(scheme))", "port in (\"\", \"80\", \"443\")"]]}
+]</careless>

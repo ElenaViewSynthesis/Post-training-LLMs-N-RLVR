@@ -1,0 +1,278 @@
+<spec>{"operators": ["fault", "discover", "generalize"], "skill": "fix calendar arithmetic that drifts at the end of months", "tools": [], "stages": [{"id": 1, "goal": "read the report and the rules", "needs": [], "learns": "months come first, days are cut off, series start from the first date"}, {"id": 2, "goal": "read the code and run its tests", "needs": [], "learns": "months are 30 days, and M has two meanings"}, {"id": 3, "goal": "reproduce the complaints", "needs": [2], "learns": ""}, {"id": 4, "goal": "fix parsing and adding", "needs": [1, 3], "learns": ""}, {"id": 5, "goal": "fix the series and the counting built on it", "needs": [4], "learns": "adding step by step loses the 31st"}], "obstacles": ["M stands for months or minutes", "the 31st of a short month", "negative steps", "a series that must not drift"], "shortcuts_blocked": ["fixing the reported dates only: others are tried", "adding step by step: the last days of months are checked"]}</spec>
+<task>Tideplan, the package in /home/user/tideplan, plans things that repeat. Its dates are wrong:
+
+- One month (`P1M`) after January 31, 2027 should be February 28, but it says March 2.
+- The monthly series from January 31 goes on with February 28, March 28, April 28. It should come back to the 31st where there is one.
+- `PT90M` is refused, although 90 minutes are a normal step.
+
+/home/user/tideplan/docs/steps.md says how steps work. Please fix the package so that it follows the document in every respect. What README.md describes stays as it is, and the tests in tests/ have to pass as they do now. Use only Python's standard library.</task>
+<truth>A month is taken as 30 days and a year as 365, the pattern doesn't know minutes and accepts empty steps, series adds step after step, and count_until relies on series being evenly spaced.</truth>
+<setup>set -euo pipefail
+rm -rf /home/user/tideplan
+mkdir -p /home/user/tideplan/{tideplan,docs,tests}
+cd /home/user/tideplan
+cat > README.md <<'MD'
+# Tideplan
+
+Times are `datetime` objects without a time zone. A step is a text such as `P1M` or `PT90M`.
+
+- `add(time, step)`: the time one step later
+- `series(start, step, count)`: the list of the first `count` times: `start`, one step after `start`, two steps after `start` and so on
+- `count_until(start, step, end)`: how many times of the series are not later than `end`. The step has to go forward, otherwise it raises `ValueError`.
+
+A text that is no step raises `ValueError`. A result outside of the years 1 to 9999 raises `OverflowError`. The rules are in docs/steps.md.
+MD
+cat > docs/steps.md <<'MD'
+# Steps
+
+A step is written as `P`, then a date part, a time part or both:
+
+    P1Y2M10DT2H30M
+
+- Date part: years `Y`, months `M`, days `D`, in this order. Each can be missing.
+- Time part: `T`, then hours `H`, minutes `M`, seconds `S`, in this order. Each can be missing, but not all: `P1DT` is no step.
+- Weeks stand alone: `P2W` is a step, `P2W1D` and `P1Y2W` are not.
+- There has to be at least one number. `P` is no step.
+- Numbers are ASCII digits and can have leading zeros. Only the seconds can have a fraction, with a point and one to six digits after it: `PT0.5S`.
+- A minus in front, `-P1M`, turns the whole step around. There are no other signs, and letters are always in upper case.
+
+## Adding a step
+
+1. Add years and months. A year is 12 months. The day of the month stays the same.
+2. If the new month doesn't have this day, take its last day.
+3. Add weeks, days, hours, minutes and seconds. They have a fixed length.
+
+A step with a minus works in the same order, only backwards: one month back from March 31, 2027 is February 28.
+
+## Several steps
+
+`n` steps are one step with every number multiplied by `n`, added to the start. They are not `n` additions, one after the other: two months after January 31 is March 31, although one month after it is February 28.
+MD
+cat > tideplan/__init__.py <<'PY'
+from .plan import count_until, series
+from .steps import add
+
+__all__ = ["add", "count_until", "series"]
+PY
+cat > tideplan/steps.py <<'PY'
+"""Steps such as P1M."""
+import re
+from datetime import timedelta
+
+PATTERN = re.compile(r"(-)?P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)S)?)?")
+
+
+def parse(text):
+    """The length of a step."""
+    m = PATTERN.match(text)
+    if not m:
+        raise ValueError(f"not a step: {text!r}")
+    years, months, weeks, days, hours, seconds = (int(n or 0) for n in m.groups()[1:])
+    length = timedelta(days=years * 365 + months * 30 + weeks * 7 + days, hours=hours, seconds=seconds)
+    return -length if m[1] else length
+
+
+def add(time, step):
+    return time + parse(step)
+PY
+cat > tideplan/plan.py <<'PY'
+"""Things that repeat."""
+from datetime import timedelta
+
+from .steps import add, parse
+
+
+def series(start, step, count):
+    times = [start]
+    while len(times) < count:
+        times.append(add(times[-1], step))
+    return times
+
+
+def count_until(start, step, end):
+    length = parse(step)
+    if length <= timedelta(0):
+        raise ValueError(f"{step!r} doesn't go forward")
+    return max(0, (end - start) // length + 1)
+PY
+cat > tests/test_tideplan.py <<'PY'
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from tideplan import add, count_until, series  # noqa: E402
+
+START = datetime(2027, 5, 3, 10, 0)
+
+
+def test_add():
+    assert add(START, "P1DT2H") == datetime(2027, 5, 4, 12, 0)
+    assert add(START, "-P2W") == datetime(2027, 4, 19, 10, 0)
+    with pytest.raises(ValueError):
+        add(START, "1 day")
+
+
+def test_series():
+    assert series(START, "P1W", 3) == [datetime(2027, 5, d, 10, 0) for d in (3, 10, 17)]
+
+
+def test_count_until():
+    assert count_until(START, "PT6H", datetime(2027, 5, 4, 10, 0)) == 5
+    assert count_until(START, "P1D", datetime(2027, 5, 1)) == 0
+    with pytest.raises(ValueError):
+        count_until(START, "-P1D", START)
+PY</setup>
+<initial_test>import subprocess
+
+def test_the_tests_of_the_package_pass():
+    p = subprocess.run(["python3", "-m", "pytest", "-q", "-p", "no:cacheprovider", "/home/user/tideplan/tests"], capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stdout[-500:]</initial_test>
+<final_test>import json, subprocess
+
+DRIVER = """
+import json, sys
+from datetime import datetime
+sys.path.insert(0, "/home/user/tideplan")
+import tideplan
+show = lambda x: x.isoformat(" ") if isinstance(x, datetime) else [show(y) for y in x] if isinstance(x, list) else x
+out = []
+for name, *args in json.load(sys.stdin):
+    args = [datetime.fromisoformat(a[1:]) if isinstance(a, str) and a[:1] == "@" else a for a in args]
+    try:
+        out.append(show(getattr(tideplan, name)(*args)))
+    except (ValueError, OverflowError) as e:
+        out.append(type(e).__name__)
+print(json.dumps(out))
+"""
+
+
+def call(*calls):
+    p = subprocess.run(["python3", "-B", "-c", DRIVER], input=json.dumps(calls), capture_output=True, text=True, timeout=30)
+    assert p.returncode == 0, p.stderr[-800:]
+    return json.loads(p.stdout)
+
+
+def check(name, cases):
+    assert list(zip([c[:-1] for c in cases], call(*[(name, *c[:-1]) for c in cases]))) == [(c[:-1], c[-1]) for c in cases]
+
+
+def test_months_and_years():
+    check("add", [("@2027-01-31 08:00", "P1M", "2027-02-28 08:00:00"), ("@2028-01-31", "P1M", "2028-02-29 00:00:00"), ("@2027-01-31", "P2M", "2027-03-31 00:00:00"), ("@2027-10-31", "P1M", "2027-11-30 00:00:00"), ("@2027-11-15", "P14M", "2029-01-15 00:00:00"),
+                  ("@2027-12-31", "P2M", "2028-02-29 00:00:00"), ("@2028-02-29", "P1Y", "2029-02-28 00:00:00"), ("@2028-02-29", "P4Y", "2032-02-29 00:00:00"), ("@2028-02-29", "P1Y1M", "2029-03-29 00:00:00"), ("@2027-05-31", "P1Y12M", "2029-05-31 00:00:00")])
+
+
+def test_order_of_the_parts():
+    check("add", [("@2027-01-31", "P1M1D", "2027-03-01 00:00:00"), ("@2027-01-30", "P1M1DT1H", "2027-03-01 01:00:00"), ("@2027-03-31", "-P1M", "2027-02-28 00:00:00"), ("@2027-03-31", "-P1M1D", "2027-02-27 00:00:00"), ("@2028-02-29", "-P1Y", "2027-02-28 00:00:00"),
+                  ("@2027-01-15", "-P1M", "2026-12-15 00:00:00"), ("@2027-01-15", "-P13M", "2025-12-15 00:00:00"), ("@2027-12-15", "-P12M", "2026-12-15 00:00:00"), ("@2027-03-01", "-P1MT24H", "2027-01-31 00:00:00")])
+
+
+def test_fixed_lengths():
+    check("add", [("@2027-05-03 10:00", "PT90M", "2027-05-03 11:30:00"), ("@2027-05-03 10:00", "P1M", "2027-06-03 10:00:00"), ("@2027-05-03", "P1Y2M10DT2H30M", "2028-07-13 02:30:00"), ("@2027-05-03", "PT0.5S", "2027-05-03 00:00:00.500000"), ("@2027-05-03", "PT1.000001S", "2027-05-03 00:00:01.000001"),
+                  ("@2027-05-03", "-PT0.25S", "2027-05-02 23:59:59.750000"), ("@2027-05-03", "P2W", "2027-05-17 00:00:00"), ("@2027-05-03", "PT36H", "2027-05-04 12:00:00"), ("@2027-05-03", "P007D", "2027-05-10 00:00:00"), ("@2027-05-03", "P0D", "2027-05-03 00:00:00"), ("@2027-05-03", "PT1H1S", "2027-05-03 01:00:01")])
+
+
+def test_what_is_no_step():
+    bad = ["P", "PT", "P1DT", "", "P1", "1M", "P1M ", " P1M", "P1MT", "p1m", "P1m", "+P1M", "P-1M", "--P1M", "P1.5D", "PT1.5M", "PT1.S", "PT.5S", "PT1.1234567S", "PT1,5S", "P2W1D", "P1Y2W", "P2WT1H", "P1D1M", "PT1M1H", "PT1D", "P1H", "P1M1M", "P\u0661D", "P1M\n"]
+    assert call(*[("add", "@2027-05-03", b) for b in bad]) == ["ValueError"] * len(bad)
+
+
+def test_series_does_not_drift():
+    check("series", [("@2027-01-31", "P1M", 6, [f"2027-{d} 00:00:00" for d in ("01-31", "02-28", "03-31", "04-30", "05-31", "06-30")]), ("@2028-02-29", "P1Y", 5, [f"{d} 00:00:00" for d in ("2028-02-29", "2029-02-28", "2030-02-28", "2031-02-28", "2032-02-29")]),
+                     ("@2027-01-31", "P1M1D", 3, ["2027-01-31 00:00:00", "2027-03-01 00:00:00", "2027-04-02 00:00:00"]), ("@2027-05-31", "-P1M", 4, [f"2027-{d} 00:00:00" for d in ("05-31", "04-30", "03-31", "02-28")]), ("@2027-05-03", "PT0.1S", 2, ["2027-05-03 00:00:00", "2027-05-03 00:00:00.100000"]),
+                     ("@2027-05-03", "P1D", 1, ["2027-05-03 00:00:00"]), ("@2027-05-03", "P1D", 0, []), ("@2027-05-03", "P0D", 2, ["2027-05-03 00:00:00"] * 2)])
+
+
+def test_count_until():
+    check("count_until", [("@2027-01-31", "P1M", "@2027-02-28", 2), ("@2027-01-31", "P1M", "@2027-03-30", 2), ("@2027-01-31", "P1M", "@2027-03-31", 3), ("@2027-01-31", "P1M", "@2028-01-31", 13), ("@2028-02-29", "P1Y", "@2032-02-28 23:59", 4), ("@2028-02-29", "P1Y", "@2032-02-29", 5),
+                          ("@2027-05-03", "PT90M", "@2027-05-03 04:30", 4), ("@2027-05-03", "P1D", "@2027-05-02", 0), ("@2027-05-03", "P1D", "@2027-05-03", 1), ("@2027-01-31", "P1M1D", "@2027-04-02", 3), ("@0001-01-01", "PT1S", "@9999-12-31 23:59:59", 315537897600), ("@2000-01-31", "P1M", "@9999-12-31", 96000),
+                          ("@2027-05-03", "P0D", "@2027-06-01", "ValueError"), ("@2027-05-03", "-P1M", "@2027-06-01", "ValueError"), ("@2027-05-03", "PT", "@2027-06-01", "ValueError")])
+
+
+def test_outside_of_the_calendar():
+    check("add", [("@9999-12-31", "P1M", "OverflowError"), ("@0001-01-31", "-P1M", "OverflowError"), ("@2027-01-01", "P9999Y", "OverflowError"), ("@9999-12-31", "P1D", "OverflowError"), ("@9999-11-30", "P1M", "9999-12-30 00:00:00"), ("@2027-01-01", "P99999999999D", "OverflowError")])</final_test>
+<solution>set -euo pipefail
+cd /home/user/tideplan
+cat README.md docs/steps.md tideplan/*.py
+python3 -m pytest -q -p no:cacheprovider tests
+cat > tideplan/steps.py <<'PY'
+"""Steps such as P1M."""
+import re
+from calendar import monthrange
+from collections import namedtuple
+from datetime import timedelta
+
+N = "([0-9]+)"
+PATTERN = re.compile(rf"(-)?P(?:{N}W|(?:{N}Y)?(?:{N}M)?(?:{N}D)?(?:T(?=[0-9])(?:{N}H)?(?:{N}M)?(?:{N}(?:\.([0-9]{{1,6}}))?S)?)?)")
+
+# months, and microseconds for everything that has a fixed length: whole numbers, so that nothing is rounded
+Step = namedtuple("Step", "months micros")
+
+
+def parse(text):
+    m = PATTERN.fullmatch(text)
+    if not m or not any(m.groups()[1:]):
+        raise ValueError(f"not a step: {text!r}")
+    weeks, years, months, days, hours, minutes, seconds = (int(n or 0) for n in m.groups()[1:8])
+    fixed = ((((weeks * 7 + days) * 24 + hours) * 60 + minutes) * 60 + seconds) * 10**6 + int((m[9] or "").ljust(6, "0"))
+    sign = -1 if m[1] else 1
+    return Step(sign * (years * 12 + months), sign * fixed)
+
+
+def move(time, step, times=1):
+    """The time after a number of steps: months first, then what has a fixed length."""
+    year, month = divmod(time.year * 12 + time.month - 1 + step.months * times, 12)
+    if not 1 <= year <= 9999:
+        raise OverflowError("outside of the calendar")
+    time = time.replace(year=year, month=month + 1, day=min(time.day, monthrange(year, month + 1)[1]))
+    return time + timedelta(microseconds=step.micros * times)
+
+
+def add(time, step):
+    return move(time, parse(step))
+PY
+cat > tideplan/plan.py <<'PY'
+"""Things that repeat."""
+from .steps import move, parse
+
+
+def series(start, step, count):
+    step = parse(step)
+    return [move(start, step, n) for n in range(count)]
+
+
+def count_until(start, step, end):
+    text, step = step, parse(step)
+    if step.months <= 0 and step.micros <= 0:
+        raise ValueError(f"{text!r} doesn't go forward")
+
+    def reached(n):
+        """Whether the time after n steps is not later than the end."""
+        try:
+            return move(start, step, n) <= end
+        except OverflowError:
+            return False
+    if not reached(0):
+        return 0
+    low, high = 0, 1
+    while reached(high):
+        low, high = high, high * 2
+    while high - low > 1:
+        middle = (low + high) // 2
+        low, high = (middle, high) if reached(middle) else (low, middle)
+    return low + 1
+PY
+python3 -m pytest -q -p no:cacheprovider tests
+python3 -c "
+from datetime import datetime
+from tideplan import add, series
+print(add(datetime(2027, 1, 31), 'P1M'), [str(t.date()) for t in series(datetime(2027, 1, 31), 'P1M', 4)], add(datetime(2027, 1, 31), 'PT90M'))"</solution>
+<careless>[
+{"name": "adds step after step", "replace": [["    return [move(start, step, n) for n in range(count)]", "    times = [start][:count]\n    while len(times) < count:\n        times.append(move(times[-1], step))\n    return times"]]},
+{"name": "adds days before months", "replace": [["    year, month = divmod(", "    time += timedelta(microseconds=step.micros * times)\n    year, month = divmod("], ["    return time + timedelta(microseconds=step.micros * times)", "    return time"]]},
+{"name": "allows an empty time part", "replace": [["(?:T(?=[0-9])", "(?:T"]]},
+{"name": "counts with months of 30 days", "replace": [["    if not reached(0):\n        return 0\n", "    if step.months:\n        return max(0, (end - start).days // (30 * step.months) + 1)\n    if not reached(0):\n        return 0\n"]]},
+{"name": "ignores what comes after the step", "replace": [["PATTERN.fullmatch(text)", "PATTERN.match(text)"]]}
+]</careless>

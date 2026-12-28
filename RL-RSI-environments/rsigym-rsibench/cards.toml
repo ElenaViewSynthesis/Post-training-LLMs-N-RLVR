@@ -137,3 +137,73 @@ verification = "behavioural"
 deliverables = ["/home/user/tidemark"]
 program = "/home/user/tidemark/tidemark/__init__.py"
 source = { title = "RFC 4647, Matching of Language Tags", part = "3.4 Lookup", url = "https://www.rfc-editor.org/rfc/rfc4647" }
+
+[skill-version-ranges]
+skill = "Fix how a package compares and selects versions"
+group = "Small fixes in a code base"
+measured_by = ["swe-bench-verified", "swe-bench-pro"]
+failure_tags = ["wrong fix", "claimed success without checking"]
+persona = "maintainer of an open-source package"
+operators = ["fault", "discover", "constrain"]
+stages = 5
+tools = "bash only"
+verification = "behavioural"
+deliverables = ["/home/user/berth"]
+program = "/home/user/berth/berth/__init__.py"
+source = { title = "Semantic Versioning 2.0.0", part = "sections 9 to 11", url = "https://semver.org/spec/v2.0.0.html" }
+
+[skill-csv-stream]
+skill = "Fix a parser that fails when its input arrives in pieces"
+group = "Small fixes in a code base"
+measured_by = ["swe-bench-verified", "swe-bench-pro"]
+failure_tags = ["wrong fix", "claimed success without checking"]
+persona = "backend developer"
+operators = ["fault", "discover", "generalize"]
+stages = 5
+tools = "bash only"
+verification = "behavioural"
+deliverables = ["/home/user/ledgerline"]
+program = "/home/user/ledgerline/ledgerline/__init__.py"
+source = { title = "RFC 4180, Common Format for CSV Files", part = "section 2", url = "https://www.rfc-editor.org/rfc/rfc4180" }
+
+[skill-url-resolve]
+skill = "Fix how a crawler resolves and compares addresses"
+group = "Small fixes in a code base"
+measured_by = ["swe-bench-verified", "swe-bench-pro"]
+failure_tags = ["wrong fix", "claimed success without checking"]
+persona = "maintainer of an open-source package"
+operators = ["fault", "discover", "constrain"]
+stages = 5
+tools = "bash only"
+verification = "behavioural"
+deliverables = ["/home/user/linkwalk"]
+program = "/home/user/linkwalk/linkwalk/__init__.py"
+source = { title = "RFC 3986, Uniform Resource Identifier", part = "sections 5.2 and 6.2", url = "https://www.rfc-editor.org/rfc/rfc3986" }
+
+[skill-http-cache]
+skill = "Fix a cache that serves outdated answers"
+group = "Small fixes in a code base"
+measured_by = ["swe-bench-verified", "swe-bench-pro"]
+failure_tags = ["wrong fix", "claimed success without checking"]
+persona = "backend developer"
+operators = ["fault", "discover", "constrain"]
+stages = 5
+tools = "bash only"
+verification = "behavioural"
+deliverables = ["/home/user/larder"]
+program = "/home/user/larder/larder/__init__.py"
+source = { title = "RFC 9111, HTTP Caching", part = "sections 4.2 and 5.2", url = "https://www.rfc-editor.org/rfc/rfc9111" }
+
+[skill-calendar-steps]
+skill = "Fix calendar arithmetic that drifts at the end of months"
+group = "Small fixes in a code base"
+measured_by = ["swe-bench-verified", "swe-bench-pro"]
+failure_tags = ["wrong fix", "claimed success without checking"]
+persona = "backend developer"
+operators = ["fault", "discover", "generalize"]
+stages = 5
+tools = "bash only"
+verification = "behavioural"
+deliverables = ["/home/user/tideplan"]
+program = "/home/user/tideplan/tideplan/__init__.py"
+source = { title = "XML Schema Part 2: Datatypes", part = "Appendix E, Adding durations to dateTimes", url = "https://www.w3.org/TR/xmlschema-2/#adding-durations-to-dateTimes" }
