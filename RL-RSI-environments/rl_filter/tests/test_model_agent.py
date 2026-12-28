@@ -189,6 +189,52 @@ class Offline(unittest.TestCase):
         self.assertEqual(reward, 1)
         self.assertIn("\nFOUND-THE-FIX\n", talk)
 
+    def test_tasks_without_an_upstream_fix(self):
+        """Environments of rsigym-rsibench/ have no /app. In skill-git-recovery the lost commits are the task, so the history has to stay."""
+        import skill_envs
+        solve = lambda t: skill_envs.draft(t)["solution"]
+        first_request, _, _ = solve("skill-gateway-ledger").partition('desk done "over_budget.json')
+        models = {"finder": ("skill-git-recovery", ["pwd; git -C kiln fsck --unreachable --no-reflogs | grep -c commit", solve("skill-git-recovery")]),
+                  "patient": ("skill-gateway-ledger", ["desk show", solve("skill-gateway-ledger")]), "hasty": ("skill-gateway-ledger", [first_request])}
+        images, table = self.dir / "skill_images", self.dir / "out/skills.csv"
+        shutil.copytree(self.dir / "image/opt/site", images / "_pytest")
+        with open(table, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["task_id", "repo", "test_tool", "status", "grader_version", "folder"])
+            for who, (tid, commands) in models.items():
+                folder = self.dir / "out/skills" / who
+                shutil.copytree(ROOT / "rsigym-rsibench/harbor" / tid, folder)
+                for name, old, new in (("task.toml", f'rsi-upstream/{tid}"', f'rsi-upstream/{who}"'), ("instruction.md", "", f"This is for the {who} model.\n")):
+                    text = (folder / name).read_text()
+                    self.assertIn(old, text)
+                    (folder / name).write_text(text.replace(old, new) if old else text + new)
+                skill_envs.make_image(folder, images)
+                self.model.scripts[f"for the {who}"] = [*map(bash, commands), bash(SUBMIT)]
+                w.writerow([who, "none", "pytest", "READY", 1, folder])
+        _, stop = self.cli("plan", "--name", "skills", "--model", "fake/model", "--base-url", self.model.url, "--key-env", "RSI_TEST_KEY", "--ready", table, "--only", *models, "--attempts", 1, "--attempt-usd", 5)
+        self.assertIsNone(stop)
+        with mock.patch.dict(os.environ, {"RSI_TEST_IMAGE": str(images / "{task}")}):
+            out, stop = self.start("skills")
+        self.assertIsNone(stop, out)
+        trial = self.dir / "out/model_trial/skills"
+        rec = {w: json.loads((trial / f"jobs/{w}.1/attempt.json").read_text()) for w in models}
+        talk = {w: seen(next(trial.glob(f"jobs/{w}.1/*/agent/transcript.jsonl"))) for w in models}
+        self.assertEqual({w: (r["reward"], r["exit_reason"]) for w, r in rec.items()}, {"finder": (1, "submitted"), "patient": (1, "submitted"), "hasty": (0, "submitted")}, talk)
+        self.assertRegex(talk["finder"], r"You are in a Linux terminal; your home directory is /home/user\.")
+        self.assertRegex(talk["finder"], r"<output>\n/home/user\n[1-9]\d*\n</output>")
+        for request, w in (("Which keys are over their budget?", "hasty"), ("a price is missing in", "patient")):
+            self.assertIn(request, talk[w])                     # it arrived after the one before was closed
+        self.assertNotIn("a price is missing in", talk["hasty"])
+
+    def test_only_a_terminal_task_keeps_its_git_history(self):
+        with tempfile.TemporaryDirectory() as d:
+            for toml, family in (("[environment]\ncpus = 1\n", "swe"), ('[metadata]\nfamily = "swe"\n[environment]\nworkdir = "/x"\n', "swe"), ('[metadata]\nfamily = "terminal"\n[environment]\nworkdir = "/x"\n', "terminal")):
+                (Path(d) / "task.toml").write_text(toml)
+                self.assertEqual(model_agent.describe(d)[::2], (family, "/x" if family == "terminal" else "/app"))
+            (Path(d) / "task.toml").write_text('[metadata]\nfamily = "terminal"\n[environment]\ncpus = 1\n')
+            with self.assertRaises(KeyError):
+                model_agent.describe(d)
+
     def test_a_request_is_only_made_if_it_can_be_paid(self):
         ask = [{"role": "system", "content": "x"}, {"role": "user", "content": "for the honest"}]
         client = lambda d, **kw: model_agent.MeteredClient(d, **({"base_url": self.model.url, "model": "m", "api_key": KEY, "price_in": 1, "price_out": 1, "max_usd": 1, "deadline": time.time() + 60} | kw))

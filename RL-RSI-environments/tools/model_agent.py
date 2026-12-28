@@ -1,4 +1,4 @@
-"""Harbor agent that lets a model work on a hardened task through any OpenAI-compatible API. tools/run_model.py starts it.
+"""Harbor agent that lets a model work on a task through any OpenAI-compatible API. tools/run_model.py starts it.
 
 The model is called from the machine that runs Harbor. The container only receives shell commands, so it needs no network
 and never holds the API key. Everything is saved while the attempt runs, so a crash loses nothing:
@@ -6,7 +6,7 @@ and never holds the API key. Everything is saved while the attempt runs, so a cr
   agent/transcript.jsonl  every message, with the model's reasoning if the API returns it
   agent/usage.json        tokens, cost and why the attempt ended, up to date after every request
 """
-import asyncio, http.client, json, os, shlex, threading, time
+import asyncio, http.client, json, os, shlex, threading, time, tomllib
 from pathlib import Path
 
 from harbor.agents.base import BaseAgent
@@ -15,10 +15,20 @@ from rsi_upstream.agent import AgentLoop, ChatClient, LoopConfig, get_format
 from rsi_upstream.sandbox.base import ExecResult
 from rsi_upstream.schema import Provenance, TaskBundle
 
-WORKDIR = "/app"
+WORKDIR = "/app"                                # of the SWE-bench Pro tasks; others name theirs in task.toml
 REQUEST_SEC = 600
 WAITS = (5, 10, 20, 40, 60)                    # between tries of one request
 KEEP = 20000                                    # bytes kept from each end of a long output; the loop shortens it further
+
+
+def describe(folder):
+    """(family, source, folder to work in) of a task. Only one that calls itself a terminal task is taken for one: all others get
+    their git history cleaned, because the upstream fix could be in it."""
+    task = tomllib.loads((Path(folder) / "task.toml").read_text(encoding="utf-8"))
+    about = task.get("metadata", {})
+    if about.get("family") != "terminal":
+        return "swe", "swe-bench-pro", WORKDIR
+    return "terminal", about.get("source", "unknown"), task["environment"]["workdir"]
 
 
 class Stop(Exception):
@@ -93,11 +103,11 @@ class MeteredClient(ChatClient):
 class HarborSandbox:
     """What the agent loop expects of a sandbox, on top of a Harbor environment. The loop runs in a thread of its own."""
 
-    def __init__(self, environment, loop):
-        self.environment, self.loop, self.running = environment, loop, None
+    def __init__(self, environment, loop, workdir):
+        self.environment, self.loop, self.workdir, self.running = environment, loop, workdir, None
 
     def exec(self, cmd, timeout=180, workdir=None):
-        inner = f"cd {shlex.quote(workdir or WORKDIR)} 2>/dev/null\n{cmd}"
+        inner = f"cd {shlex.quote(workdir or self.workdir)} 2>/dev/null\n{cmd}"
         # Through a file: a background process that keeps the output open can't block the command, and huge output stays inside.
         script = (f"o=/tmp/.rsi_out; timeout -k 5 {timeout} bash -c {shlex.quote(inner)} >$o 2>&1 </dev/null; rc=$?; "
                   f"if [ $(wc -c <$o) -gt {2 * KEEP} ]; then head -c {KEEP} $o; printf '\\n[...]\\n'; tail -c {KEEP} $o; else cat $o; fi; exit $rc")
@@ -123,6 +133,11 @@ class ModelAgent(BaseAgent):
         return "1.0.0"
 
     async def setup(self, environment):
+        self.family, self.source, self.workdir = describe(environment.environment_dir.parent)
+        if self.family == "terminal":               # there is no upstream fix, and a git history can be the task itself
+            if (await environment.exec(command=f"test -d {shlex.quote(self.workdir)}", timeout_sec=60)).return_code:
+                raise RuntimeError(f"the task's folder {self.workdir} is missing")
+            return
         # Tasks made with rl_filter's `pack` do this themselves. Again here for older copies, and because it fails if the fix is still there.
         r = await environment.exec(command=HIDE_HISTORY, timeout_sec=300)
         if r.return_code:
@@ -134,9 +149,9 @@ class ModelAgent(BaseAgent):
                                price_out=s["price_out"], max_usd=s["attempt_usd"], deadline=time.time() + s["minutes"] * 60)
         loop = AgentLoop(client, get_format(s["format"]), LoopConfig(step_limit=s["steps"], wall_clock_sec=s["minutes"] * 60, sampling={
             "temperature": s["temperature"], "top_p": s["top_p"], "max_tokens": s["max_tokens"]}))
-        bundle = TaskBundle(task_id=self.logs_dir.parent.name, family="swe", instruction=instruction, environment={"workdir": WORKDIR}, verifier={},
-                            provenance=Provenance(source="swe-bench-pro"))
-        sandbox = HarborSandbox(environment, asyncio.get_running_loop())
+        bundle = TaskBundle(task_id=self.logs_dir.parent.name, family=self.family, instruction=instruction, environment={"workdir": self.workdir}, verifier={},
+                            provenance=Provenance(source=self.source))
+        sandbox = HarborSandbox(environment, asyncio.get_running_loop(), self.workdir)
         why = "error"
         try:
             t = await asyncio.to_thread(loop.run, bundle, sandbox)

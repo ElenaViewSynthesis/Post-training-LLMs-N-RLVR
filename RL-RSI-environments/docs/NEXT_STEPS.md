@@ -2,18 +2,59 @@
 
 As of 2026-12-27, 160 SWE-bench Pro tasks are READY. That is enough to try a real model, and so far only scripted cheats have tested the graders. So the trial with a real model comes before making more tasks.
 
+Since 2026-12-28 there are also 19 [skill environments](../rsigym-rsibench/README.md). Their graders are checked in real containers, but no model has tried them, so nobody knows how hard they are. That is step 2b.
+
 | Step | What to build | Done when | Cost |
 |---|---|---|---|
 | **1. Check the 73 new tasks in `verifiers`** (done 2026-12-26) | Nothing new; the task copies are ready | 656 of 657 runs gave the expected reward. The other showed that `f08cfccd27` is flaky, so it was taken out | About $3.30 on Modal |
 | **2. Try a real model** (runner written and tested offline, not run yet) | [`tools/run_model.py`](../rl_filter/README.md#trying-a-real-model): 10–20 READY tasks, several attempts each, every attempt saved | We know how often it succeeds, and every attempt that scored 1 has been read for cheating | About $27, no GPUs (see the GPU plan) |
+| **2b. Measure the difficulty of the 19 skill environments** (planned, not started) | A small trial with INTELLECT-4 through its API, [see below](#step-2b-how-hard-are-the-19-skill-environments). `tools/run_model.py` has to learn these environments first | Every environment has four graded attempts, every attempt that scored 1 has been read, and each environment is marked: keep, make harder or repair | About $26, no GPUs |
 | **3. Package the training set** | The folder with all 160 tasks exists (`rl_filter pack`). Still open: the split into training and validation by repository | It loads in `verifiers`, no repository is in both parts, and the agent can't find the fix | Almost nothing |
 | **4. Small training run** | A short `prime-rl` run on the tasks the model solves only sometimes; commands and a first config are in the [project README](../README.md#training-with-verifiers-and-prime-rl) | The score rises on validation tasks, not just training ones | About $510 in three stages (see the GPU plan) |
 | **5. More Pro tasks** | See below | The same checks as the 160 | A few dollars on Modal |
 | **6. Terminal-Bench 2** | A different grading design | All 55 candidates pass the real-fix and cheat checks | Unknown until designed |
 
+## Step 2b: how hard are the 19 skill environments?
+
+A task teaches a model something only if the model solves it sometimes, but not always. This trial sorts the environments by that.
+
+* **Model:** INTELLECT-4 through its API, as in step 2. **No GPUs, on Modal or elsewhere.** The task containers run on Modal and need only CPUs.
+* **When:** later. Nothing has been started or paid for.
+
+| Round | Attempts | Expected cost | Hard limit |
+|---|---:|---:|---:|
+| **1. Does it work at all?** `skill-awk-port`, `skill-git-recovery`, `skill-url-resolve` and `skill-gateway-ledger`, once each | 4 | $1.30 | $5 |
+| **2. All 19,** four attempts each | 76 | $25 | $30 |
+
+The costs use the same guess per attempt as step 2: $0.21 for the API and $0.12 for the container. Round 1 replaces it with real numbers. Round 2 starts only after its attempts have been read.
+
+### What has to be built first
+
+`tools/run_model.py` was written for the SWE-bench Pro tasks. Still open:
+
+1. **Choosing tasks:** `plan` reads a list with other columns than `rsigym-rsibench/index.csv`, and stops with an error.
+2. **Reading attempts:** the page for an attempt that scored 1 compares code changes with the real fix. Here it has to show the commands and the collected files instead.
+3. **Several requests in a row:** for the four environments with a desk, the report should say how many requests were closed. The collected `/var/lib/desk/state.json` has that.
+
+Done on 2026-12-28: **the agent starts in these environments.** It uses the folder from `task.toml` and the prompt for terminal tasks, and leaves the git history alone, which in `skill-git-recovery` is the task itself. For all other tasks it still removes the upstream fix first. Tested offline with the real Harbor and a fake model.
+
+The rest can be tested offline too, for free.
+
+### What the result means
+
+| Solved | Meaning | Then |
+|---|---|---|
+| 4 of 4 | Too easy for this model | Make it harder, or leave it out |
+| 1 to 3 of 4 | Right for training | Keep |
+| 0 of 4 | Too hard, or the task is unclear | Read the attempts first: repair an unclear task, keep a hard one for a stronger model |
+
+* **Four attempts are a rough measure.** A task that the model solves half the time still looks like "always" or "never" in one of eight cases. Try doubtful ones again.
+* **It holds for INTELLECT-4 only.** The model to be trained is a smaller one, so the difficulty has to be measured again with that model, as in step 4b.
+* **Read every attempt that scored 1.** With root rights, an agent can read waiting requests in `/var/lib/desk/state.json` before it has closed the earlier ones.
+
 ## GPU plan
 
-**No GPU runs on 2026-12-26.** Each stage below needs its own go-ahead and budget.
+**No Modal GPUs for now (decided on 2026-12-28).** So options 2 and 3 under "Where the GPUs should be" are out for the time being. Steps 2 and 2b aren't affected, because they reach INTELLECT-4 through its API. Each stage below needs its own go-ahead and budget. Step 2b needs no GPUs and is not in the table.
 
 | Stage | GPUs | Time | GPU or API cost | Task containers | Go on only if |
 |---|---|---:|---:|---:|---|
@@ -77,6 +118,6 @@ Found and fixed on 2026-12-27. The graders check the hidden tests out of the ups
 
 ## Open decisions
 
-1. **Before step 2: an API account for INTELLECT-4,** at Prime Intellect or OpenRouter, with a spending limit of about $30. OpenRouter also lists a free version, `prime-intellect/intellect-4:free`; its limits on requests are not tested. The containers cost about $10 either way.
+1. **Before step 2 or 2b: an API account for INTELLECT-4,** at Prime Intellect or OpenRouter, with a spending limit of about $30. One account serves both; the API part of step 2b should cost about $17. OpenRouter also lists a free version, `prime-intellect/intellect-4:free`; its limits on requests are not tested. The containers cost about $10 for each of the two trials either way.
 2. **Before step 4: where to rent the GPU server,** and whether about $510 is acceptable for the first training run.
 3. **Before step 5: should tasks with one or two proving tests be allowed** if they have at least 10 "still works" tests? Best decided after step 2, which will show whether weak tests get exploited.
