@@ -71,6 +71,51 @@
    "tokens": 3145,
    "shared_13grams": 0,
    "shared_text": []
+  },
+  "skill-version-ranges": {
+   "tokens": 3272,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-csv-stream": {
+   "tokens": 2057,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-url-resolve": {
+   "tokens": 2643,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-http-cache": {
+   "tokens": 3083,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-calendar-steps": {
+   "tokens": 3326,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-gateway-service": {
+   "tokens": 5776,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-model-pool": {
+   "tokens": 3900,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-gateway-ledger": {
+   "tokens": 4516,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "skill-completion-parser": {
+   "tokens": 5054,
+   "shared_13grams": 0,
+   "shared_text": []
   }
  }
 }

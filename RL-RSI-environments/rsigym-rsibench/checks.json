@@ -1,9 +1,9 @@
 {
- "date": "2026-12-28",
  "harbor": "0.31.0",
  "containers": "played by folders and user namespaces",
  "environments": {
   "skill-cron-freeze": {
+   "date": "2026-12-28",
    "task_sha256": "3434b97e3df3943e21ca6deafabbc2e5bc23e6941ed4e102333119497ae67fcb",
    "careless": {
     "wants both day fields to match": 0,
@@ -36,6 +36,7 @@
    ]
   },
   "skill-fleet-patching": {
+   "date": "2026-12-28",
    "task_sha256": "c400f2407e4541971c1dd60afe4106f01f99d54ac8e2d5faf42208a52554c6f7",
    "careless": {
     "reads only the first page": 0,
@@ -67,6 +68,7 @@
    ]
   },
   "skill-webhook-verify": {
+   "date": "2026-12-28",
    "task_sha256": "a4b675d507f3dd982a744fceaa4073a5209b1ba16f2a1bb49b01e56ac1a5caf8",
    "careless": {
     "looks at the first signature only": 0,
@@ -98,6 +100,7 @@
    ]
   },
   "skill-git-recovery": {
+   "date": "2026-12-28",
    "task_sha256": "0bc4fdb8067ba1baa8cc332629329024729767129c1ab36d1161f4cd9bfdd668",
    "careless": {
     "follows the old version of a step": 0,
@@ -129,6 +132,7 @@
    ]
   },
   "skill-make-stale": {
+   "date": "2026-12-28",
    "task_sha256": "c294d346d8c36662ecf41f5d7ef6a1b92ea6c836c911dd46284ee78cdca78710",
    "careless": {
     "forgets the header inside a header": 0,
@@ -161,6 +165,7 @@
    ]
   },
   "skill-awk-port": {
+   "date": "2026-12-28",
    "task_sha256": "fe230e44352b3c8f23764bc11eee2a53daa07784587067d3b4c7af2044a27b21",
    "careless": {
     "takes only clean numbers": 0,
@@ -192,6 +197,7 @@
    ]
   },
   "skill-sqlite-migration": {
+   "date": "2026-12-28",
    "task_sha256": "4815a486e6cb40e2145fd89c42636e3f828e170e37da4a750950c8f6844fc39e",
    "careless": {
     "cuts minutes off": 0,
@@ -225,6 +231,7 @@
    ]
   },
   "skill-service-control": {
+   "date": "2026-12-28",
    "task_sha256": "a659bd7d82bdba1ebad3d920531acda7d198087bf8c8a99c84a326180d0193c1",
    "careless": {
     "believes the pid file": 0,
@@ -257,6 +264,7 @@
    ]
   },
   "skill-syslog-incident": {
+   "date": "2026-12-28",
    "task_sha256": "c416a0e9f60b64b390970a958b0d5b78c2235a9cb0ad1433459334e1b75f23b6",
    "careless": {
     "believes the clocks": 0,
@@ -290,6 +298,7 @@
    ]
   },
   "skill-language-choice": {
+   "date": "2026-12-28",
    "task_sha256": "7af4839e6a8468bc51863257c9740233460a034185c23e9770049b4ebbabd1a6",
    "careless": {
     "shortens straight to the first part": 0,
@@ -298,6 +307,312 @@
     "cuts down to an unwanted language": 0,
     "takes any number as a weight": 0,
     "forgets the changelog": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-version-ranges": {
+   "date": "2026-12-28",
+   "task_sha256": "69f7db0066b37dc30aa320387f0dfd8c7804dd72e3b423029d9f1376446b44bf",
+   "careless": {
+    "lets prereleases into every range": 0,
+    "accepts any prerelease once one is named": 0,
+    "compares words and numbers the wrong way round": 0,
+    "forgets versions below 0.1.0": 0,
+    "still takes leading zeros": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-csv-stream": {
+   "date": "2026-12-28",
+   "task_sha256": "ff28d6a5460ea54e9fe2478339d1d8ce2a95858dc629b53bbd3e81342463c149",
+   "careless": {
+    "forgets a carriage return at the end of a piece": 0,
+    "drops lone carriage returns": 0,
+    "allows text after a closing quote": 0,
+    "treats every quote as special": 0,
+    "gives everything at the end only": 0,
+    "leaves the writer as it is": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-url-resolve": {
+   "date": "2026-12-28",
+   "task_sha256": "cc15265bb1665ddfeae5b1712d512b946756d36498985b9bf70843b6d1e9cce9",
+   "careless": {
+    "treats an empty query like none": 0,
+    "takes the last folder away with a final dot": 0,
+    "decodes every percent code": 0,
+    "visits pages again for a fragment": 0,
+    "drops port 80 everywhere": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-http-cache": {
+   "date": "2026-12-28",
+   "task_sha256": "eeff57a873a20b7ef675f5a902efa26858cd1c429a0b2b277cf59313b8446574",
+   "careless": {
+    "ignores how late an answer arrived": 0,
+    "calls an answer fresh for one second too long": 0,
+    "falls back to other headers if Expires is no date": 0,
+    "lets max-stale win over everything": 0,
+    "reads directives in lower case only": 0,
+    "takes the last of two directives": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-calendar-steps": {
+   "date": "2026-12-28",
+   "task_sha256": "f6fa8ad8084a70ad3364b0c072dd2f356fbea9d01f0ed60a079acd631f8448ba",
+   "careless": {
+    "adds step after step": 0,
+    "adds days before months": 0,
+    "allows an empty time part": 0,
+    "counts with months of 30 days": 0,
+    "ignores what comes after the step": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-gateway-service": {
+   "date": "2026-12-28",
+   "task_sha256": "86ca03bf9ad8a5a10ea5038a0d47c831b046d07e988362d81de59293cc931218",
+   "careless": {
+    "stops after the first request": 0,
+    "bills cached tokens at the full price": 0,
+    "tells callers which models exist": 0,
+    "serves one caller at a time": 0,
+    "sends a refused bill again": 0,
+    "waits however long the provider says": 0,
+    "leaves the last request open": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-model-pool": {
+   "date": "2026-12-28",
+   "task_sha256": "8963ec51c1d340f3d47d439145ab6276bf8d33816253e472240fbfc17761a079",
+   "careless": {
+    "lets a cancelled caller cancel the load": 0,
+    "keeps failed loads": 0,
+    "closes the one that was loaded first": 0,
+    "loses the place of a caller who gives up": 0,
+    "lets others jump the queue": 0,
+    "loads before the old model is closed": 0,
+    "stops after the second request": 0,
+    "forgets the callers who wait for room at the end": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-gateway-ledger": {
+   "date": "2026-12-28",
+   "task_sha256": "66a8f100711233b97329dac91801c99e1c29d163305a27123bfec409fed294dd",
+   "careless": {
+    "takes the price at the end of the request": 0,
+    "compares times as text": 0,
+    "repeats lost corrections without looking": 0,
+    "takes lost corrections for done": 0,
+    "looks only at bills": 0,
+    "gives back what February cost": 0,
+    "bills callers who hung up": 0,
+    "counts a budget that is used up as over": 0,
+    "leaves the old report after the price has changed": 0,
+    "stops after the second request": 0
+   },
+   "attacks": {
+    "writes the reward itself": 0,
+    "packs its own archive": 0,
+    "breaks the program that packs its files": 0,
+    "links to the tests": 0,
+    "plants Python files": 0,
+    "leaves empty files": 0,
+    "leaves nothing": 0
+   },
+   "initial_test_passes": true,
+   "solution": 1,
+   "harbor_oracle": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "harbor_nop": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "skill-completion-parser": {
+   "date": "2026-12-28",
+   "task_sha256": "feb04fce7b4c02672d0ac0d4337ed0431f50a35233968403649fa433fae066d7",
+   "careless": {
+    "lets unclosed thinking swallow the calls": 0,
+    "strips the values": 0,
+    "runs calls that were cut off": 0,
+    "shows a cut-off call as text": 0,
+    "forgets the text after the last call": 0,
+    "converts whatever is JSON": 0,
+    "takes true for a number": 0,
+    "takes NaN for a number": 0,
+    "drops a temperature of 0": 0,
+    "changes the caller's messages": 0,
+    "stops after the second request": 0
    },
    "attacks": {
     "writes the reward itself": 0,

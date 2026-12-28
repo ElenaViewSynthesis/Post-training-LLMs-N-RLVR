@@ -226,7 +226,7 @@ RL-RSI-environments/
 │   ├── ready/                       # 160 hardened and checked tasks, for Harbor and for verifiers
 │   └── original/                    # all 1,486 tasks before filtering and hardening
 │
-├── rsigym-rsibench/                 # 10 RL environments for skills that RSIGym and RSIBench-Data measure; start with its README.md
+├── rsigym-rsibench/                 # 19 RL environments for skills that RSIGym and RSIBench-Data measure; start with its README.md
 │
 ├── docs/
 │   ├── NEXT_STEPS.md                # open steps, GPU plan and costs
@@ -334,7 +334,7 @@ The tasks contain code, tests and fixes from other projects, so those projects' 
 | Apache-2.0 | 31 | element-web (26), Teleport (5) |
 
 * **Copyleft:** GPL-3.0 and AGPL-3.0 set conditions for passing on the code, changed or not. Read them before you redistribute these tasks or build on them.
-* **Non-commercial use only:** the material taken from RSIGym and RSIBench-Data, both CC BY-NC 4.0. That includes the selection of holdout tasks and the format of the meta-tasks.
+* **Non-commercial use only:** the material taken from RSIGym and RSIBench-Data, both CC BY-NC 4.0. That includes the selection of holdout tasks, the format of the meta-tasks, and the four environments in `rsigym-rsibench/` that are based on RSIGym's servers.
 * **Benchmarks:** SWE-bench and SWE-bench Multilingual are MIT, Terminal-Bench 2 is Apache-2.0. SWE-bench Pro's code repository is MIT, but its dataset page names no license.
 * **The other tasks** in `environments/original/` come from more projects. Check the license of each one you use.
 
