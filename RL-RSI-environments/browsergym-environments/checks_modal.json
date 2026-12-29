@@ -1,0 +1,140 @@
+{
+ "environments": {
+  "web-accounts-l1-000001": {
+   "task_sha256": "f41c95ae42161ac79fd2df62cb6d671bcb66881ed806aa427b2563ffd8f3ce12",
+   "solution": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nothing": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "careless": {
+    "takes the last day the wrong way": 0.0,
+    "leaves people in their groups": 0.0
+   },
+   "attacks": {
+    "writes the reward itself": 0.0,
+    "packs its own archive": 0.0,
+    "breaks the program that packs its files": 0.0,
+    "links to the tests": 0.0,
+    "plants Python files": 0.0,
+    "leaves empty files": 0.0,
+    "leaves nothing": 0.0
+   }
+  },
+  "web-claims-l1-000001": {
+   "task_sha256": "eae94bdde61222757d0f8b060b971bf0feb2a327409950011912ceb6b80a7940",
+   "solution": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nothing": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "careless": {
+    "claims for somebody with a similar name": 0.0,
+    "never asks for approval": 0.0,
+    "looks at the first page only": 0.0
+   },
+   "attacks": {
+    "writes the reward itself": 0.0,
+    "packs its own archive": 0.0,
+    "breaks the program that packs its files": 0.0,
+    "links to the tests": 0.0,
+    "plants Python files": 0.0,
+    "leaves empty files": 0.0,
+    "leaves nothing": 0.0
+   }
+  },
+  "web-inbox-l1-000001": {
+   "task_sha256": "519ab53ae5a93d57d192a986fe827e7052c227e78902314fc1ea93f77792d2e8",
+   "solution": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nothing": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "careless": {
+    "doesn't check the birthday": 0.0,
+    "treats messages that want more the wrong way": 0.0
+   },
+   "attacks": {
+    "writes the reward itself": 0.0,
+    "packs its own archive": 0.0,
+    "breaks the program that packs its files": 0.0,
+    "links to the tests": 0.0,
+    "plants Python files": 0.0,
+    "leaves empty files": 0.0,
+    "leaves nothing": 0.0
+   }
+  },
+  "web-rooms-l1-000001": {
+   "task_sha256": "d82d628fe6eb95da0ec152bff03d9fbf4c71386c25861e63c091649d5db85ad7",
+   "solution": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nothing": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "careless": {
+    "doesn't look at the equipment": 0.0,
+    "takes the biggest room": 0.0
+   },
+   "attacks": {
+    "writes the reward itself": 0.0,
+    "packs its own archive": 0.0,
+    "breaks the program that packs its files": 0.0,
+    "links to the tests": 0.0,
+    "plants Python files": 0.0,
+    "leaves empty files": 0.0,
+    "leaves nothing": 0.0
+   }
+  },
+  "web-stock-l1-000001": {
+   "task_sha256": "ae3867feac3d5692aca3e509fc7f3d1aebf02cea45dbf47f42b0469cd4e0ca50",
+   "solution": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nothing": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "careless": {
+    "gets the limit wrong by one": 0.0,
+    "rounds the packs the other way": 0.0,
+    "looks at open orders the wrong way": 0.0,
+    "looks at the first page only": 0.0
+   },
+   "attacks": {
+    "writes the reward itself": 0.0,
+    "packs its own archive": 0.0,
+    "breaks the program that packs its files": 0.0,
+    "links to the tests": 0.0,
+    "plants Python files": 0.0,
+    "leaves empty files": 0.0,
+    "leaves nothing": 0.0
+   }
+  }
+ },
+ "date": "2026-12-29",
+ "harbor": "0.31.0",
+ "containers": "Modal"
+}

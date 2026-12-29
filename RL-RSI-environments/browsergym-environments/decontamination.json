@@ -1,0 +1,101 @@
+{
+ "method": "cl100k, 13 tokens, normalised as in RSIGym's training_data_contamination.py",
+ "evaluation_items": {
+  "RSIGym": {
+   "swe-bench-verified": 500,
+   "terminal-bench-2": 89,
+   "aime-2024-2025": 60,
+   "gpqa-diamond": 198,
+   "skillsbench": 87,
+   "swe-bench-pro": 731
+  },
+  "RSIBench-Data": {
+   "aime": 30,
+   "gpqa-diamond": 100,
+   "swe-bench-multilingual": 100,
+   "swe-bench-pro": 100,
+   "swe-bench-verified": 100,
+   "terminal-bench-2": 89
+  },
+  "Terminal-Bench 2.1": {
+   "terminal-bench-2.1": 89
+  }
+ },
+ "environments": {
+  "web-stock-l1-000001": {
+   "tokens": 5090,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "web-claims-l1-000001": {
+   "tokens": 5357,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "web-inbox-l1-000001": {
+   "tokens": 5213,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "web-rooms-l1-000001": {
+   "tokens": 5551,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "web-accounts-l1-000001": {
+   "tokens": 4585,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "web-stock-l2-000001": {
+   "tokens": 5377,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "web-claims-l2-000001": {
+   "tokens": 5646,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "web-inbox-l2-000001": {
+   "tokens": 5499,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "web-rooms-l2-000001": {
+   "tokens": 5552,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "web-accounts-l2-000001": {
+   "tokens": 4743,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "web-stock-l3-000001": {
+   "tokens": 5787,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "web-claims-l3-000001": {
+   "tokens": 5867,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "web-inbox-l3-000001": {
+   "tokens": 5921,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "web-rooms-l3-000001": {
+   "tokens": 5619,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "web-accounts-l3-000001": {
+   "tokens": 4947,
+   "shared_13grams": 0,
+   "shared_text": []
+  }
+ }
+}
