@@ -18,6 +18,10 @@ Five training environments in which the agent works in a real web browser, throu
 - **Its benchmarks are not used.** MiniWoB, WebArena, VisualWebArena, WorkArena, AssistantBench and the others that BrowserGym can run are test sets. No site, task or data of theirs is in here.
 - **The five sites are new** and small, with invented companies and people. They live inside the browser's memory: no server, no port, no internet. "Today" is a fixed date, so everything always happens the same way.
 
+## How a rollout works
+
+The Claude artifact [Browser rollout loop](https://claude.ai/artifact/NUVfW9si5pw9LSscDJM57K) is an animated diagram of the whole loop, from the trainer's request to the reward, with the browser as the agent's only tool. It goes through eight ways a rollout can end and replays six recorded rollouts.
+
 ## Three ways to use them
 
 ### In BrowserGym, where the agent has only the browser
