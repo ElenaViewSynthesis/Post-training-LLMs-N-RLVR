@@ -232,6 +232,8 @@ RL-RSI-environments/
 │
 ├── rl-training-environments/        # generators for training tasks, and rsi_skills, which loads them into prime-rl; start with its README.md
 │
+├── browsergym-environments/         # 15 training tasks in a real web browser, made with BrowserGym; start with its README.md
+│
 ├── docs/
 │   ├── NEXT_STEPS.md                # open steps, GPU plan and costs
 │   └── ADR-001-graders-for-jest-mocha-go.md   # why each test tool gets its own grader
@@ -259,7 +261,7 @@ RL-RSI-environments/
 │   ├── run_model_modal.py           # the same with the controller on Modal
 │   ├── model_agent.py               # its agent: calls the model from outside the container
 │   ├── publish_environments.py      # brings environments/ up to date with a local build; --check only compares
-│   ├── skill_envs.py                # builds and checks rsigym-rsibench/, offline and free
+│   ├── skill_envs.py                # builds and checks rsigym-rsibench/ and the generated tasks, offline and free
 │   ├── skill_envs_modal.py          # the same checks in real containers on Modal
 │   ├── training_envs_modal.py       # complete rollouts of rl-training-environments/ with Docker on Modal
 │   └── verifiers_plugins/           # local-folder taskset and stand-in agent for verifiers

@@ -12,10 +12,12 @@ Since 2026-12-29 there are also [generators for training tasks](../rl-training-e
 | **2. Try a real model** (runner written and tested offline, not run yet) | [`tools/run_model.py`](../rl_filter/README.md#trying-a-real-model): 10–20 READY tasks, several attempts each, every attempt saved | We know how often it succeeds, and every attempt that scored 1 has been read for cheating | About $27, no GPUs (see the GPU plan) |
 | **2b. Measure the difficulty of the 19 skill environments** (planned, not started) | A small trial with INTELLECT-4 through its API, [see below](#step-2b-how-hard-are-the-19-skill-environments). `tools/run_model.py` has to learn these environments first | Every environment has four graded attempts, every attempt that scored 1 has been read, and each environment is marked: keep, make harder or repair | About $26, no GPUs |
 | **2c. Check five published environments** (planned, not started) | Nothing new. [oracle_check_prompt.md](../oracle_check_prompt.md) has the instructions: one of each kind, on Modal, once with the reference solution and once without doing anything | Each of the five has a verdict: ok, repair or drop | A few cents, no GPUs |
+| **2d. Better browser environments with BrowserGym** (five exist, the rest is planned) | [Below](#step-2d-better-browser-environments-with-browsergym): a trial of the [five that exist](../browsergym-environments/README.md), then sites with more depth, screenshots and a browser as the only tool in `verifiers` | A model solves each skill sometimes, and the reward is the same in BrowserGym and in a container | Checks a few cents, the trial about $10; no GPUs |
 | **3. Package the training set** | The folder with all 160 tasks exists (`rl_filter pack`). Still open: the split into training and validation by repository | It loads in `verifiers`, no repository is in both parts, and the agent can't find the fix | Almost nothing |
 | **4. Small training run** | A short `prime-rl` run on the tasks the model solves only sometimes; commands and a first config are in the [project README](../README.md#training-with-verifiers-and-prime-rl) | The score rises on validation tasks, not just training ones | About $510 in three stages (see the GPU plan) |
 | **5. More Pro tasks** | See below | The same checks as the 160 | A few dollars on Modal |
 | **6. Terminal-Bench 2** | A different grading design | All 55 candidates pass the real-fix and cheat checks | Unknown until designed |
+| **7. Measure on RSI-Inference Bench** (idea, needs GPUs) | Nothing at first: [below](#step-7-rsi-inference-bench), three of its 37 tasks before and after training. For testing only | The trained model has a score to compare with the untrained one, on work that no training task was made from | About $145 for one attempt at three tasks; all 37 about $8,000 and more |
 
 ## Step 2b: how hard are the 19 skill environments?
 
@@ -54,6 +56,22 @@ The rest can be tested offline too, for free.
 * **Four attempts are a rough measure.** A task that the model solves half the time still looks like "always" or "never" in one of eight cases. Try doubtful ones again.
 * **It holds for INTELLECT-4 only.** The model to be trained is a smaller one, so the difficulty has to be measured again with that model, as in step 4b.
 * **Read every attempt that scored 1.** With root rights, an agent can read waiting requests in `/var/lib/desk/state.json` before it has closed the earlier ones.
+
+## Step 2d: better browser environments with BrowserGym
+
+[BrowserGym](https://github.com/ServiceNow/BrowserGym) (ServiceNow, Apache-2.0) gives agents a real browser: the page as a tree of elements or as a screenshot, and actions such as `click` and `fill`. Since 2026-12-29 there are [five training environments](../browsergym-environments/README.md) built on it, with small sites of our own.
+
+**The rule stays:** BrowserGym can also run benchmarks such as WebArena, VisualWebArena, WorkArena, MiniWoB and AssistantBench. They are for testing only. We use the library, never their sites, tasks or data.
+
+In order of value:
+
+1. **Real containers.** The five examples of level 1 passed on Modal on 2026-12-29: 78 runs, about $0.09. The ten of levels 2 and 3 are next.
+2. **Difficulty.** Try the five skills with a model in BrowserGym's own loop, 3 levels with 4 attempts each. That is 60 attempts. No task container is needed, only the machine that runs the browser.
+3. **The browser as the only tool in `verifiers`.** Today the agent has a shell there and could read the site's files instead of browsing. With BrowserGym as a tool server of its own, outside the agent's container, that shortcut is gone. `verifiers` supports such servers (`vf.Toolset`), and BrowserGym comes with one (`browsergym/utils/mcp_server.py`).
+4. **Tasks that need eyes:** plans of a building, charts, pictures of products, buttons without a text. Then the screenshot matters, and the model has to understand images.
+5. **More depth:** several requests in a row, as in `trainer-audit`; pages that load late; sessions that end; two people who change the same record.
+6. **More manipulation:** `web-inbox` has messages that try to give the agent orders. The same can hide in reviews, file names, error messages and pop-ups.
+7. **Known web applications** with a free licence, such as a shop or a ticket system, reset for every attempt. More realistic, but much heavier, and they must not be the ones that a benchmark uses.
 
 ## GPU plan
 
@@ -110,6 +128,35 @@ Prices checked on 2026-12-26: [Modal](https://modal.com/pricing) (H100 $4.29 and
 
 Nearly all of its tasks are candidates, but all 55 download their test tools while grading, so they can't run offline yet. They are also graded on the state of the whole machine, not on a code change, so the fresh-container design doesn't carry over directly.
 
+## Step 7: RSI-Inference Bench
+
+[RSI-Inference Bench](https://github.com/apple-aiml-research/ml-rsi-inference-bench) (Apple, repo created in October 2026) has 37 long tasks in which an agent improves a real inference engine, vLLM or SGLang, on real GPUs. A separate verifier builds the changed engine, serves a model with it and measures.
+
+| Track | Tasks | Score |
+|---|---:|---|
+| Support a model on the day it comes out | 10 | Passed or not |
+| Make a model faster | 20 | Measured speed-up |
+| Find and fix a slowdown | 7 | Measured speed-up |
+
+**For testing only, never for training.** It is a benchmark, so our rule applies: no training on its tasks, on attempts at them, or on new tasks written from one of them. The repo has the solutions and tests next to the tasks, so nobody who writes training tasks should read those folders.
+
+**What it is good for:** it measures what the other test sets don't, hours of work on a system where speed counts and the output has to stay right. That makes it a check of whether training on our small tasks carries over to something big.
+
+**What it costs** at Modal's prices from the GPU plan, if the agent uses its full 8 hours and 20 minutes (looked up in the tasks' settings on 2026-12-29, commit `1f2cabe`):
+
+| What | GPUs | Agent's time | With the longest grading |
+|---|---|---:|---:|
+| Three of the slowdown tasks, one attempt each | 1x H100 each | $107 | $144 |
+| All 37, one attempt each | 1 to 8 H100 or B200 each | about $8,200 | up to $18,000 |
+
+So it stays on hold as long as there are no GPUs, and later it starts small:
+
+1. **Add its texts to the check for shared text** (`skill_envs.py decontaminate`). This needs no GPU and should happen before we write any training task about inference engines.
+2. **Start with three tasks** that need a single H100: `regression_multimodal_prefill_ttft`, `regression_mxfp4_moe_decode_throughput` and `regression_spec_decode_acceptance_drop`. It runs on Pier, a framework that is compatible with Harbor.
+3. **Training tasks for the same kind of work, but our own:** a small inference server that runs on a CPU, with a queue, batches and a cache. Its cost is counted in steps instead of seconds, so that the result doesn't depend on the machine. The reward stays 1 or 0: the output is unchanged, and the work is below a limit. `trainer-queue` and `skill-model-pool` are a first step in this direction.
+
+**Licence:** Apple Sample Code License. It allows using, changing and passing on the code, but gives no patent rights and no right to use Apple's name for promotion. Parts from other projects have licences of their own, listed in its `ACKNOWLEDGEMENTS`.
+
 ## The fix is in every image's git history
 
 Found and fixed on 2026-12-27. The graders check the hidden tests out of the upstream fix commit without a network, so every image contains that commit. The agent starts from the same image and could look the answer up, and no grader would notice, because the result is the real fix. In an offline test, a scripted model did exactly that and got reward 1.
@@ -123,4 +170,5 @@ Found and fixed on 2026-12-27. The graders check the hidden tests out of the ups
 
 1. **Before step 2 or 2b: an API account for INTELLECT-4,** at Prime Intellect or OpenRouter, with a spending limit of about $30. One account serves both; the API part of step 2b should cost about $17. OpenRouter also lists a free version, `prime-intellect/intellect-4:free`; its limits on requests are not tested. The containers cost about $10 for each of the two trials either way.
 2. **Before step 4: where to rent the GPU server,** and whether about $510 is acceptable for the first training run.
-3. **Before step 5: should tasks with one or two proving tests be allowed** if they have at least 10 "still works" tests? Best decided after step 2, which will show whether weak tests get exploited.
+3. **Before step 7: GPUs and a budget** of about $145 for a first look. Best decided after step 4, when there is a trained model to compare.
+4. **Before step 5: should tasks with one or two proving tests be allowed** if they have at least 10 "still works" tests? Best decided after step 2, which will show whether weak tests get exploited.
