@@ -8,7 +8,7 @@ from helpers import ROOT, clean_files, make_release
 
 try:
     sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "rsi-upstream/src")]
-    import model_agent
+    import metered, model_agent
     import run_model
     from offline_harbor import LOSE, FakeModel, bash, seen
     READY = subprocess.run(["unshare", "-Urmn", "true"]).returncode == 0 and shutil.which("uv")
@@ -237,12 +237,12 @@ class Offline(unittest.TestCase):
 
     def test_a_request_is_only_made_if_it_can_be_paid(self):
         ask = [{"role": "system", "content": "x"}, {"role": "user", "content": "for the honest"}]
-        client = lambda d, **kw: model_agent.MeteredClient(d, **({"base_url": self.model.url, "model": "m", "api_key": KEY, "price_in": 1, "price_out": 1, "max_usd": 1, "deadline": time.time() + 60} | kw))
+        client = lambda d, **kw: metered.MeteredClient(d, **({"base_url": self.model.url, "model": "m", "api_key": KEY, "price_in": 1, "price_out": 1, "max_usd": 1, "deadline": time.time() + 60} | kw))
         used = lambda d: json.loads((Path(d) / "usage.json").read_text())
         before = len(self.model.requests)
         with tempfile.TemporaryDirectory() as d:
             for kw in ({"max_usd": 0.001}, {"deadline": time.time() + 1}):
-                with self.assertRaises(model_agent.Stop):
+                with self.assertRaises(metered.Stop):
                     client(d, **kw).chat(ask, max_tokens=1000)
             self.assertEqual(len(self.model.requests), before)
             c = client(d)
@@ -250,15 +250,15 @@ class Offline(unittest.TestCase):
             self.assertEqual((used(d)["requests"], used(d)["output_tokens"]), (1, 100))
             self.assertAlmostEqual(used(d)["usd"], (used(d)["input_tokens"] + 100) / 1e6)
             c.stopped.set()
-            with self.assertRaises(model_agent.Stop):
+            with self.assertRaises(metered.Stop):
                 c.chat(ask, max_tokens=1000)
 
     def test_only_requests_that_may_be_billed_are_counted_when_there_is_no_answer(self):
         ask = [{"role": "user", "content": "hello"}]
         for error, billed in ((http.client.RemoteDisconnected("gone"), True), (TimeoutError("timed out"), True), (http.client.IncompleteRead(b""), True), (urllib.error.URLError("refused"), False)):
-            with self.subTest(error), tempfile.TemporaryDirectory() as d, mock.patch.object(model_agent, "WAITS", (0, 0)), mock.patch("time.sleep"), \
+            with self.subTest(error), tempfile.TemporaryDirectory() as d, mock.patch.object(metered, "WAITS", (0, 0)), mock.patch("time.sleep"), \
                     mock.patch("urllib.request.urlopen", side_effect=error) as sent:
-                c = model_agent.MeteredClient(d, base_url="http://x", model="m", api_key="k", price_in=1, price_out=1, max_usd=1, deadline=time.time() + 60)
+                c = metered.MeteredClient(d, base_url="http://x", model="m", api_key="k", price_in=1, price_out=1, max_usd=1, deadline=time.time() + 60)
                 with self.assertRaises((RuntimeError, OSError, http.client.HTTPException)):
                     c.chat(ask, max_tokens=1000)
                 self.assertEqual(sent.call_count, 3)
