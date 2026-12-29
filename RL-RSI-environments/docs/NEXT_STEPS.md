@@ -85,6 +85,8 @@ In order of value:
 | **Step 4c: pilot training**, 50 steps of 32 attempts | 4x H100: 2 to answer, 2 to train | 12 h | $206 | $190 | The score rises on validation tasks |
 | **Total** | | | **$257** | **about $280** | |
 
+The table is for the SWE-bench Pro tasks. For a longer run on our own training environments there is a [plan for $3,800](../rl-training-environments/README.md#training-plan-for-3800), which uses the same prices and guesses.
+
 These are estimates, not measurements. They assume 30 minutes, 2 million input tokens and 20,000 output tokens per attempt, and one CPU core and 4 GB of memory per container at Modal's sandbox price ($0.24 an hour). The trial in step 2 will replace those guesses with real numbers. The containers cost about as much as the GPUs, so shorter attempts save on both.
 
 ### Which model runs where

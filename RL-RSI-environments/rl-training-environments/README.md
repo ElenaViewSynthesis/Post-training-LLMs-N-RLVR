@@ -60,6 +60,41 @@ The last two rows need care. `verifiers` reports every broken attempt as an erro
 
 Later requests stay outside the container until it is their turn, and then come as real user messages. The reward at the end covers all of them.
 
+## Training plan for $3,800
+
+**A plan, not a report: nothing has been trained and none of this has been spent.** The budget covers a first real training run of Qwen3-8B with [configs/train.toml](configs/train.toml), with everything that has to come before and after it. Each stage needs its own go-ahead.
+
+| Stage | What | GPUs | Hours | Cost | Go on only if |
+|---|---|---:|---:|---:|---|
+| 1. Try the tasks | INTELLECT-4 through its API: the 19 skills and the 15 browser tasks, 4 attempts each | none | | $29 | Some tasks are solved sometimes, but not always |
+| 2. Smoke test | One full step with 2 tasks | 2x H100 | 2 | $17 | The trainer receives a real grader's reward |
+| 3. Baseline | Qwen3-8B before training: 8 skills, 3 levels, 10 variants, 4 attempts, so 960 rollouts | 1x H100 | 8 | $34 | Enough tasks are neither too easy nor too hard for this model |
+| 4. Pilot | 50 steps, 1,600 rollouts | 4x H100 | 12 | $206 | The score rises on validation skills, and the share of errors doesn't |
+| 5. Main run | 500 steps, 16,000 rollouts | 4x H100 | 120 | $2,059 | The gain holds on skills that were never trained |
+| 6. Second run | 200 steps with another seed, 6,400 rollouts | 4x H100 | 48 | $824 | It shows the same gain |
+| 7. Final test | Before and after, on the test skills and on a benchmark | 1x H100 | 24 | $103 | |
+| Reserve | Restarts, a repaired grader, a stage that takes longer | | | $528 | |
+| **Total** | **756 GPU hours, about 9 days of machine time** | | **214** | **$3,800** | |
+
+**Where the numbers come from**
+
+- **Price:** $4.29 per H100 and hour, Modal's price on 2026-12-26. The plan is to rent a server with Docker instead, so get a quote first: every dollar less per GPU hour saves $756.
+- **Time:** 14.4 minutes per step, the guess from the [GPU plan](../docs/NEXT_STEPS.md#gpu-plan). It assumes about 64 rollouts at a time, 30 minutes each. The pilot replaces this guess, and only then is the length of the main run fixed.
+- **Stop at 80%:** at $3,040 everything pauses until somebody decides to go on. By this plan, that happens during the second run.
+
+**The machine:** four H100 with 80 GB each, x86-64, Docker, 64 CPU cores and 512 GB of memory. The task containers run on the server itself, so they cost nothing extra: 2 GB each for the `trainer-*` tasks and 4 GB for the browser tasks, plus a Chromium next to the evaluator for each of those. 200 GB of disk should do, because two small images serve all tasks.
+
+**Who does what:** two GPUs answer with vLLM, two train a LoRA of rank 32. Each step takes 32 rollouts, 8 of each task. Every 10 steps, three skills that are never trained on are tried too, and a checkpoint is saved. Three more skills stay untouched until the final test.
+
+**Before the pilot:**
+
+1. Make the training tasks: `tools/skill_envs.py instances` writes any number of variants, for free.
+2. Add the browser tasks to the config as a source of their own, with their own image. The example config has only the `trainer-*` skills.
+3. Set a spending limit with the provider and a time limit in the command, and copy checkpoints to permanent storage.
+4. Decide who reads the attempts that scored 1. If the reward jumps suddenly, stop and read them first.
+
+A bigger model than Qwen3-8B needs a new calculation. Benchmarks are used for the final test only, never for training.
+
 ## Checked
 
 **In real containers** (`checks_modal.json`, Harbor 0.31.0 on Modal, 2026-12-29): the nine examples in `harbor/`, 162 runs without a problem. The reference solution scored 1 and doing nothing scored 0, three times each. 2 to 9 almost-right solutions per task scored 0, each because of the test that is meant for its mistake, and so did 7 or 8 attacks on the grader. In `trainer-policy` and `trainer-queue`, where the tests run the agent's program, a hostile one couldn't read the tests, write the reward, stop the grader or become root.
