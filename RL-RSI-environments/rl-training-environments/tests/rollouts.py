@@ -17,23 +17,40 @@ def bash(command):
     return f"Next step.\n\n```bash\n{command}\n```"
 
 
+def tool(name, **arguments):
+    """A reply that calls a tool, for harnesses with tools."""
+    return {"role": "assistant", "content": None, "tool_calls": [{"id": f"call_{name}", "type": "function", "function": {"name": name, "arguments": json.dumps(arguments)}}]}
+
+
 class FakeModel:
-    """An OpenAI-compatible server. `scripts` maps a text in the first message to the replies, of which the last one repeats."""
+    """An OpenAI-compatible server. `scripts` maps a text in the first messages to the replies, of which the last one repeats."""
 
     def __init__(self, scripts):
+        self.requests = requests = []
+
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                text = lambda m: m["content"] if isinstance(m["content"], str) else "".join(p.get("text", "") for p in m["content"])
-                script = next(v for k, v in scripts.items() if k in text(body["messages"][0]))
+                requests.append(body)
+                text = lambda m: m["content"] if isinstance(m["content"], str) else "".join(p.get("text", "") for p in m["content"] or [])
+                first = "\n".join(map(text, body["messages"][:2]))         # some harnesses begin with a system message
+                script = next(v for k, v in scripts.items() if k in first)
                 turn = sum(m["role"] == "assistant" for m in body["messages"])
                 reply = script[min(turn, len(script) - 1)]
                 down = reply == MODEL_IS_DOWN
                 data = json.dumps({"error": {"message": reply}} if down else {
-                    "id": f"c{turn}", "object": "chat.completion", "created": 0, "model": "fake", "choices": [{"index": 0, "message": {"role": "assistant", "content": reply}, "finish_reason": "stop"}],
+                    "id": f"c{turn}", "object": "chat.completion", "created": 0, "model": "fake", "choices": [{"index": 0, "message": reply if isinstance(reply, dict) else {"role": "assistant", "content": reply}, "finish_reason": "tool_calls" if isinstance(reply, dict) else "stop"}],
                     "usage": {"prompt_tokens": 10, "completion_tokens": 10, "total_tokens": 20}}).encode()
+                streamed = body.get("stream") and not down
+                if streamed:                            # the whole reply in one piece, and then the end
+                    whole = json.loads(data)
+                    choice = whole["choices"][0]
+                    calls = [{"index": i, **c} for i, c in enumerate(choice["message"].get("tool_calls") or [])]
+                    piece = {**whole, "object": "chat.completion.chunk", "choices": [{"index": 0, "delta": {**choice["message"], **({"tool_calls": calls} if calls else {})}, "finish_reason": None}], "usage": None}
+                    end = {**piece, "choices": [{"index": 0, "delta": {}, "finish_reason": choice["finish_reason"]}], "usage": whole["usage"]}
+                    data = "".join(f"data: {json.dumps(x)}\n\n" for x in (piece, end)).encode() + b"data: [DONE]\n\n"
                 self.send_response(500 if down else 200)
-                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Type", "text/event-stream" if streamed else "application/json")
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)

@@ -1,9 +1,11 @@
 """The browser tasks: what the grader accepts as an action, and the same reward in BrowserGym's own loop.
 The first part needs only Python. The second needs browsergym-core and its Chromium, and is skipped without them."""
-import importlib.util, json, sys, types, unittest
+import importlib.util, json, os, sys, types, unittest
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1] / "src"
+if Path("/tmp/rsi_web/browsers").exists():             # the Chromium that tools/skill_envs.py fetched
+    os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/tmp/rsi_web/browsers")
 sys.path[:0] = [str(SRC / "rsi_skills"), str(SRC / "rsi_skills/web")]
 import engine  # noqa: E402
 from families import family  # noqa: E402

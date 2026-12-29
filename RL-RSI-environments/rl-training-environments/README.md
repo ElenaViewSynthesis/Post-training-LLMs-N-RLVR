@@ -77,7 +77,7 @@ Later requests stay outside the container until it is their turn, and then come 
 
 ## Not checked yet
 
-- **The real `bash` harness.** In the rollouts with Docker, a small scripted agent stood in for it, behind the same guard.
+- **The real `bash` harness in real containers.** In the rollouts with Docker, a small scripted agent stood in for it, behind the same guard. Offline, the real one ran in ten rollouts of browser tasks.
 - **Difficulty.** Whether the policy solves a task sometimes, but not always. Only that gives a training signal.
 - **A second solution by somebody else,** from the instruction alone. It would show whether the instructions are clear enough.
 - **`trainer-queue` varies least:** two of its tasks can share up to 69% of the text that isn't the same in all of them. For the other two skills it is 6%.
@@ -90,9 +90,9 @@ Later requests stay outside the container until it is their turn, and then come 
 | `src/rsi_skills/taskset.py` | Loads tasks, runs their setup, sends later requests |
 | `src/rsi_skills/guard.py` | Decides whether the agent or the machine broke an attempt |
 | `src/rsi_skills/families/` | The generators. `make(seed, level)` returns the task, the tests, the reference solution and the almost-right solutions |
-| `src/rsi_skills/web/` | The browser tasks: the command `browse`, the five sites, and `gym.py`, which runs them in BrowserGym itself |
+| `src/rsi_skills/web/` | The browser tasks: the command `browse`, the five sites, `gym.py`, which runs them in BrowserGym itself, and `tool.py`, which gives the agent the browser as its only tool |
 | `src/rsi_skills/skills.toml` | Grader and part (training, validation, test) of every skill. Whole skills are held out, never single seeds |
 | `harbor/`, `checks.json`, `checks_modal.json`, `checks_docker.json`, `decontamination.json` | Nine examples, and the results of the checks |
-| `tests/` | `test_dodging.py`, `test_loading.py` (need `verifiers`) and `test_families.py` run offline and cost nothing. `in_docker.py` does the same with real containers; [tools/training_envs_modal.py](../tools/training_envs_modal.py) starts it on Modal, for about $0.05 |
+| `tests/` | `test_dodging.py`, `test_loading.py` (need `verifiers`) and `test_families.py` run offline and cost nothing. For the browser tasks: `test_web.py`, `test_browser_only.py` and `test_web_model.py`, which need `browsergym-core`. `in_docker.py` does the same with real containers; [tools/training_envs_modal.py](../tools/training_envs_modal.py) starts it on Modal, for about $0.05 |
 
 A new skill needs a module in `families/`, a line in `FAMILIES` and one in `skills.toml`. Then run `python3 tools/skill_envs.py check --quick <names>`.
