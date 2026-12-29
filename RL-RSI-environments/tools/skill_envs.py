@@ -217,13 +217,13 @@ class Box:
 def browser_for(image):
     """Puts BrowserGym and Chromium into an image folder, as links: all boxes share the copy in WEB_HERE, which is made on first use."""
     if not (WEB_HERE / "ready").exists():
-        chrome = "browsers/chromium-1117/chrome-linux"
+        chrome = "browsers/chromium-1117/chrome-linux"      # a missing library goes in there too: Playwright refuses to start a browser if it doesn't find them all, and that is where it looks
         subprocess.run(["bash", "-euc", f"""mkdir -p {WEB_HERE}/deb && cd {WEB_HERE} && uv venv -q --allow-existing --python /usr/bin/python3 env && uv pip install -q --python env/bin/python browsergym-core==0.14.3
             [ -d {chrome} ] || PLAYWRIGHT_BROWSERS_PATH={WEB_HERE}/browsers env/bin/playwright install chromium >/dev/null 2>&1 || [ -d {chrome} ]
             if ldd {chrome}/chrome | grep -q 'libasound.* not found'; then
-                (cd deb && apt-get download libasound2t64 >/dev/null 2>&1 && dpkg -x libasound2t64*.deb x && mkdir -p ../libs && cp x/usr/lib/x86_64-linux-gnu/libasound.so.2 ../libs/)
+                (cd deb && apt-get download libasound2t64 >/dev/null 2>&1 && dpkg -x libasound2t64*.deb x && cp x/usr/lib/x86_64-linux-gnu/libasound.so.2 ../{chrome}/)
                 mv {chrome}/chrome {chrome}/chrome.bin
-                printf '#!/bin/sh\\nd=$(dirname "$(readlink -f "$0")")\\nLD_LIBRARY_PATH="$d/../../../libs" exec "$d/chrome.bin" "$@"\\n' > {chrome}/chrome; chmod 755 {chrome}/chrome
+                printf '#!/bin/sh\\nd=$(dirname "$(readlink -f "$0")")\\nLD_LIBRARY_PATH="$d" exec "$d/chrome.bin" "$@"\\n' > {chrome}/chrome; chmod 755 {chrome}/chrome
             fi
             touch {WEB_HERE}/ready"""], check=True, stdin=subprocess.DEVNULL)
     (image / "rsi_web").symlink_to(WEB_HERE)
