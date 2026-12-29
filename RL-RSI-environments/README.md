@@ -251,6 +251,7 @@ RL-RSI-environments/
 ├── oracle_check_prompt.md           # prompt for checking five published environments on Modal; not run yet
 ├── task_augmentation_prompt.md      # prompt that turns a seed task into a harder, multi-step one
 ├── rl_training_environments_prompt.md   # prompt that turns checked environments into training signal for prime-rl
+├── prompt_injection_environments_prompt.md   # prompt for environments with planted instructions, with citations of 28 benchmarks; not run yet
 │
 ├── environments/                    # the environments themselves; start with its README.md
 │   ├── index.csv                    # one row per task: status, reason, folders
