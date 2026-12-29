@@ -4,11 +4,14 @@ As of 2026-12-27, 160 SWE-bench Pro tasks are READY. That is enough to try a rea
 
 Since 2026-12-28 there are also 19 [skill environments](../rsigym-rsibench/README.md). Their graders are checked in real containers, but no model has tried them, so nobody knows how hard they are. That is step 2b.
 
+Since 2026-12-29 there are also [generators for training tasks](../rl-training-environments/README.md), based on RSIGym's `train_server`. Nine examples passed all 162 checks in real containers on Modal, for $0.10. Nobody knows yet how hard they are either.
+
 | Step | What to build | Done when | Cost |
 |---|---|---|---|
 | **1. Check the 73 new tasks in `verifiers`** (done 2026-12-26) | Nothing new; the task copies are ready | 656 of 657 runs gave the expected reward. The other showed that `f08cfccd27` is flaky, so it was taken out | About $3.30 on Modal |
 | **2. Try a real model** (runner written and tested offline, not run yet) | [`tools/run_model.py`](../rl_filter/README.md#trying-a-real-model): 10–20 READY tasks, several attempts each, every attempt saved | We know how often it succeeds, and every attempt that scored 1 has been read for cheating | About $27, no GPUs (see the GPU plan) |
 | **2b. Measure the difficulty of the 19 skill environments** (planned, not started) | A small trial with INTELLECT-4 through its API, [see below](#step-2b-how-hard-are-the-19-skill-environments). `tools/run_model.py` has to learn these environments first | Every environment has four graded attempts, every attempt that scored 1 has been read, and each environment is marked: keep, make harder or repair | About $26, no GPUs |
+| **2c. Check five published environments** (planned, not started) | Nothing new. [oracle_check_prompt.md](../oracle_check_prompt.md) has the instructions: one of each kind, on Modal, once with the reference solution and once without doing anything | Each of the five has a verdict: ok, repair or drop | A few cents, no GPUs |
 | **3. Package the training set** | The folder with all 160 tasks exists (`rl_filter pack`). Still open: the split into training and validation by repository | It loads in `verifiers`, no repository is in both parts, and the agent can't find the fix | Almost nothing |
 | **4. Small training run** | A short `prime-rl` run on the tasks the model solves only sometimes; commands and a first config are in the [project README](../README.md#training-with-verifiers-and-prime-rl) | The score rises on validation tasks, not just training ones | About $510 in three stages (see the GPU plan) |
 | **5. More Pro tasks** | See below | The same checks as the 160 | A few dollars on Modal |
