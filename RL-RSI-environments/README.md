@@ -4,6 +4,35 @@ RL / RSI environments: benchmark-derived Harbor task releases (SWE-bench Verifie
 
 Which tasks are ready to use: [rl_filter/README.md](rl_filter/README.md#results). What comes next: [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md).
 
+## How it works
+
+A task goes in, an agent works on it in a container, and a clean container decides whether it gets a 1 or a 0. From many of these rewards, a model can learn. The picture is animated and goes through one training step. **No training has been run yet, and no real model has tried the new tasks.**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/harness-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/harness.svg">
+  <img src="docs/assets/harness.svg" width="884" alt="Map of the system. On top, four sources of tasks: rsi-upstream, rl_filter, rsigym-rsibench and the generators. Below them the runners on the trusted side: Harbor with run_model.py and ModelAgent, and verifiers with rsi_skills, the guard, the interception server and the browser server. To the right the policy model and the trainer prime-rl. Below, the agent's container with the harness, and a clean grading container with the hidden tests. At the bottom the results: 1, 0 or no reward, and the trace. Rewards go to the trainer, and new weights to the model.">
+</picture>
+
+**Interactive version:** the Claude artifact [RSI harness map](https://claude.ai/artifact/UsJGJgSWbgMaysLDWkjsSq) has seven routes through this map to play or step through, a clockwork of the loops with sliders, 70 recorded rollouts, and the servers. The same page is in [`docs/assets/harness.html`](docs/assets/harness.html). GitHub only shows its source, so download the file and open it in a browser.
+
+- **Two runners.** Harbor checks tasks and lets a model try them: [`tools/run_model.py`](tools/run_model.py) keeps to a budget, and the agent loop runs outside the container. `verifiers` runs rollouts for training: [`rsi_skills`](rl-training-environments/README.md) loads the tasks and sends later requests as real messages.
+- **Servers.** The interception server sits between harness and model. It keeps every message and the API key, and stops a rollout at its limits. For [tasks in a browser](browsergym-environments/README.md), a browser server holds the site, so that the agent can't look into its files.
+- **Grading.** Only the files that a task names leave the agent's container. Hidden tests decide, never a language model.
+- **The guard.** An agent that breaks its container or kills its harness gets a 0. If a machine failed, there is no reward, and the rollout is left out.
+
+### The loops
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/loops-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/loops.svg">
+  <img src="docs/assets/loops.svg" width="860" alt="Six loops inside each other, from outside to inside. Training run: 50 steps. Training step: 4 tasks, 8 rollouts of each. Task: 8 rollouts, compared with each other. Rollout: one agent, one container, one reward. Request: 1 to 3, each a real message. Turn: 100 at most in a rollout; ask, reply, act, look.">
+</picture>
+
+The numbers are those of the example config, [`train.toml`](rl-training-environments/configs/train.toml). Other loops start only when something goes wrong: a silent API is asked again up to five times, a broken attempt of a trial gets three tries in all, and a task that can be cheated is repaired and checked again.
+
+After a change to `docs/assets/harness.html`, run `python docs/assets/make_svg.py`: it makes both pictures from that page.
+
 ## Running the environments
 
 Use Linux or WSL 2 with [uv](https://docs.astral.sh/uv/), and run everything from this folder (`RL-RSI-environments`). Install Harbor once:
@@ -236,6 +265,7 @@ RL-RSI-environments/
 │
 ├── docs/
 │   ├── NEXT_STEPS.md                # open steps, GPU plan and costs
+│   ├── assets/                      # the diagrams of "How it works", and the script that makes the pictures
 │   └── ADR-001-graders-for-jest-mocha-go.md   # why each test tool gets its own grader
 │
 ├── rl_filter/                       # decides which tasks are usable for RL; Python >=3.11, stdlib only
