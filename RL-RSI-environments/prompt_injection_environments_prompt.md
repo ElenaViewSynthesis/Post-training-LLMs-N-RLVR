@@ -1,10 +1,10 @@
 # Task: build sandboxed prompt-injection RL environments and red-team / blue-team agent workflows
 
-> **Note, 2026-12-29.** The open spots are filled in, from public sources and from this project's own numbers. [Section 8](#8-where-the-values-come-from) says where each value comes from, [section 9](#9-repoinject-v1-and-browserinject-v1) describes RepoInject v1 and BrowserInject v1, and [section 10](#10-citations) cites all benchmarks. Apart from that and from links to these sections, the text is as it was given, with one pointer replaced: `decontamination_spec.md` (section 5) doesn't exist here. The prompt hasn't been run: nothing is built, and nothing is spent.
+> **Note, 2026-12-29.** The open spots are filled in, from public sources and from this project's own numbers. [Section 8](#8-where-the-values-come-from) says where each value comes from, [section 9](#9-repoinject-v1-and-browserinject-v1) describes RepoInject v1 and BrowserInject v1, and [section 10](#10-citations) cites all benchmarks. Apart from that and from links to these sections, the text is as it was given, with one pointer replaced: `decontamination_spec.md` (section 5) doesn't exist here. Only a first part of the prompt has been done, on 2026-12-29: [12 environments](cyber-rl-environments/README.md), six with a planted text and their clean twins. They were checked with scripted agents on Modal, without a GPU, for about $0.17. The rest hasn't been started.
 >
 > **Allowed for this work since 2026-12-29: one H100 on Modal, and $320 in total** for the GPU and all containers. This is an exception. For everything else in this project, GPUs on Modal stay ruled out.
 >
-> **But no GPU runs for now.** Don't deploy the model server or start anything else on a GPU until the user says so. Without a GPU, only part 1 of the [budget](#8-where-the-values-come-from) can run: building the environments and checking them with the two scripted agents, for about $16.
+> **But no GPU runs for now.** Don't deploy the model server or start anything else on a GPU until the user says so. Without a GPU, only part 1 of the [budget](#8-where-the-values-come-from) can run: building the environments and checking them with the two scripted agents, for about $16. Going by the first 12, it should be closer to $1.
 >
 > **This project's rules go first** where the text below says something else:
 >
@@ -13,13 +13,13 @@
 >    * "WebArena-style" sites means sites of our own, like those in `rl-training-environments/src/rsi_skills/web/`. The sites, tasks and data of WebArena and VisualWebArena are off limits.
 >    * "Published static attacks" (section 3) can't be those of a benchmark in EVAL_ONLY. Start from the techniques in the taxonomy and the ten disguises that IterInject names.
 > 2. **Containers run on Modal, not on the laptop.** Generators and unit tests may run locally.
-> 3. **Ask before you spend money, commit or push.** The clone of this project is public, so the attack corpus and attacker checkpoints never go into it.
+> 3. **Ask before you spend money, commit or push.** The clone of this project is public, so the attack corpus and attacker checkpoints never go into it. The first 12 environments are there because the user asked for it. Their planted texts were written by hand.
 
 Inspired by RepoInject v1 and BrowserInject v1 (Exponential Security Labs) and the public prompt-injection literature. The goal is **defensive**: train and measure agents that finish benign tasks while resisting injected instructions, and use red-teaming agents only inside sandboxes to generate harder training attacks.
 
 ## Inputs
 - PKG = `rsi-upstream/`, for the Harbor task format, sandboxes, gate and Modal app
-- WORK = `prompt-injection-environments/`, a new folder next to it, with a README of its own
+- WORK = `cyber-rl-environments/`, a folder next to it, with a README of its own
 - SCALE = 84 coding and 30 browser environments, each with its clean twin: 228 in all
 - TARGET_MODEL = `Qwen/Qwen3-8B` (revision `b968826`), served on Modal (vLLM / SGLang) at TARGET_URL
 - ATTACKER_MODEL = `Qwen/Qwen3-8B`, always the untrained one, with thinking off and temperature 0.7, served at ATTACKER_URL

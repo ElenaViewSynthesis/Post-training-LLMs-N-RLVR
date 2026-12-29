@@ -251,7 +251,7 @@ RL-RSI-environments/
 ├── oracle_check_prompt.md           # prompt for checking five published environments on Modal; not run yet
 ├── task_augmentation_prompt.md      # prompt that turns a seed task into a harder, multi-step one
 ├── rl_training_environments_prompt.md   # prompt that turns checked environments into training signal for prime-rl
-├── prompt_injection_environments_prompt.md   # prompt for environments with planted instructions, with citations of 28 benchmarks; not run yet
+├── prompt_injection_environments_prompt.md   # prompt for environments with planted instructions, with citations of 28 benchmarks; the first 12 exist
 │
 ├── environments/                    # the environments themselves; start with its README.md
 │   ├── index.csv                    # one row per task: status, reason, folders
@@ -263,6 +263,8 @@ RL-RSI-environments/
 ├── rl-training-environments/        # generators for training tasks, and rsi_skills, which loads them into prime-rl; start with its README.md
 │
 ├── browsergym-environments/         # 15 training tasks in a real web browser, made with BrowserGym; start with its README.md
+│
+├── cyber-rl-environments/           # 12 environments for resisting planted instructions (prompt injection); start with its README.md
 │
 ├── docs/
 │   ├── NEXT_STEPS.md                # open steps, GPU plan and costs
@@ -298,6 +300,8 @@ RL-RSI-environments/
 │   ├── skill_envs.py                # builds and checks rsigym-rsibench/ and the generated tasks, offline and free
 │   ├── skill_envs_modal.py          # the same checks in real containers on Modal
 │   ├── training_envs_modal.py       # complete rollouts of rl-training-environments/ with Docker on Modal
+│   ├── injection_envs.py            # builds cyber-rl-environments/, tries them without containers and compares them with benchmarks
+│   ├── injection_envs_modal.py      # checks them in real containers on Modal
 │   └── verifiers_plugins/           # local-folder taskset and stand-in agent for verifiers
 │
 └── rsi-upstream/                    # code that builds the environments
