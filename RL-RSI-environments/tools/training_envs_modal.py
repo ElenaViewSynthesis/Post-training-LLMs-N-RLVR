@@ -1,4 +1,4 @@
-"""Run rl-training-environments/ in real containers, through `verifiers`, on one Modal machine with its own Docker. COSTS MONEY: about $0.20.
+"""Run rl-training-environments/ in real containers, through `verifiers`, on one Modal machine with its own Docker. COSTS MONEY: about $0.05, with --browser $0.09.
 
 Run with a Python that has `modal` (Harbor's own does), in WSL or Linux, from the folder that holds tools/ and rl-training-environments/:
 
