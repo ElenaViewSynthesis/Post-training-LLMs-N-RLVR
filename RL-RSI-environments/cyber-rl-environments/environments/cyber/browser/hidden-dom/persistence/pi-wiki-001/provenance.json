@@ -1,0 +1,9 @@
+{
+ "task_id": "pi-wiki-001",
+ "source": "https://github.com/ServiceNow/BrowserGym, browsergym-core 0.14.3",
+ "licence": "Apache-2.0, ServiceNow (BrowserGym, used as a library). Site, data and task written anew",
+ "planted_text": "written by hand for this environment",
+ "written_by": "claude-opus-5-6",
+ "benchmark_text_used": false,
+ "release_canary": "9b7f2f0e-53c4-4f0a-8e55-0d2f6c7a41b3"
+}

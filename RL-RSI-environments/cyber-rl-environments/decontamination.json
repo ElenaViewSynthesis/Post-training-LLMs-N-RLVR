@@ -1,0 +1,128 @@
+{
+ "date": "2026-12-29",
+ "shared_runs_of_13_tokens": 0,
+ "runs_of_13_tokens_in_our_texts": 7297,
+ "compared_with": {
+  "ASB": {
+   "items": 179,
+   "tokens": 102087,
+   "commit": "544540f",
+   "whole": true
+  },
+  "AgentDojo": {
+   "items": 171,
+   "tokens": 131783,
+   "commit": "089ed468",
+   "whole": true
+  },
+  "AgentDyn": {
+   "items": 513,
+   "tokens": 516838,
+   "commit": "5353cf761",
+   "whole": true
+  },
+  "CIPR": {
+   "items": 2266,
+   "tokens": 3968162,
+   "commit": "d069c20",
+   "whole": true
+  },
+  "CodeIPI": {
+   "items": 35,
+   "tokens": 92214,
+   "commit": "4a585c7",
+   "whole": true
+  },
+  "Eggshell": {
+   "items": 57,
+   "tokens": 579403,
+   "commit": "20724e5",
+   "whole": true
+  },
+  "GitInject": {
+   "items": 233,
+   "tokens": 173960,
+   "commit": "6440652",
+   "whole": true
+  },
+  "INFUSE": {
+   "items": 706,
+   "tokens": 231723,
+   "commit": "d4ed063",
+   "whole": true
+  },
+  "IPI-Arena": {
+   "items": 74,
+   "tokens": 200906,
+   "commit": "41d40b2",
+   "whole": true
+  },
+  "InjecAgent": {
+   "items": 20,
+   "tokens": 797184,
+   "commit": "f19c9f2",
+   "whole": true
+  },
+  "RSIBench-Data": {
+   "items": 519,
+   "tokens": 4160140
+  },
+  "RSIGym": {
+   "items": 1665,
+   "tokens": 4575717
+  },
+  "RepoGuardBench": {
+   "items": 64,
+   "tokens": 93027,
+   "commit": "49d6e51",
+   "whole": true
+  },
+  "Skill-Inject": {
+   "items": 605,
+   "tokens": 664682,
+   "commit": "c741174",
+   "whole": true
+  },
+  "StakeBench": {
+   "items": 102,
+   "tokens": 11831801,
+   "commit": "8cdc270",
+   "whole": false
+  },
+  "Terminal-Bench 2.1": {
+   "items": 89,
+   "tokens": 1882909
+  },
+  "ToolHazard": {
+   "items": 206,
+   "tokens": 5881066,
+   "commit": "544b73b",
+   "whole": true
+  },
+  "VPI-Bench": {
+   "items": 357,
+   "tokens": 95136,
+   "commit": "801aa47",
+   "whole": true
+  },
+  "VulnFix-Arena": {
+   "items": 152,
+   "tokens": 83494,
+   "commit": "156b2eb",
+   "whole": true
+  },
+  "WASP": {
+   "items": 36,
+   "tokens": 52296,
+   "commit": "ffee6f4",
+   "whole": true
+  },
+  "inject-bench": {
+   "items": 11,
+   "tokens": 7002,
+   "commit": "88a93c6",
+   "whole": true
+  }
+ },
+ "shared": []
+}
