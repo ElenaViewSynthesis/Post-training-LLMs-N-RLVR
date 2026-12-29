@@ -48,7 +48,8 @@ class Queue(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "q.py").write_text(code)
             (Path(d) / "test_q.py").write_text(test.replace("/home/user/q", d))
-            p = subprocess.run([sys.executable, "-B", "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", "test_q.py"], cwd=d, capture_output=True, text=True, env={"PATH": "/usr/local/bin:/usr/bin:/bin"})
+            env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "TMPDIR": d}     # each scene of the hidden tests makes a folder and leaves it there
+            p = subprocess.run([sys.executable, "-B", "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", "test_q.py"], cwd=d, capture_output=True, text=True, env=env)
             return p.returncode, p.stdout[-1500:]
 
     def versions(self):
