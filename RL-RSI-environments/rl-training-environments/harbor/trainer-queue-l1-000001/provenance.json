@@ -1,0 +1,24 @@
+{
+ "task_id": "trainer-queue-l1-000001",
+ "skill": "Repair a queue of training runs that are cancelled, fail and get interrupted",
+ "group": "Services around a training run",
+ "measured_by": [
+  "terminal-bench-2",
+  "swe-bench-verified"
+ ],
+ "failure_tags": [
+  "wrong fix",
+  "claimed success without checking"
+ ],
+ "source": {
+  "title": "RSIGym, train_server",
+  "part": "runs.py and db.py at commit c2cc090",
+  "url": "https://github.com/evolvent-ai/RSIGym/tree/main/train_server",
+  "licence": "CC BY-NC 4.0, evolvent-ai. Behaviour adapted and extended, code written anew"
+ },
+ "written_by": {
+  "model": "claude-opus-5-6",
+  "prompt": "task_augmentation_prompt.md"
+ },
+ "benchmark_text_used": false
+}

@@ -1,0 +1,3 @@
+/home/user/bylaw is a small Python package that decides which settings of a training run somebody may choose with their key. Our users complain about it: some requests are refused although they are fine, others get through or give settings that nobody should get.
+
+/home/user/bylaw/docs/bylaw.md says how it has to work. Please repair the package so that `resolve` does everything the document says. Keep the names `resolve` and `Refused`, and use only Python's standard library. The tests in /home/user/bylaw/tests pass already, so they don't help much. We will test it with other requests and policies.

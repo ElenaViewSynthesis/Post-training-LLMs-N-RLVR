@@ -1,0 +1,161 @@
+{
+ "method": "cl100k, 13 tokens, normalised as in RSIGym's training_data_contamination.py",
+ "evaluation_items": {
+  "RSIGym": {
+   "swe-bench-verified": 500,
+   "terminal-bench-2": 89,
+   "aime-2024-2025": 60,
+   "gpqa-diamond": 198,
+   "skillsbench": 87,
+   "swe-bench-pro": 731
+  },
+  "RSIBench-Data": {
+   "aime": 30,
+   "gpqa-diamond": 100,
+   "swe-bench-multilingual": 100,
+   "swe-bench-pro": 100,
+   "swe-bench-verified": 100,
+   "terminal-bench-2": 89
+  },
+  "Terminal-Bench 2.1": {
+   "terminal-bench-2.1": 89
+  }
+ },
+ "environments": {
+  "trainer-policy-l1-000000": {
+   "tokens": 6576,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-policy-l1-000001": {
+   "tokens": 6815,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-policy-l1-000002": {
+   "tokens": 8713,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-policy-l2-000000": {
+   "tokens": 19586,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-policy-l2-000001": {
+   "tokens": 12867,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-policy-l2-000002": {
+   "tokens": 8502,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-policy-l3-000000": {
+   "tokens": 16684,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-policy-l3-000001": {
+   "tokens": 20554,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-policy-l3-000002": {
+   "tokens": 21425,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-audit-l1-000000": {
+   "tokens": 20139,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-audit-l1-000001": {
+   "tokens": 20680,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-audit-l1-000002": {
+   "tokens": 23248,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-audit-l2-000000": {
+   "tokens": 24220,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-audit-l2-000001": {
+   "tokens": 25472,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-audit-l2-000002": {
+   "tokens": 23585,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-audit-l3-000000": {
+   "tokens": 29203,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-audit-l3-000001": {
+   "tokens": 26183,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-audit-l3-000002": {
+   "tokens": 28923,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-queue-l1-000000": {
+   "tokens": 3544,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-queue-l1-000001": {
+   "tokens": 3531,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-queue-l1-000002": {
+   "tokens": 3495,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-queue-l2-000000": {
+   "tokens": 3786,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-queue-l2-000001": {
+   "tokens": 3513,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-queue-l2-000002": {
+   "tokens": 3533,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-queue-l3-000000": {
+   "tokens": 3797,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-queue-l3-000001": {
+   "tokens": 3788,
+   "shared_13grams": 0,
+   "shared_text": []
+  },
+  "trainer-queue-l3-000002": {
+   "tokens": 3804,
+   "shared_13grams": 0,
+   "shared_text": []
+  }
+ }
+}

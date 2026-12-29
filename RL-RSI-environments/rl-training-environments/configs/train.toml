@@ -1,0 +1,96 @@
+# A starting point, not a tested recipe: nothing has been trained with it. Run it with --dry-run first.
+# From the prime-rl folder, with rl-training-environments installed in its environment:
+#   uv run rl @ <this file> --output-dir <folder> --dry-run
+max_steps = 50
+seq_len = 40960                                 # the most Qwen3-8B can read
+
+[model]
+name = "Qwen/Qwen3-8B"                          # measure the difficulty with this model before you train it
+
+[trainer.model.lora]
+rank = 32
+alpha = 64
+
+[trainer.optim]
+lr = 1e-5
+
+[deployment]
+num_train_gpus = 2
+num_infer_gpus = 2
+
+[inference.vllm]
+max_model_len = 40960
+tool_call_parser = "hermes"
+reasoning_parser = "qwen3"
+
+[orchestrator]
+batch_size = 32                                 # attempts per step
+
+[orchestrator.train]
+group_size = 8                                  # attempts per task; more if the model solves few of them
+
+[orchestrator.train.algo]
+type = "grpo"
+
+# One source per kind of grader, so that a sudden change shows where it comes from.
+[[orchestrator.train.source]]
+name = "programs"
+env.taskset.id = "rsi_skills"
+env.taskset.path = "out/instances/train"        # written by tools/skill_envs.py instances
+env.taskset.image = "rsi-skills-base"           # built from Dockerfile
+env.taskset.grader = "program"
+env.taskset.noncommercial = true                # these tasks are CC BY-NC 4.0
+env.taskset.task.agent_seconds = 3000           # going over it is a 0
+env.agent.harness.id = "rsi_skills"             # the bash harness, guarded
+env.agent.harness.tool_timeout = 180
+env.agent.max_turns = 100                       # going over it is a 0
+env.agent.timeout.rollout = 4500                # only for hung machines: these attempts are dropped
+env.agent.runtime.type = "docker"
+
+[[orchestrator.train.source]]
+name = "states"
+env.taskset.id = "rsi_skills"
+env.taskset.path = "out/instances/train"
+env.taskset.image = "rsi-skills-base"
+env.taskset.grader = "state"
+env.taskset.noncommercial = true
+env.taskset.task.agent_seconds = 3000
+env.agent.harness.id = "rsi_skills"
+env.agent.harness.tool_timeout = 180
+env.agent.max_turns = 100
+env.agent.timeout.rollout = 4500
+env.agent.runtime.type = "docker"
+
+[[orchestrator.train.source]]
+name = "services"
+env.taskset.id = "rsi_skills"
+env.taskset.path = "out/instances/train"
+env.taskset.image = "rsi-skills-base"
+env.taskset.grader = "service"
+env.taskset.noncommercial = true
+env.taskset.task.agent_seconds = 3000
+env.agent.harness.id = "rsi_skills"
+env.agent.harness.tool_timeout = 180
+env.agent.max_turns = 100
+env.agent.timeout.rollout = 4500
+env.agent.runtime.type = "docker"
+
+[orchestrator.eval]
+interval = 10                                   # steps
+
+[[orchestrator.eval.source]]
+name = "held-out-skills"
+env.taskset.id = "rsi_skills"
+env.taskset.path = "rsigym-rsibench/harbor"     # skills that are never trained on
+env.taskset.image = "rsi-skills-base"
+env.taskset.split = "validation"
+env.taskset.task.agent_seconds = 3000
+env.agent.harness.id = "rsi_skills"
+env.agent.harness.tool_timeout = 180
+env.agent.max_turns = 100
+env.agent.timeout.rollout = 4500
+env.agent.runtime.type = "docker"
+
+[ckpt]
+interval = 10                                   # steps
+keep_last = 3

@@ -1,0 +1,25 @@
+# Which grader a skill needs (the main one first) and which part it belongs to. Whole skills are held out, never single seeds.
+skill-cron-freeze = { graders = ["program", "state"], split = "train" }
+skill-fleet-patching = { graders = ["state"], split = "validation" }
+skill-webhook-verify = { graders = ["program", "state"], split = "train" }
+skill-git-recovery = { graders = ["state"], split = "train" }
+skill-make-stale = { graders = ["program"], split = "validation" }
+skill-awk-port = { graders = ["program"], split = "train" }
+skill-sqlite-migration = { graders = ["program", "state"], split = "train" }
+skill-service-control = { graders = ["service"], split = "train" }
+skill-syslog-incident = { graders = ["state"], split = "test" }
+skill-language-choice = { graders = ["program"], split = "train" }
+skill-version-ranges = { graders = ["program"], split = "train" }
+skill-csv-stream = { graders = ["program"], split = "train" }
+skill-url-resolve = { graders = ["program"], split = "validation" }
+skill-http-cache = { graders = ["program"], split = "test" }
+skill-calendar-steps = { graders = ["program"], split = "train" }
+skill-gateway-service = { graders = ["service"], split = "train", noncommercial = true }
+skill-model-pool = { graders = ["service"], split = "test", noncommercial = true }
+skill-gateway-ledger = { graders = ["state"], split = "train", noncommercial = true }
+skill-completion-parser = { graders = ["program"], split = "train", noncommercial = true }
+
+# Generated, see families/
+trainer-policy = { graders = ["program"], split = "train", noncommercial = true }
+trainer-audit = { graders = ["state"], split = "train", noncommercial = true }
+trainer-queue = { graders = ["service"], split = "train", noncommercial = true }

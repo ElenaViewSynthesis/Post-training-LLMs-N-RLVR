@@ -1,0 +1,8 @@
+{
+ "skill": "trainer-audit",
+ "level": 2,
+ "seed": 1,
+ "later_requests": [
+  "Thanks. We found out that a price is missing in /home/user/brewery/prices.json: from 2026-05-05T01:00:00Z on, cedar-32b costs 0.75 dollars for a million tokens. Please add it in the same form, and then put everything right that depends on it, in the database and in audit.json."
+ ]
+}

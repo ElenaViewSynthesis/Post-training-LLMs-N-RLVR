@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rsi-skills"
+version = "0.1.0"
+description = "The environments of rsigym-rsibench/ and generators for more, as a taskset for verifiers and prime-rl."
+requires-python = ">=3.12"
+# prime-rl brings its own verifiers, which has to be newer than 0.5.2: Task.passed is missing there.
+dependencies = ["verifiers[harbor]>0.5.2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rsi_skills = ["*.toml"]
