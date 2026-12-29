@@ -4,7 +4,8 @@ after the first turn, later_requests. The same arguments give the same bytes."""
 import re
 from importlib import import_module
 
-FAMILIES = {"trainer-policy": "trainer_policy", "trainer-audit": "trainer_audit", "trainer-queue": "trainer_queue"}
+FAMILIES = {"trainer-policy": "trainer_policy", "trainer-audit": "trainer_audit", "trainer-queue": "trainer_queue",
+            "web-stock": "web_stock", "web-claims": "web_claims", "web-inbox": "web_inbox", "web-rooms": "web_rooms", "web-accounts": "web_accounts"}
 LEVELS = (1, 2, 3)
 
 

@@ -10,6 +10,8 @@ The three skills are based on [`train_server`](https://github.com/evolvent-ai/RS
 | `trainer-audit` | Repairs a training server's database after a crash and finds wrong bills | State: compares the database and the reports with the right values | The rules for counting, the prices and all of the data |
 | `trainer-queue` | Repairs a queue with threads: cancelling, failures, restart, billing | Service: plays the trainer and the auth server, and controls both step by step | Which rules hold, and 2 to 4 of 22 possible bugs |
 
+Five more skills work in a web browser: see [browsergym-environments/](../browsergym-environments/README.md). Their generators are here too, and they need another image.
+
 Levels 1 to 3 add rules and bugs. `trainer-audit` also gets longer: on level 2 a second request follows, and on level 3 a third.
 
 ## Where they come from
@@ -88,6 +90,7 @@ Later requests stay outside the container until it is their turn, and then come 
 | `src/rsi_skills/taskset.py` | Loads tasks, runs their setup, sends later requests |
 | `src/rsi_skills/guard.py` | Decides whether the agent or the machine broke an attempt |
 | `src/rsi_skills/families/` | The generators. `make(seed, level)` returns the task, the tests, the reference solution and the almost-right solutions |
+| `src/rsi_skills/web/` | The browser tasks: the command `browse`, the five sites, and `gym.py`, which runs them in BrowserGym itself |
 | `src/rsi_skills/skills.toml` | Grader and part (training, validation, test) of every skill. Whole skills are held out, never single seeds |
 | `harbor/`, `checks.json`, `checks_modal.json`, `checks_docker.json`, `decontamination.json` | Nine examples, and the results of the checks |
 | `tests/` | `test_dodging.py`, `test_loading.py` (need `verifiers`) and `test_families.py` run offline and cost nothing. `in_docker.py` does the same with real containers; [tools/training_envs_modal.py](../tools/training_envs_modal.py) starts it on Modal, for about $0.05 |

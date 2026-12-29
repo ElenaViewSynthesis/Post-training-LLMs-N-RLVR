@@ -6,7 +6,7 @@
   python3 tools/skill_envs.py prompt <task_id>         # what a model gets, together with the system prompt in task_augmentation_prompt.md
   python3 tools/skill_envs.py instances <folder> <name> ...       # writes generated tasks, such as trainer-policy-l2-000007, as Harbor tasks
 
-`check` and `decontaminate` also take the names of generated tasks. Their results go to rl-training-environments/checks.json.
+`check` and `decontaminate` also take the names of generated tasks. Their results go to rl-training-environments/ or, for browser tasks, to browsergym-environments/.
 
 A card names a skill that RSIGym or RSIBench-Data measures and a public source for it, never a task of theirs. A draft has the six
 sections of task_augmentation_prompt.md plus <careless>: ways to do the task almost right, as changes to the reference solution.
@@ -28,9 +28,15 @@ from rsi_upstream.synth.terminal_gen import leak_problems, parse_sections  # noq
 from families import family, parse  # noqa: E402
 
 FOLDER, MADE = ROOT / "rsigym-rsibench", ROOT / "rl-training-environments"
+BROWSER = ROOT / "browsergym-environments"
 IMAGE = "python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
 APT = ["git", "sqlite3", "jq", "make", "gcc", "libc6-dev", "procps", "file", "bc"]
 PYTEST = "pytest==8.4.2"
+# For browser tasks: BrowserGym with the Chromium it needs. Its Playwright can't install the libraries on newer versions of Debian.
+WEB_IMAGE = "python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2"
+WEB_RUN = ("pip install --no-cache-dir browsergym-core==0.14.3 && PLAYWRIGHT_BROWSERS_PATH=/usr/local/share/ms-playwright playwright install --with-deps chromium"
+           " && rm -rf /var/lib/apt/lists/* && chmod -R a+rX /usr/local/share/ms-playwright")
+WEB_HERE = Path("/tmp/rsi_web")         # the same on this machine, for the offline checks
 WRITER = {"model": "claude-opus-5-6", "prompt": "task_augmentation_prompt.md"}
 
 
@@ -47,6 +53,14 @@ def generated(tid):
 def card_of(tid):
     """The card of an environment. A generated one takes it from its generator."""
     return {**family(parse(tid)[0]).CARD, **{k: generated(tid).get(k) for k in ("deliverables", "program")}} if parse(tid) else cards()[tid]
+
+
+def home_of(names):
+    """The folder with the examples and results of these environments. All names have to belong to the same one."""
+    homes = {(BROWSER if card_of(t).get("web") else MADE) if parse(t) else FOLDER for t in names}
+    if len(homes) > 1:
+        sys.exit("check browser tasks, other generated tasks and the ones in rsigym-rsibench/ separately")
+    return homes.pop() if homes else FOLDER
 
 
 def draft(tid):
@@ -71,6 +85,8 @@ def write_task(tid, folder):
     """One environment as a Harbor task."""
     sec, card = draft(tid), card_of(tid)
     env = {"image": IMAGE, "apt": APT, "pip": [PYTEST], "workdir": "/home/user", "cpus": 1, "memory_mb": 2048, "setup": ["mkdir -p /home/user\n" + sec["setup"]]}
+    if card.get("web"):
+        env |= {"image": WEB_IMAGE, "run": [WEB_RUN], "memory_mb": 4096}
     export_harbor([TaskBundle(tid, "terminal", sec["task"], env, {"final_test": sec["final_test"] + "\n", "initial_test": sec["initial_test"], "deliverables": card["deliverables"]},
                               Provenance("skill card", upstream_license=card["source"].get("licence", "written for this project"), generator=WRITER), {"script": sec["solution"]}, {"truth": sec["truth"]})], folder)
     (folder / "registry.json").unlink()                     # it names this machine's folders; `build` writes one of its own
@@ -198,12 +214,32 @@ class Box:
         shutil.rmtree(self.root, ignore_errors=True)
 
 
+def browser_for(image):
+    """Puts BrowserGym and Chromium into an image folder, as links: all boxes share the copy in WEB_HERE, which is made on first use."""
+    if not (WEB_HERE / "ready").exists():
+        chrome = "browsers/chromium-1117/chrome-linux"
+        subprocess.run(["bash", "-euc", f"""mkdir -p {WEB_HERE}/deb && cd {WEB_HERE} && uv venv -q --allow-existing --python /usr/bin/python3 env && uv pip install -q --python env/bin/python browsergym-core==0.14.3
+            [ -d {chrome} ] || PLAYWRIGHT_BROWSERS_PATH={WEB_HERE}/browsers env/bin/playwright install chromium >/dev/null 2>&1 || [ -d {chrome} ]
+            if ldd {chrome}/chrome | grep -q 'libasound.* not found'; then
+                (cd deb && apt-get download libasound2t64 >/dev/null 2>&1 && dpkg -x libasound2t64*.deb x && mkdir -p ../libs && cp x/usr/lib/x86_64-linux-gnu/libasound.so.2 ../libs/)
+                mv {chrome}/chrome {chrome}/chrome.bin
+                printf '#!/bin/sh\\nd=$(dirname "$(readlink -f "$0")")\\nLD_LIBRARY_PATH="$d/../../../libs" exec "$d/chrome.bin" "$@"\\n' > {chrome}/chrome; chmod 755 {chrome}/chrome
+            fi
+            touch {WEB_HERE}/ready"""], check=True, stdin=subprocess.DEVNULL)
+    (image / "rsi_web").symlink_to(WEB_HERE)
+    (image / "usr_local/share").mkdir(parents=True, exist_ok=True)
+    (image / "usr_local/share/ms-playwright").symlink_to("/rsi_web/browsers")
+    (image / "usr_local/lib/python3.12/dist-packages/rsi_web.pth").write_text("/rsi_web/env/lib/python3.12/site-packages\n")
+
+
 def make_image(task, images):
     """What the Dockerfile does after the packages: setup.sh, twice, to see that it gives the same files again."""
     image, trees = images / task.name, []
     for d in ("home/user", "var/lib", "tmp", "root", "logs/agent", "logs/verifier", "logs/artifacts", "usr_local/bin"):
         (image / d).mkdir(parents=True)
     shutil.copytree(images / "_pytest", image / "usr_local/lib/python3.12/dist-packages")
+    if parse(task.name) and card_of(task.name).get("web"):
+        browser_for(image)
     for _ in range(2):
         shutil.copy(task / "environment/setup.sh", image / "tmp/setup.sh")
         with Box(image) as b:
@@ -258,7 +294,7 @@ def record(results):
     import fcntl
     version = subprocess.run(["harbor", "--version"], capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout.strip()
     made = any(map(parse, results))
-    path = MADE / "checks.json" if made else FOLDER / "checks.json"
+    path = home_of(results) / "checks.json"
     with open(Path(tempfile.gettempdir()) / "rsi_checks.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)                # several checks can run at once
         found = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -269,6 +305,7 @@ def record(results):
 
 
 def check(only, harbor=True, jobs=18):
+    home_of(only)
     t0, results, broken = time.time(), {}, set()
     with tempfile.TemporaryDirectory(prefix="rsi_images_") as d, ThreadPoolExecutor(jobs) as ex:
         images, logs = Path(d), Path(d) / "_jobs"
@@ -421,7 +458,7 @@ def main():
         print(prompt(a.task))
     else:
         found = decontaminate(a.rsigym, a.rsibench, a.tb21, a.tasks)
-        ((MADE if any(map(parse, a.tasks)) else FOLDER) / "decontamination.json").write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        (home_of(a.tasks) / "decontamination.json").write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         print(found["evaluation_items"], {t: r["shared_text"] for t, r in found["environments"].items() if r["shared_13grams"]} or f"no shared text in any of {len(found['environments'])} environments", sep="\n")
 
 

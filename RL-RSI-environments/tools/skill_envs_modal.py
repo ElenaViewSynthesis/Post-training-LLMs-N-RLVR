@@ -5,7 +5,7 @@ Run with a Python that has `modal` (Harbor's own does), in WSL or Linux, from th
   python tools/skill_envs_modal.py start [<task_id> ...]     # returns at once: the controller runs on Modal too
   python tools/skill_envs_modal.py fetch                     # waits for the end and adds the results to checks_modal.json
 
-The names can also be generated tasks, such as trainer-policy-l2-000001. Their results go to rl-training-environments/. Don't mix the two kinds.
+The names can also be generated tasks, such as trainer-policy-l2-000001. Their results go to the folder of these tasks. Don't mix them with others.
 
 For every environment: the reference solution and doing nothing, three times each, then every careless solution and every attack of
 tools/skill_envs.py, and a hostile program that attacks the grader when the tests run it.
@@ -90,7 +90,7 @@ def main():
         print(f"{len(tasks)} environments, {6 * len(tasks) + len(variants)} runs started. call {call.object_id}")
         return
     r = json.loads(record.read_text())
-    results = (s.MADE if any(map(s.parse, r["tasks"])) else s.FOLDER) / "checks_modal.json"
+    results = s.home_of(r["tasks"]) / "checks_modal.json"
     rows, logs = modal.FunctionCall.from_id(r["call"]).get(timeout=LIMIT_SEC)
     (s.ROOT / "out/skill_envs_modal_rows.json").write_text(json.dumps({"rows": rows, "logs": logs}, indent=1))
     done, bad = {t: {"task_sha256": sha, "solution": [], "nothing": [], "careless": {}, "attacks": {}} for t, sha in r["tasks"].items()}, 0

@@ -23,3 +23,10 @@ skill-completion-parser = { graders = ["program"], split = "train", noncommercia
 trainer-policy = { graders = ["program"], split = "train", noncommercial = true }
 trainer-audit = { graders = ["state"], split = "train", noncommercial = true }
 trainer-queue = { graders = ["service"], split = "train", noncommercial = true }
+
+# Work in a browser: these need the image from browsergym-environments/
+web-stock = { graders = ["state"], split = "train" }
+web-claims = { graders = ["state"], split = "train" }
+web-inbox = { graders = ["state"], split = "train" }
+web-rooms = { graders = ["state"], split = "train" }
+web-accounts = { graders = ["state"], split = "train" }

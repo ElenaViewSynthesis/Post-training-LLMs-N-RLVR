@@ -13,11 +13,12 @@ from verifiers.v1.runtimes.backends.custom import CustomRuntimeInfo
 from verifiers.v1.runtimes.backends.subprocess import SubprocessProcess
 from verifiers.v1.runtimes.base import ProgramResult
 
-# $1 is the folder, $2 the folder to work in; the rest is the program. Its parent stays, so that it can be killed like in a container.
+# $1 is the folder, $2 the folder to work in; the rest is the program. A file .also can name more folders of the machine to show. Its parent stays, so that it can be killed like in a container.
 ENTER = r"""set -e; n=$1 work=$2; shift 2; mkdir -p $n/usr $n/etc $n/dev $n/proc
 for d in usr etc dev; do mount --rbind /$d $n/$d; done
 for l in bin sbin lib lib64; do [ ! -L /$l ] || [ -L $n/$l ] || cp -P /$l $n/$l; done
 mount -t proc proc $n/proc; mount --bind $n/usr_local $n/usr/local
+[ ! -e $n/.also ] || while read from to; do mkdir -p $n$to; mount --rbind $from $n$to; done < $n/.also
 /usr/sbin/chroot $n /usr/bin/bash -c 'cd "$0" && exec "$@"' "$work" "$@"; exit $?"""
 
 

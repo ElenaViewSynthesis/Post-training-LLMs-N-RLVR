@@ -10,6 +10,9 @@ requires-python = ">=3.12"
 # prime-rl brings its own verifiers, which has to be newer than 0.5.2: Task.passed is missing there.
 dependencies = ["verifiers[harbor]>0.5.2"]
 
+[project.optional-dependencies]
+web = ["browsergym-core==0.14.3"]       # the browser tasks in BrowserGym's own loop; then run: playwright install chromium
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

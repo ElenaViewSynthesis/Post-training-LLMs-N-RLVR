@@ -36,7 +36,7 @@ class Generated(unittest.TestCase):
         from families import FAMILIES, LEVELS, name_of
         with tempfile.TemporaryDirectory() as tmp:
             d, scripts, want, sent = Path(tmp), {}, {}, {}
-            for name in (name_of(f, level, 7) for f in os.environ.get("RSI_ONLY", " ".join(FAMILIES)).split() for level in LEVELS):
+            for name in (name_of(f, level, 7) for f in os.environ.get("RSI_ONLY", " ".join(FAMILIES)).split() for level in ((1,) if f.startswith("web-") else LEVELS)):
                 made = skill_envs.write_task(name, d / "made")
                 solution, later = (made / "solution/solve.sh").read_text(), json.loads((made / "instance.json").read_text())["later_requests"]
                 plans = {"solves": ([bash(solution), "Done."], 1), "idles": (["Done."], 0)}
@@ -48,7 +48,12 @@ class Generated(unittest.TestCase):
                     with open(folder / "instruction.md", "a") as f:
                         f.write(f"\nThis is for {folder.name}.\n")
                     scripts[f"This is for {folder.name}."], want[folder.name], sent[folder.name] = replies, reward, len(later) + 1 if later else None
-            found = rollouts("rsi_skills", d / "tasks", base_image(d / "image"), scripts, d / "out", "--env.agent.harness.id", "guarded_agent", "--env.taskset.noncommercial", parallel=4)
+            image, web = base_image(d / "image"), any(n.startswith("web-") for n in want)
+            if web:                                     # the browser is shared by all boxes, so it is only linked
+                skill_envs.browser_for(image)
+                (image / "rsi_web").unlink()
+                (image / ".also").write_text(f"{skill_envs.WEB_HERE} /rsi_web\n")
+            found = rollouts("rsi_skills", d / "tasks", image, scripts, d / "out", "--env.agent.harness.id", "guarded_agent", "--env.taskset.noncommercial", parallel=2 if web else 4)
         self.assertEqual({n: outcome(t) for n, t in found.items()}, want, {n: (t["errors"][-1:], t["info"].get("grade")) for n, t in found.items() if outcome(t) != want[n]})
         self.assertEqual({n: t["info"].get("requests_sent") for n, t in found.items()}, sent)
 
