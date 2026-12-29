@@ -14,11 +14,12 @@ TASKS = os.environ.get("RSI_ONLY", "web-rooms-l1-000001").split()
 
 def solve(about, solution):
     """Runs the reference solution with a browser in this process. Gives its actions and the size of the largest page."""
+    from browsergym import core
     from rsi_skills.web import engine
     from rsi_skills.web.gym import Page
     code = solution.split("cat > /tmp/solve.py <<'PY'\n")[1].split("\nPY\n")[0]
     head, rest = code.split("def browse(*args):\n")
-    page, done, sizes = Page(about), [], []
+    done, sizes = [], []
 
     def browse(_, *actions):
         for action in actions:
@@ -28,8 +29,13 @@ def solve(about, solution):
         space["page"] = page.show()
         sizes.append(len(space["page"].encode()))
     space = {"browse": browse}
-    exec(compile(head + rest.split("\n\n\n", 1)[1], "solve.py", "exec"), space)  # noqa: S102 - our own code
-    page.close()
+    try:
+        page = Page(about)
+        exec(compile(head + rest.split("\n\n\n", 1)[1], "solve.py", "exec"), space)  # noqa: S102 - our own code
+        page.close()
+    finally:                                            # BrowserGym never stops Playwright. Its event loop would go on in this thread, and asyncio.run() refuses to work there
+        core._get_global_playwright().stop()
+        core._set_global_playwright(None)               # the next browser starts a new one
     return done, max(sizes)
 
 
