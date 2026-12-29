@@ -260,6 +260,9 @@ RL-RSI-environments/
 │   ├── run_model.py                 # lets a real model try READY tasks within a budget; not run yet
 │   ├── run_model_modal.py           # the same with the controller on Modal
 │   ├── model_agent.py               # its agent: calls the model from outside the container
+│   ├── metered.py                   # the model client of all trials: never starts a request it can't pay for
+│   ├── run_web_model.py             # lets a real model try the browser tasks within a budget; not run yet
+│   ├── run_web_model_modal.py       # the same on one Modal machine without a GPU
 │   ├── publish_environments.py      # brings environments/ up to date with a local build; --check only compares
 │   ├── skill_envs.py                # builds and checks rsigym-rsibench/ and the generated tasks, offline and free
 │   ├── skill_envs_modal.py          # the same checks in real containers on Modal
