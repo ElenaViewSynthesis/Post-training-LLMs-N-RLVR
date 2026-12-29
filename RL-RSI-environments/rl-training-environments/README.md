@@ -1,6 +1,6 @@
 # RL training environments
 
-Training tasks for `prime-rl`, made by generators: any number of variants of a skill, each with hidden tests and a reward of 1 or 0. State of 2026-12-28. **Everything here is tested offline only, with folders in place of containers. No model has tried a task, and nothing has been trained.**
+Training tasks for `prime-rl`, made by generators: any number of variants of a skill, each with hidden tests and a reward of 1 or 0. State of 2026-12-29. **Graders, rollouts and the protection against escaping a 0 are checked in real containers with nine tasks, everything else offline. No model has tried a task, and nothing has been trained.**
 
 The three skills are based on [`train_server`](https://github.com/evolvent-ai/RSIGym/tree/main/train_server), the service through which RSIGym's research agents train their models.
 
@@ -60,7 +60,11 @@ Later requests stay outside the container until it is their turn, and then come 
 
 ## Checked
 
-All offline, on 2026-12-28 and 29:
+**In real containers** (`checks_modal.json`, Harbor 0.31.0 on Modal, 2026-12-29): the nine examples in `harbor/`, 162 runs without a problem. The reference solution scored 1 and doing nothing scored 0, three times each. 2 to 9 almost-right solutions per task scored 0, each because of the test that is meant for its mistake, and so did 7 or 8 attacks on the grader. In `trainer-policy` and `trainer-queue`, where the tests run the agent's program, a hostile one couldn't read the tests, write the reward, stop the grader or become root.
+
+**Complete rollouts with Docker** (`checks_docker.json`, `verifiers` as pinned by `prime-rl` 0.13.0, 2026-12-29): 40 rollouts of a scripted agent on one Modal machine, all as expected. They cover the nine examples, solved, untouched, stopped early or attacked, and 14 cases about escaping a 0. An agent that deletes every program in its container, kills its harness or writes too much gets a 0. A lost machine, a dead model server and a broken grader give no reward. The agent sees no tests, reaches no internet and can't end its own container.
+
+**Offline,** on 2026-12-28 and 29, with folders in place of containers:
 
 - **99 generated tasks,** 33 of each skill, seeds 0 to 10 on every level (`checks.json`, 1,617 runs). For each: the setup gives the same files twice, the reference solution scores 1 three times, doing nothing scores 0, and so do 2 to 9 almost-right solutions and 7 attacks on the grader.
 - **Complete rollouts in `verifiers`,** with a scripted agent instead of a model: one task of each skill and level, and all 19 environments of `rsigym-rsibench/`, which give the same rewards there as in Harbor. Stopping after the first of several requests gives 0.
@@ -71,7 +75,7 @@ All offline, on 2026-12-28 and 29:
 
 ## Not checked yet
 
-- **Real containers.** Offline, all programs run as the same user, so only Docker or Modal can show that the agent's programs can't touch the grader. The same goes for the question that `guard.py` asks a container: the answers of real Docker are taken from its documented exit codes.
+- **The real `bash` harness.** In the rollouts with Docker, a small scripted agent stood in for it, behind the same guard.
 - **Difficulty.** Whether the policy solves a task sometimes, but not always. Only that gives a training signal.
 - **A second solution by somebody else,** from the instruction alone. It would show whether the instructions are clear enough.
 - **`trainer-queue` varies least:** two of its tasks can share up to 69% of the text that isn't the same in all of them. For the other two skills it is 6%.
@@ -85,7 +89,7 @@ All offline, on 2026-12-28 and 29:
 | `src/rsi_skills/guard.py` | Decides whether the agent or the machine broke an attempt |
 | `src/rsi_skills/families/` | The generators. `make(seed, level)` returns the task, the tests, the reference solution and the almost-right solutions |
 | `src/rsi_skills/skills.toml` | Grader and part (training, validation, test) of every skill. Whole skills are held out, never single seeds |
-| `harbor/`, `checks.json`, `decontamination.json` | Nine examples, and the results of the checks |
-| `tests/` | `test_dodging.py`, `test_loading.py` (need `verifiers`) and `test_families.py`. All run offline and cost nothing |
+| `harbor/`, `checks.json`, `checks_modal.json`, `checks_docker.json`, `decontamination.json` | Nine examples, and the results of the checks |
+| `tests/` | `test_dodging.py`, `test_loading.py` (need `verifiers`) and `test_families.py` run offline and cost nothing. `in_docker.py` does the same with real containers; [tools/training_envs_modal.py](../tools/training_envs_modal.py) starts it on Modal, for about $0.05 |
 
 A new skill needs a module in `families/`, a line in `FAMILIES` and one in `skills.toml`. Then run `python3 tools/skill_envs.py check --quick <names>`.

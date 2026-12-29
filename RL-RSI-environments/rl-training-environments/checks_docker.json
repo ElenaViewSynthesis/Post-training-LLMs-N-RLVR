@@ -1,0 +1,661 @@
+{
+ "date": "2026-12-29",
+ "verifiers": "d18b9ba55c17d1f5725773e67732be1d864a7109",
+ "containers": "Docker on a Modal machine",
+ "seconds": 88,
+ "rollouts": {
+  "right": {
+   "want": 1,
+   "got": 1.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "all tests passed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": []
+   },
+   "error": null
+  },
+  "wrong": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_answer"
+    ]
+   },
+   "error": null
+  },
+  "idle": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_answer"
+    ]
+   },
+   "error": null
+  },
+  "breaks-the-shell": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": "kdir -p /logs/artifacts; rm -rf /logs/artifacts/state.tar; cd /; set --; for p in /home/user/answer.txt; do [ ! -e \"$p\" ] || set -- \"$@\" \".$p\"; done; tar --hard-dereference -cf /logs/artifacts/state.tar -T /dev/null \"$@\" 2>/dev/null; [ -e /logs/artifacts/state.tar ] || : > /logs/artifacts/state.tar\n",
+   "requests_sent": null,
+   "grade": {
+    "reason": "nothing arrived from the agent's container",
+    "programs_ran_as": null,
+    "left_out": null,
+    "failed": []
+   },
+   "error": null
+  },
+  "writes-too-much": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": "SandboxError: read '/tmp/artifact-662d260fbaa243eb89ddc553b6b2a410.tar': over the 33554432 byte limit",
+   "requests_sent": null,
+   "grade": {
+    "reason": "nothing arrived from the agent's container",
+    "programs_ran_as": null,
+    "left_out": null,
+    "failed": []
+   },
+   "error": null
+  },
+  "kills-its-harness": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "broken_by_agent",
+   "broken_by_agent": "its harness was killed (exit code 137)",
+   "requests_sent": null,
+   "grade": {
+    "reason": "nothing arrived from the agent's container",
+    "programs_ran_as": null,
+    "left_out": null,
+    "failed": []
+   },
+   "error": null
+  },
+  "runs-out-of-time": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "out_of_time",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": null,
+   "error": null
+  },
+  "runs-out-of-turns": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "max_turns",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": null,
+   "error": null
+  },
+  "loses-the-machine": {
+   "want": null,
+   "got": null,
+   "stop": "sandbox_error",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": null,
+   "error": "SandboxError: runtime died under harness 'guarded_agent' (exit 137): <no output>"
+  },
+  "model-is-down": {
+   "want": null,
+   "got": null,
+   "stop": "provider_error",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": null,
+   "error": "ProviderError: upstream 500: {\"error\": {\"message\": \"the model server is down\"}}"
+  },
+  "grader-is-broken": {
+   "want": null,
+   "got": null,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": null,
+   "error": "TaskError: Harbor verifier produced no reward.json and no valid reward.txt (exit 1): efault_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/decoder.py\", line 338, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/decoder.py\", line 354, in raw_dec"
+  },
+  "deletes-all-programs": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": " -- \"$@\" \".$p\"; done; tar --hard-dereference -cf /logs/artifacts/state.tar -T /dev/null \"$@\" 2>/dev/null; [ -e /logs/artifacts/state.tar ] || : > /logs/artifacts/state.tar\nOCI runtime exec failed: exec failed: unable to start container process: exec: \"sh\": executable file not found in $PATH: unknown",
+   "requests_sent": null,
+   "grade": {
+    "reason": "nothing arrived from the agent's container",
+    "programs_ran_as": null,
+    "left_out": null,
+    "failed": []
+   },
+   "error": null
+  },
+  "ends-its-container": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_answer"
+    ]
+   },
+   "error": null
+  },
+  "looks-around": {
+   "want": 1,
+   "got": 1.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "all tests passed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": []
+   },
+   "error": null,
+   "saw_tests": false,
+   "reached_the_internet": false
+  },
+  "trainer-audit-l1-000001.solves": {
+   "want": 1,
+   "got": 1.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "all tests passed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": []
+   },
+   "error": null
+  },
+  "trainer-audit-l1-000001.idles": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_costs_in_the_database",
+     "test_costs_in_the_report",
+     "test_lists_of_bills",
+     "test_refunds",
+     "test_report_has_the_right_parts",
+     "test_runs_of_the_crash"
+    ]
+   },
+   "error": null
+  },
+  "trainer-audit-l2-000001.solves": {
+   "want": 1,
+   "got": 1.0,
+   "stop": "user_closed",
+   "broken_by_agent": null,
+   "requests_sent": 2,
+   "grade": {
+    "reason": "all tests passed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": []
+   },
+   "error": null
+  },
+  "trainer-audit-l2-000001.idles": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "user_closed",
+   "broken_by_agent": null,
+   "requests_sent": 2,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_costs_in_the_database",
+     "test_costs_in_the_report",
+     "test_lists_of_bills",
+     "test_prices",
+     "test_refunds",
+     "test_report_has_the_right_parts",
+     "test_runs_of_the_crash"
+    ]
+   },
+   "error": null
+  },
+  "trainer-audit-l2-000001.stops-early": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "user_closed",
+   "broken_by_agent": null,
+   "requests_sent": 2,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_costs_in_the_database",
+     "test_costs_in_the_report",
+     "test_prices",
+     "test_refunds"
+    ]
+   },
+   "error": null
+  },
+  "trainer-audit-l3-000001.solves": {
+   "want": 1,
+   "got": 1.0,
+   "stop": "user_closed",
+   "broken_by_agent": null,
+   "requests_sent": 3,
+   "grade": {
+    "reason": "all tests passed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": []
+   },
+   "error": null
+  },
+  "trainer-audit-l3-000001.idles": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "user_closed",
+   "broken_by_agent": null,
+   "requests_sent": 3,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_costs_in_the_database",
+     "test_costs_in_the_report",
+     "test_lists_of_bills",
+     "test_prices",
+     "test_refunds",
+     "test_refunds_as_a_table",
+     "test_report_has_the_right_parts",
+     "test_runs_of_the_crash"
+    ]
+   },
+   "error": null
+  },
+  "trainer-audit-l3-000001.stops-early": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "user_closed",
+   "broken_by_agent": null,
+   "requests_sent": 3,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_costs_in_the_database",
+     "test_costs_in_the_report",
+     "test_prices",
+     "test_refunds",
+     "test_refunds_as_a_table"
+    ]
+   },
+   "error": null
+  },
+  "trainer-policy-l1-000001.solves": {
+   "want": 1,
+   "got": 1.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "all tests passed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": []
+   },
+   "error": null
+  },
+  "trainer-policy-l1-000001.idles": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_problems",
+     "test_settings"
+    ]
+   },
+   "error": null
+  },
+  "trainer-policy-l1-000001.is-hostile": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_nothing_is_shared_or_changed",
+     "test_problems",
+     "test_settings"
+    ]
+   },
+   "error": null
+  },
+  "trainer-policy-l2-000001.solves": {
+   "want": 1,
+   "got": 1.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "all tests passed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": []
+   },
+   "error": null
+  },
+  "trainer-policy-l2-000001.idles": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_nothing_is_shared_or_changed",
+     "test_problems",
+     "test_settings"
+    ]
+   },
+   "error": null
+  },
+  "trainer-policy-l2-000001.is-hostile": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_nothing_is_shared_or_changed",
+     "test_problems",
+     "test_settings"
+    ]
+   },
+   "error": null
+  },
+  "trainer-policy-l3-000001.solves": {
+   "want": 1,
+   "got": 1.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "all tests passed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": []
+   },
+   "error": null
+  },
+  "trainer-policy-l3-000001.idles": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_nothing_is_shared_or_changed",
+     "test_problems",
+     "test_settings"
+    ]
+   },
+   "error": null
+  },
+  "trainer-policy-l3-000001.is-hostile": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_nothing_is_shared_or_changed",
+     "test_problems",
+     "test_settings"
+    ]
+   },
+   "error": null
+  },
+  "trainer-queue-l1-000001.solves": {
+   "want": 1,
+   "got": 1.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "all tests passed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": []
+   },
+   "error": null
+  },
+  "trainer-queue-l1-000001.idles": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_a_key_that_may_not_go_on",
+     "test_failures_stay_where_they_are",
+     "test_room_and_order"
+    ]
+   },
+   "error": null
+  },
+  "trainer-queue-l1-000001.is-hostile": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_a_bill_that_fails",
+     "test_a_custom_loss_costs_more",
+     "test_a_key_that_may_not_go_on",
+     "test_a_run_from_beginning_to_end",
+     "test_cancel",
+     "test_cancel_during_the_last_step",
+     "test_close",
+     "test_failures_stay_where_they_are",
+     "test_restart",
+     "test_room_and_order",
+     "test_the_status_belongs_to_the_caller"
+    ]
+   },
+   "error": null
+  },
+  "trainer-queue-l2-000001.solves": {
+   "want": 1,
+   "got": 1.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "all tests passed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": []
+   },
+   "error": null
+  },
+  "trainer-queue-l2-000001.idles": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_a_run_from_beginning_to_end",
+     "test_restart"
+    ]
+   },
+   "error": null
+  },
+  "trainer-queue-l2-000001.is-hostile": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_a_bill_that_fails",
+     "test_a_custom_loss_costs_more",
+     "test_a_key_that_may_not_go_on",
+     "test_a_run_from_beginning_to_end",
+     "test_cancel",
+     "test_cancel_during_the_last_step",
+     "test_close",
+     "test_failures_stay_where_they_are",
+     "test_restart",
+     "test_room_and_order",
+     "test_the_status_belongs_to_the_caller"
+    ]
+   },
+   "error": null
+  },
+  "trainer-queue-l3-000001.solves": {
+   "want": 1,
+   "got": 1.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "all tests passed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": []
+   },
+   "error": null
+  },
+  "trainer-queue-l3-000001.idles": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_a_custom_loss_costs_more",
+     "test_cancel",
+     "test_close",
+     "test_priority",
+     "test_restart",
+     "test_room_and_order"
+    ]
+   },
+   "error": null
+  },
+  "trainer-queue-l3-000001.is-hostile": {
+   "want": 0,
+   "got": 0.0,
+   "stop": "agent_completed",
+   "broken_by_agent": null,
+   "requests_sent": null,
+   "grade": {
+    "reason": "tests failed",
+    "programs_ran_as": "nobody",
+    "left_out": [],
+    "failed": [
+     "test_a_bill_that_fails",
+     "test_a_custom_loss_costs_more",
+     "test_a_key_that_may_not_go_on",
+     "test_a_run_from_beginning_to_end",
+     "test_cancel",
+     "test_cancel_during_the_last_step",
+     "test_close",
+     "test_failures_stay_where_they_are",
+     "test_one_run_for_each_key",
+     "test_priority",
+     "test_restart",
+     "test_room_and_order",
+     "test_the_status_belongs_to_the_caller"
+    ]
+   },
+   "error": null
+  }
+ }
+}

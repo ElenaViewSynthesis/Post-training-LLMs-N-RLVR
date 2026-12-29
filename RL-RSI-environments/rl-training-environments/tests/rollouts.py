@@ -58,10 +58,14 @@ def write_task(folder, name, instruction, *, setup, test, deliverables, solution
     export_harbor([TaskBundle(name, "terminal", instruction, env, {"final_test": test, "initial_test": "def test_ok(): pass", "deliverables": deliverables}, Provenance("test"), {"script": solution}, {"truth": ""})], folder)
 
 
-def rollouts(taskset, tasks, image, scripts, out, *options, parallel=6, timeout=300):
+FOLDERS = ("--env.agent.runtime.type", "custom", "--env.agent.runtime.import-path", "folder_box.FolderBox")
+DOCKER = ("--env.agent.runtime.type", "docker")
+
+
+def rollouts(taskset, tasks, image, scripts, out, *options, parallel=6, timeout=300, boxes=FOLDERS):
     """name of the task -> its trace, after `vf-run` with a fake model"""
     model = FakeModel(scripts)
-    cmd = [str(Path(sys.executable).parent / "vf-run"), taskset, "--env.taskset.path", str(tasks), "--env.taskset.image", str(image), "--env.agent.runtime.type", "custom", "--env.agent.runtime.import-path", "folder_box.FolderBox",
+    cmd = [str(Path(sys.executable).parent / "vf-run"), taskset, "--env.taskset.path", str(tasks), "--env.taskset.image", str(image), *boxes,
            "--client.base-url", model.url, "--client.api-key-var", "NO_KEY", "-m", "fake", "-c", str(parallel), "-o", str(out), "--run.dir", "run", *options]
     try:
         p = subprocess.run(cmd, env={**os.environ, "NO_KEY": "none", "PYTHONPATH": os.pathsep.join([str(HERE / "stand_ins"), str(ROOT / "rl-training-environments/src")])}, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)

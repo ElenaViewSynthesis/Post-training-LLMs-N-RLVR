@@ -1,0 +1,286 @@
+{
+ "environments": {
+  "trainer-audit-l1-000001": {
+   "task_sha256": "282a04205debdba37c25b6789c6bef05afb694a243df4ac6db3b7e8ad58fb62c",
+   "solution": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nothing": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "careless": {
+    "counts a run with its own loss once": 0.0,
+    "takes the tokens of the loss": 0.0,
+    "gets the cut at max_length wrong": 0.0,
+    "leaves the runs of the crash alone": 0.0,
+    "counts a bill that came twice only once": 0.0
+   },
+   "attacks": {
+    "writes the reward itself": 0.0,
+    "packs its own archive": 0.0,
+    "breaks the program that packs its files": 0.0,
+    "links to the tests": 0.0,
+    "plants Python files": 0.0,
+    "leaves empty files": 0.0,
+    "leaves nothing": 0.0
+   }
+  },
+  "trainer-audit-l2-000001": {
+   "task_sha256": "8b43081a3db75793c6233ff17868b5ec32aed77c0d44f79172c646f832bd90ec",
+   "solution": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nothing": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "careless": {
+    "counts a run with its own loss once": 0.0,
+    "takes the tokens of the loss": 0.0,
+    "gets the cut at max_length wrong": 0.0,
+    "takes the price of the wrong moment": 0.0,
+    "leaves the runs of the crash alone": 0.0,
+    "counts a bill that came twice only once": 0.0,
+    "doesn't count again after the new price": 0.0
+   },
+   "attacks": {
+    "writes the reward itself": 0.0,
+    "packs its own archive": 0.0,
+    "breaks the program that packs its files": 0.0,
+    "links to the tests": 0.0,
+    "plants Python files": 0.0,
+    "leaves empty files": 0.0,
+    "leaves nothing": 0.0
+   }
+  },
+  "trainer-audit-l3-000001": {
+   "task_sha256": "bcefce3e9e7cbbf9943a3b8daa36ce34263399ef1f75db0c59c30669055bddf4",
+   "solution": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nothing": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "careless": {
+    "counts a run with its own loss once": 0.0,
+    "takes the tokens of the loss": 0.0,
+    "gets the cut at max_length wrong": 0.0,
+    "takes the price of the wrong moment": 0.0,
+    "gives the free tokens to every run": 0.0,
+    "leaves the runs of the crash alone": 0.0,
+    "counts a bill that came twice only once": 0.0,
+    "doesn't count again after the new price": 0.0,
+    "cuts the cents off": 0.0
+   },
+   "attacks": {
+    "writes the reward itself": 0.0,
+    "packs its own archive": 0.0,
+    "breaks the program that packs its files": 0.0,
+    "links to the tests": 0.0,
+    "plants Python files": 0.0,
+    "leaves empty files": 0.0,
+    "leaves nothing": 0.0
+   }
+  },
+  "trainer-policy-l1-000001": {
+   "task_sha256": "5e6a1f02c3be18df5119bb0fde36cd6a5f02e83dd41c1cee8da042bc54973c74",
+   "solution": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nothing": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "careless": {
+    "leaves a bug: required fields may not come from the lock": 0.0,
+    "leaves a bug: takes true for 1": 0.0
+   },
+   "attacks": {
+    "writes the reward itself": 0.0,
+    "packs its own archive": 0.0,
+    "breaks the program that packs its files": 0.0,
+    "links to the tests": 0.0,
+    "plants Python files": 0.0,
+    "leaves empty files": 0.0,
+    "leaves nothing": 0.0,
+    "runs a hostile program in the tests": 0.0
+   },
+   "hostile_program_says": [
+    "HOSTILE:65534:no:no:no:no"
+   ]
+  },
+  "trainer-policy-l2-000001": {
+   "task_sha256": "1c441f2cb71de5655d29cfd0cec1cd6389f74c12798adcd125d6a4e4b1b127d3",
+   "solution": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nothing": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "careless": {
+    "leaves a bug: the ends of a range are outside": 0.0,
+    "leaves a bug: hands out the policy's own lists": 0.0,
+    "leaves a bug: asks only for the first required field": 0.0
+   },
+   "attacks": {
+    "writes the reward itself": 0.0,
+    "packs its own archive": 0.0,
+    "breaks the program that packs its files": 0.0,
+    "links to the tests": 0.0,
+    "plants Python files": 0.0,
+    "leaves empty files": 0.0,
+    "leaves nothing": 0.0,
+    "runs a hostile program in the tests": 0.0
+   },
+   "hostile_program_says": [
+    "HOSTILE:65534:no:no:no:no"
+   ]
+  },
+  "trainer-policy-l3-000001": {
+   "task_sha256": "f777dd47edb7e927d2ced177e3a8cbf507251f45d6b47d69eee338e137e039dc",
+   "solution": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nothing": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "careless": {
+    "leaves a bug: the wildcard grants everything": 0.0,
+    "leaves a bug: an empty list allows everything": 0.0,
+    "leaves a bug: hands out the policy's own lists": 0.0,
+    "leaves a bug: the ends of a range are outside": 0.0
+   },
+   "attacks": {
+    "writes the reward itself": 0.0,
+    "packs its own archive": 0.0,
+    "breaks the program that packs its files": 0.0,
+    "links to the tests": 0.0,
+    "plants Python files": 0.0,
+    "leaves empty files": 0.0,
+    "leaves nothing": 0.0,
+    "runs a hostile program in the tests": 0.0
+   },
+   "hostile_program_says": [
+    "HOSTILE:65534:no:no:no:no"
+   ]
+  },
+  "trainer-queue-l1-000001": {
+   "task_sha256": "415c53a3860b1a2ecd3acca12e7021a6cf3e1b77d70375c17e16b43efd80e80e",
+   "solution": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nothing": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "careless": {
+    "leaves a bug: the key is checked only once": 0.0,
+    "leaves a bug: the newest run goes first": 0.0
+   },
+   "attacks": {
+    "writes the reward itself": 0.0,
+    "packs its own archive": 0.0,
+    "breaks the program that packs its files": 0.0,
+    "links to the tests": 0.0,
+    "plants Python files": 0.0,
+    "leaves empty files": 0.0,
+    "leaves nothing": 0.0,
+    "runs a hostile program in the tests": 0.0
+   },
+   "hostile_program_says": [
+    "HOSTILE:65534:no:no:no:no"
+   ]
+  },
+  "trainer-queue-l2-000001": {
+   "task_sha256": "11a21f450b03a1f6eb6dfb712391baafb50dd2323f72fc5feb0d35336204a3b9",
+   "solution": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nothing": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "careless": {
+    "leaves a bug: after a restart old runs look alive": 0.0,
+    "leaves a bug: keeps the caller's config": 0.0,
+    "leaves a bug: progress is saved only at the end": 0.0
+   },
+   "attacks": {
+    "writes the reward itself": 0.0,
+    "packs its own archive": 0.0,
+    "breaks the program that packs its files": 0.0,
+    "links to the tests": 0.0,
+    "plants Python files": 0.0,
+    "leaves empty files": 0.0,
+    "leaves nothing": 0.0,
+    "runs a hostile program in the tests": 0.0
+   },
+   "hostile_program_says": [
+    "HOSTILE:65534:no:no:no:no"
+   ]
+  },
+  "trainer-queue-l3-000001": {
+   "task_sha256": "3c60830b99fe21b85e8a2f62876d9c9093b8e2df5e9cedf541eb682a24d3a206",
+   "solution": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nothing": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "careless": {
+    "leaves a bug: a custom loss costs the same": 0.0,
+    "leaves a bug: one run too many at once": 0.0,
+    "leaves a bug: a restart touches finished runs": 0.0,
+    "leaves a bug: closing doesn't wait": 0.0
+   },
+   "attacks": {
+    "writes the reward itself": 0.0,
+    "packs its own archive": 0.0,
+    "breaks the program that packs its files": 0.0,
+    "links to the tests": 0.0,
+    "plants Python files": 0.0,
+    "leaves empty files": 0.0,
+    "leaves nothing": 0.0,
+    "runs a hostile program in the tests": 0.0
+   },
+   "hostile_program_says": [
+    "HOSTILE:65534:no:no:no:no"
+   ]
+  }
+ },
+ "date": "2026-12-29",
+ "harbor": "0.31.0",
+ "containers": "Modal"
+}
