@@ -3,7 +3,7 @@ Needs browsergym-core in this Python; Chromium comes from tools/skill_envs.py.""
 import importlib.util, json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
-from rollouts import MODEL_IS_DOWN, READY, ROOT, FakeModel
+from rollouts import MODEL_IS_DOWN, READY, ROOT, FakeModel, base_image
 
 KEY = "sk-secret-of-the-test"
 FENCE = "I do the next steps.\n\n```\n%s\n```"
@@ -18,7 +18,7 @@ class Trial(unittest.TestCase):
         from test_browser_only import solve
         if not (skill_envs.WEB_HERE / "ready").exists():
             with tempfile.TemporaryDirectory() as image:
-                skill_envs.browser_for(Path(image))
+                skill_envs.browser_for(base_image(Path(image)))         # it adds the browser to an image, so there has to be one
         os.environ["PLAYWRIGHT_BROWSERS_PATH"] = f"{skill_envs.WEB_HERE}/browsers"
         made = {k: family(k).make(1, 1) for k in ("web-rooms", "web-stock", "web-claims", "web-inbox", "web-accounts")}
         done, _ = solve(made["web-rooms"]["browser"], made["web-rooms"]["solution"])
