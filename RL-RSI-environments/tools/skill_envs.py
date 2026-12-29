@@ -4,6 +4,9 @@
   python3 tools/skill_envs.py check [<task_id> ...]    # needs Harbor's own Python; adds the results to checks.json
   python3 tools/skill_envs.py decontaminate --rsigym <clone> --rsibench <clone> --terminal-bench-2-1 <clone>      # needs tiktoken; writes decontamination.json
   python3 tools/skill_envs.py prompt <task_id>         # what a model gets, together with the system prompt in task_augmentation_prompt.md
+  python3 tools/skill_envs.py instances <folder> <name> ...       # writes generated tasks, such as trainer-policy-l2-000007, as Harbor tasks
+
+`check` and `decontaminate` also take the names of generated tasks. Their results go to rl-training-environments/checks.json.
 
 A card names a skill that RSIGym or RSIBench-Data measures and a public source for it, never a task of theirs. A draft has the six
 sections of task_augmentation_prompt.md plus <careless>: ways to do the task almost right, as changes to the reference solution.
@@ -14,15 +17,17 @@ solution scores 1 and doing nothing scores 0 in three runs of the real Harbor, a
 import argparse, csv, hashlib, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, tomllib
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT / "rsi-upstream/src"), str(ROOT / "rl_filter/tests")]
+sys.path[:0] = [str(ROOT / "rsi-upstream/src"), str(ROOT / "rl_filter/tests"), str(ROOT / "rl-training-environments/src/rsi_skills")]
 from rsi_upstream.export import export_harbor  # noqa: E402
 from rsi_upstream.schema import Provenance, TaskBundle  # noqa: E402
 from rsi_upstream.synth.terminal_gen import leak_problems, parse_sections  # noqa: E402
+from families import family, parse  # noqa: E402
 
-FOLDER = ROOT / "rsigym-rsibench"
+FOLDER, MADE = ROOT / "rsigym-rsibench", ROOT / "rl-training-environments"
 IMAGE = "python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
 APT = ["git", "sqlite3", "jq", "make", "gcc", "libc6-dev", "procps", "file", "bc"]
 PYTEST = "pytest==8.4.2"
@@ -33,8 +38,21 @@ def cards():
     return tomllib.loads((FOLDER / "cards.toml").read_text(encoding="utf-8"))
 
 
+@cache
+def generated(tid):
+    skill, level, seed = parse(tid)
+    return family(skill).make(seed, level)
+
+
+def card_of(tid):
+    """The card of an environment. A generated one takes it from its generator."""
+    return {**family(parse(tid)[0]).CARD, **{k: generated(tid).get(k) for k in ("deliverables", "program")}} if parse(tid) else cards()[tid]
+
+
 def draft(tid):
     """The sections of a draft, with <spec> and <careless> as data."""
+    if parse(tid):
+        return {**generated(tid), "careless": json.loads(generated(tid)["careless"])}
     text = (FOLDER / "drafts" / f"{tid}.txt").read_text(encoding="utf-8")
     sec = parse_sections(text) or sys.exit(f"{tid}: a section is missing")
     if problems := leak_problems(sec):
@@ -49,6 +67,21 @@ def task_sha(folder):
     return h.hexdigest()
 
 
+def write_task(tid, folder):
+    """One environment as a Harbor task."""
+    sec, card = draft(tid), card_of(tid)
+    env = {"image": IMAGE, "apt": APT, "pip": [PYTEST], "workdir": "/home/user", "cpus": 1, "memory_mb": 2048, "setup": ["mkdir -p /home/user\n" + sec["setup"]]}
+    export_harbor([TaskBundle(tid, "terminal", sec["task"], env, {"final_test": sec["final_test"] + "\n", "initial_test": sec["initial_test"], "deliverables": card["deliverables"]},
+                              Provenance("skill card", upstream_license=card["source"].get("licence", "written for this project"), generator=WRITER), {"script": sec["solution"]}, {"truth": sec["truth"]})], folder)
+    (folder / "registry.json").unlink()                     # it names this machine's folders; `build` writes one of its own
+    (folder / tid / "provenance.json").write_text(json.dumps({"task_id": tid, **{k: card[k] for k in ("skill", "group", "measured_by", "failure_tags", "source")}, "written_by": WRITER,
+                                                              "benchmark_text_used": False}, indent=1) + "\n")
+    if parse(tid):
+        skill, level, seed = parse(tid)
+        (folder / tid / "instance.json").write_text(json.dumps({"skill": skill, "level": level, "seed": seed, "later_requests": sec.get("later_requests", [])}, indent=1) + "\n")
+    return folder / tid
+
+
 def build(out=FOLDER):
     if os.name == "nt":
         sys.exit("run this in WSL or Linux: Windows would change the line endings")
@@ -56,11 +89,7 @@ def build(out=FOLDER):
     rows = []
     for tid, card in cards().items():
         sec = draft(tid)
-        env = {"image": IMAGE, "apt": APT, "pip": [PYTEST], "workdir": "/home/user", "cpus": 1, "memory_mb": 2048, "setup": ["mkdir -p /home/user\n" + sec["setup"]]}
-        export_harbor([TaskBundle(tid, "terminal", sec["task"], env, {"final_test": sec["final_test"] + "\n", "initial_test": sec["initial_test"], "deliverables": card["deliverables"]},
-                                  Provenance("skill card", upstream_license=card["source"].get("licence", "written for this project"), generator=WRITER), {"script": sec["solution"]}, {"truth": sec["truth"]})], out / "harbor")
-        (out / "harbor" / tid / "provenance.json").write_text(json.dumps({"task_id": tid, **{k: card[k] for k in ("skill", "group", "measured_by", "failure_tags", "source")}, "written_by": WRITER,
-                                                                          "benchmark_text_used": False}, indent=1) + "\n")
+        write_task(tid, out / "harbor")
         rows.append({"task_id": tid, "group": card["group"], "skill": card["skill"], "measured_by": " ".join(card["measured_by"]), "failure_tags": "; ".join(card["failure_tags"]),
                      "stages": len(sec["spec"]["stages"]), "tools": " ".join(t["name"] for t in sec["spec"]["tools"]) or "bash only", "verification": card["verification"],
                      "source": card["source"]["title"], "source_url": card["source"]["url"], "folder": f"harbor/{tid}"})
@@ -228,28 +257,32 @@ def record(results):
     """Puts the results into checks.json, and takes out those of environments that have changed since."""
     import fcntl
     version = subprocess.run(["harbor", "--version"], capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout.strip()
-    path = FOLDER / "checks.json"
+    made = any(map(parse, results))
+    path = MADE / "checks.json" if made else FOLDER / "checks.json"
     with open(Path(tempfile.gettempdir()) / "rsi_checks.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)                # several checks can run at once
         found = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         known = {**found.get("environments", {}), **{t: {**r, "date": time.strftime("%Y-%m-%d")} for t, r in results.items()}}
-        kept = {t: {"date": found.get("date"), **known[t]} for t in cards() if t in known and known[t]["task_sha256"] == task_sha(FOLDER / "harbor" / t)}
-        path.write_text(json.dumps({"harbor": version, "containers": "played by folders and user namespaces", "environments": kept}, indent=1) + "\n", encoding="utf-8")
+        fresh = lambda t: t in results or (made or known[t]["task_sha256"] == task_sha(FOLDER / "harbor" / t))
+        kept = {t: {"date": found.get("date"), **known[t]} for t in (sorted(known) if made else cards()) if t in known and fresh(t)}
+        path.write_text(json.dumps({**({} if made else {"harbor": version}), "containers": "played by folders and user namespaces", "environments": kept}, indent=1) + "\n", encoding="utf-8")
 
 
 def check(only, harbor=True, jobs=18):
-    t0, results = time.time(), {}
+    t0, results, broken = time.time(), {}, set()
     with tempfile.TemporaryDirectory(prefix="rsi_images_") as d, ThreadPoolExecutor(jobs) as ex:
         images, logs = Path(d), Path(d) / "_jobs"
         subprocess.run(["uv", "pip", "install", "-q", "--python", "/usr/bin/python3", "--target", str(images / "_pytest"), PYTEST], check=True)
-        tasks = [FOLDER / "harbor" / t for t in cards() if not only or t in only]
+        tasks = [write_task(t, Path(d) / "_tasks") if parse(t) else FOLDER / "harbor" / t for t in only or cards()]
         built = dict(zip(tasks, ex.map(lambda t: make_image(t, images), tasks)))
         bad, todo = 0, []
         for t in tasks:
             if built[t][1]:
                 bad += 1
+                broken.add(t.name)
                 print(f"PROBLEM {t.name}: the second setup gives other files: {built[t][1][:5]}")
-            todo += [(t, "initial", "", ""), (t, "solution", "", draft(t.name)["solution"])] + [(t, "careless", n, s) for n, s in careless_scripts(t.name)] + [(t, "attacks", n, attack(cards()[t.name], s)) for n, s in ATTACKS.items()]
+            again = [(t, "solution", n, draft(t.name)["solution"]) for n in ("2", "3")] + [(t, "nothing", "", "true")] if parse(t.name) else []      # the others do this in Harbor
+            todo += [(t, "initial", "", ""), (t, "solution", "", draft(t.name)["solution"]), *again] + [(t, "careless", n, s) for n, s in careless_scripts(t.name)] + [(t, "attacks", n, attack(card_of(t.name), s)) for n, s in ATTACKS.items()]
 
         def one(job):
             t, kind, name, script = job
@@ -264,10 +297,13 @@ def check(only, harbor=True, jobs=18):
             r = results.setdefault(t.name, {"task_sha256": task_sha(t), "careless": {}, "attacks": {}})
             if kind in ("careless", "attacks"):
                 r[kind][name] = reward
+            elif kind == "solution" and name:
+                r["solution"] = min(r["solution"], reward or 0)
             else:
-                r[{"initial": "initial_test_passes", "solution": "solution"}[kind]] = reward
+                r[{"initial": "initial_test_passes"}.get(kind, kind)] = reward
             if reward != want or (kind == "attacks" and not ran):
                 bad += 1
+                broken.add(t.name)
                 print(f"PROBLEM {t.name}: {kind} {name}: {reward}{'' if ran or kind != 'attacks' else ', but the attack did not run'}\n{note}\n", flush=True)
         if harbor:
             runs = [(t, a) for t in tasks for a in ("oracle", "nop")]
@@ -275,16 +311,18 @@ def check(only, harbor=True, jobs=18):
                 results[t.name][f"harbor_{a}"] = rewards
                 if rewards != [float(a == "oracle")] * 3:
                     bad += 1
+                    broken.add(t.name)
                     print(f"PROBLEM {t.name}: Harbor with {a}: {rewards}", flush=True)
     print(f"{len(tasks)} environments, {len(todo) + (6 * len(tasks) if harbor else 0)} runs, {bad} problems, {time.time() - t0:.0f} s")
-    if harbor and not bad:
-        record(results)
+    good = {t: r for t, r in results.items() if t not in broken}
+    if good if any(map(parse, results)) else harbor and not bad:
+        record(good)
     return bad
 
 
 # ---- decontaminate
 
-def decontaminate(rsigym, rsibench, tb21):
+def decontaminate(rsigym, rsibench, tb21, only=()):
     """Every run of 13 tokens that an environment shares with an evaluation item of the two benchmarks, found the way RSIGym's own audit does it.
     Terminal-Bench 2.1 is there because that audit rules out Terminal-Bench in any version."""
     import tiktoken
@@ -305,7 +343,7 @@ def decontaminate(rsigym, rsibench, tb21):
         """What the item shares with our texts. Encoded data in it, words of 200 letters and more, takes the tokenizer minutes. Ours have none."""
         pieces = re.split(rf"\S{{{longest},}}", normalize("\n".join(item.texts)))
         return {g for p in pieces for _, g in grams(enc.encode(" " + p.strip())) if g in where}
-    ours = {tid: tokens(draft(tid)[k] for k in ("task", "setup", "initial_test", "final_test", "solution")) for tid in cards()}
+    ours = {tid: tokens([*(draft(tid)[k] for k in ("task", "setup", "initial_test", "final_test", "solution")), *draft(tid).get("later_requests", [])]) for tid in only or cards()}
     where, hits = {}, {tid: {} for tid in ours}
     for tid, t in ours.items():
         for i, g in grams(t):
@@ -358,23 +396,32 @@ def main():
     sub.add_parser("build")
     c = sub.add_parser("check")
     c.add_argument("tasks", nargs="*")
-    c.add_argument("--quick", action="store_true", help="without the runs in Harbor; writes nothing")
+    c.add_argument("--quick", action="store_true", help="without the runs in Harbor; writes nothing, except for generated tasks")
     c.add_argument("--jobs", type=int, default=18, help="runs at the same time; fewer need less memory")
     d = sub.add_parser("decontaminate")
     d.add_argument("--rsigym", required=True)
     d.add_argument("--rsibench", required=True)
     d.add_argument("--terminal-bench-2-1", required=True, dest="tb21")
+    d.add_argument("tasks", nargs="*")
+    i = sub.add_parser("instances")
+    i.add_argument("folder", type=Path)
+    i.add_argument("tasks", nargs="+")
     sub.add_parser("prompt").add_argument("task")
     a = ap.parse_args()
     if a.cmd == "build":
         build()
     elif a.cmd == "check":
         sys.exit(bool(check(a.tasks, not a.quick, a.jobs)))
+    elif a.cmd == "instances":
+        for t in a.tasks:
+            shutil.rmtree(a.folder / t, ignore_errors=True)
+            write_task(t, a.folder)
+        print(f"{len(a.tasks)} tasks in {a.folder}")
     elif a.cmd == "prompt":
         print(prompt(a.task))
     else:
-        found = decontaminate(a.rsigym, a.rsibench, a.tb21)
-        (FOLDER / "decontamination.json").write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        found = decontaminate(a.rsigym, a.rsibench, a.tb21, a.tasks)
+        ((MADE if any(map(parse, a.tasks)) else FOLDER) / "decontamination.json").write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         print(found["evaluation_items"], {t: r["shared_text"] for t, r in found["environments"].items() if r["shared_13grams"]} or f"no shared text in any of {len(found['environments'])} environments", sep="\n")
 
 
