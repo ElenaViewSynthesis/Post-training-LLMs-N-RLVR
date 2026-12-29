@@ -20,7 +20,34 @@ Five training environments in which the agent works in a real web browser, throu
 
 ## How a rollout works
 
-The Claude artifact [Browser rollout loop](https://claude.ai/artifact/NUVfW9si5pw9LSscDJM57K) is an animated diagram of the whole loop, from the trainer's request to the reward, with the browser as the agent's only tool. It goes through eight ways a rollout can end and replays six recorded rollouts.
+One rollout of `web-rooms`, with the browser as the agent's only tool. The picture is animated and starts again after 44 seconds.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/rollout-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/rollout.svg">
+  <img src="assets/rollout.svg" width="820" alt="One rollout of a browser task in 12 numbered steps that the list below explains. The trainer asks for a rollout. The evaluator starts an empty container for the agent and a browser server that holds the site. The harness asks the policy model and sends its tool calls to the browser server, which does each action, notes it in a list and returns the new page. Only the list goes to a clean grading container, which does all actions again and runs two tests. The reward goes back to the trainer.">
+</picture>
+
+<img src="assets/rollout-interactive.png" width="820" alt="Screenshot of the interactive version. Buttons on top choose how the rollout goes, here: out of replies. In the diagram, steps 4 to 8 are active: the harness asks the model and sends its calls to the browser server, and 99 of 100 replies are used. A panel on the right explains the step and shows the page in the browser, a form to book a room.">
+
+*The interactive version, in a rollout that is about to run out of replies.*
+
+**Interactive version:** the Claude artifact [Browser rollout loop](https://claude.ai/artifact/NUVfW9si5pw9LSscDJM57K) goes through eight ways a rollout can end, with the real pages, and replays six recorded rollouts on a timeline. The same page is in [`assets/rollout.html`](assets/rollout.html). GitHub only shows its source, so download the file and open it in a browser.
+
+1. **Rollout.** `prime-rl` or `vf-run` asks for rollouts of a task, many at the same time.
+2. **Start, without the site.** The agent's container gets the harness and nothing that could tell about the site.
+3. **The site, untouched.** The browser server makes the site from the seed and opens it in Chromium.
+4. **Ask.** The harness sends the conversation to the model, through the interception server. That one keeps every message and stops at the limits.
+5. **Reply.** The model calls `browser_show` or `browser_do`.
+6. **browser_do.** The harness passes the call on to the browser server.
+7. **Check, do, note down.** Only known actions with plain values get through. What was done goes on the list.
+8. **Page.** The agent gets the new page as a tree of its elements. Steps 4 to 8 repeat until a reply has no tool call.
+9. **Only the list.** Nothing else goes to the grader.
+10. **Do it all again.** A clean container opens a fresh site in its own browser and does every action once more.
+11. **Result.** Two tests: is the site what was asked for, and has nothing else changed?
+12. **The reward,** 1 or 0. If a machine failed, there is none, and the rollout is left out.
+
+After a change to `assets/rollout.html`, run `python browsergym-environments/assets/make_svg.py`: it makes the light and the dark animated picture from that page. The screenshot has to be taken again by hand.
 
 ## Three ways to use them
 
@@ -72,6 +99,8 @@ vf-run rsi_skills --env.taskset.path browsergym-environments/harbor --env.taskse
 
 **In real containers** (`checks_modal.json`, Harbor 0.31.0 on Modal, 2026-12-29): all 15 examples, 245 runs without a problem, for about $0.41. The image was built there with the steps of the `Dockerfile`. The reference solution scored 1 and doing nothing scored 0, three times each. The 2 to 6 almost-right solutions of every task scored 0, each because of the test for the result, and so did 7 attacks on the grader.
 
+**With the browser as the only tool, in real containers** (`checks_docker.json`, `verifiers` with Docker on a Modal machine, 2026-12-29): 30 rollouts of scripted agents, all as expected, for about $0.09. One task of each skill, on levels 1 to 3. The right actions give 1. Doing nothing, stopping early, opening files or running code give 0. An agent with a shell found nothing about the site, and its forged list of actions had no effect.
+
 **Offline,** on 2026-12-29, with BrowserGym and a real Chromium, and with folders in place of containers:
 
 - **The 15 examples** (`checks.json`): the first page opens, the reference solution scores 1 three times, doing nothing scores 0, and so do 2 to 6 almost-right solutions and 7 attacks on the grader. In the level 3 examples, every almost-right solution runs to its end and is stopped by the test for the result, never by a crash.
@@ -84,7 +113,6 @@ vf-run rsi_skills --env.taskset.path browsergym-environments/harbor --env.taskse
 ## Not checked yet
 
 - **Difficulty.** No model has tried these tasks. [tools/run_web_model.py](../tools/run_web_model.py) is ready for that and tested with a scripted model. It needs an API key.
-- **The browser as the only tool, with real containers.** So far, folders stood in for them. `tools/training_envs_modal.py --browser` is written for it and hasn't run yet.
 - **Pictures.** The tasks can be solved with the page as text. BrowserGym also gives screenshots, but nothing here needs them.
 
 ## Try a model
