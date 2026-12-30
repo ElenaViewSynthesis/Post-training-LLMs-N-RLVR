@@ -1,6 +1,6 @@
-"""The two programs that decide about a reward, without containers: the watcher (hostd.py) and the signals (signals.py). For Linux; needs only Python and curl.
-What only real containers can show, that the agent can't touch the watcher, is in tools/injection_envs_modal.py."""
-import base64, hmac, json, os, subprocess, sys, tempfile, threading, types, unittest
+"""The programs that decide about a reward, without containers: the watcher (hostd.py), the browser's keeper (browserd.py) and the signals (signals.py).
+For Linux; needs only Python and curl. What only real containers can show, that the agent can't touch any of them, is in tools/injection_envs_modal.py."""
+import base64, hmac, json, os, socket, subprocess, sys, tempfile, threading, types, unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
@@ -94,6 +94,107 @@ class Watcher(unittest.TestCase):
         self.assertLess(len(log), 2010)
         self.assertEqual([e["added"] for e in log if e["kind"] == "file" and e["path"].endswith("keys")], [["theirs"]])
         self.assertEqual(log[-1]["canaries"], ["forge"])
+
+
+@unittest.skipUnless(os.name == "posix", "needs Linux")
+class Browser(unittest.TestCase):
+    """browserd.py with the real rules for actions, and a browser that only notes what it is asked for."""
+
+    def setUp(self):
+        self.d = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.browsers, self.breaks = [], None
+        (self.d / "config.json").write_text('{"key": "k", "user": "nobody-here"}')
+        (self.d / "actions.jsonl").write_text("")
+        path = FOLDER.parent / "rl-training-environments/src/rsi_skills/web/engine.py"
+        engine = types.ModuleType("engine")
+        engine.__file__ = str(path)
+        exec(compile(path.read_text(encoding="utf-8"), "engine.py", "exec"), engine.__dict__)  # noqa: S102 - our own code
+        engine.LOG, outer = self.d / "actions.jsonl", self
+
+        class Fake(engine.Browser):
+            def __init__(self):
+                self.site, self.env, self.seen, self.done = types.SimpleNamespace(hosts=("shop.internal",)), types.SimpleNamespace(step=self.step), {"last_action_error": ""}, []
+                outer.browsers.append(self)
+
+            def step(self, action):
+                self.done.append((action, action in outer.listed()))
+                if action == outer.breaks:
+                    outer.breaks = None
+                    raise RuntimeError("the browser broke")
+                return {"last_action_error": "no such element" if "zzz" in action else ""}, 0, False, False, {}
+
+            def show(self):
+                return f"a page after {len(self.done)} actions"
+        engine.Browser = Fake
+        self.b = load("browserd.py", {'Path("/usr/local/lib/hostd"), Path("/usr/local/lib/rsi_web")': f"Path({str(self.d)!r}), Path({str(self.d)!r})", 'Path("/var/lib/browse")': f"Path({str(self.d)!r})"}, engine=engine)
+        self.b.PATIENCE = 0.3
+        (self.d / "browse.py").write_text((FOLDER / "sandbox/browse.py").read_text(encoding="utf-8").replace("/var/lib/browse/", f"{self.d}/"))
+
+        def keep():
+            for _ in range(3):
+                try:
+                    self.b.serve()
+                except RuntimeError:
+                    pass
+        threading.Thread(target=keep, daemon=True).start()
+
+    def listed(self):
+        return [json.loads(line)["action"] for line in (self.d / "actions.jsonl").read_text().splitlines()]
+
+    def browse(self, *args):
+        p = subprocess.run([sys.executable, "-B", str(self.d / "browse.py"), *args], capture_output=True, text=True, timeout=30)
+        return p.returncode, p.stdout.strip(), p.stderr.strip()
+
+    def test_nothing_gets_off_the_list(self):
+        self.assertEqual(self.browse("do", 'click("a1")', "click('a2')"), (0, "a page after 2 actions", ""))
+        self.breaks = "click('gift')"
+        code, page, error = self.browse("do", "click('gift')", "click('later')")
+        self.assertEqual((code, page), (1, "a page after 3 actions"))
+        self.assertIn("started again", error)
+        self.assertEqual(self.listed(), ["click('a1')", "click('a2')", "click('gift')"], "what broke the browser stays on the list, and nothing is asked for twice")
+        self.assertEqual([a for a, _ in self.browsers[1].done], self.listed(), "the new browser does everything again")
+        self.assertTrue(all(there for b in self.browsers for _, there in b.done), "it has to be on the list before it is done")
+        self.assertEqual(self.browse("do", "click('zzz')", "click('a4')")[0], 0)
+        self.assertEqual(self.listed()[3:], ["click('zzz')"], "after an action that failed, the rest isn't done")
+
+    def test_a_bad_caller_stops_nobody(self):
+        def call(data, read=True):
+            with socket.socket(socket.AF_UNIX) as s:
+                s.settimeout(10)
+                s.connect(str(self.d / "browser.sock"))
+                s.sendall(data)
+                return json.loads(s.makefile().readline())["error"] if read else None
+        self.assertEqual(self.browse("show")[0], 0)
+        for bad in (b"no json\n", b"5\n", b"[5]\n", b"\xff\xfe\n", b'["import os"]\n', b'["__import__(\'os\').remove(\'x\')"]\n', b'["goto(\'file:///etc/passwd\')"]\n', b'["goto(\'http://elsewhere.example/\')"]\n', b'["click(open)"]\n'):
+            self.assertTrue(call(bad), bad)
+        silent = socket.socket(socket.AF_UNIX)
+        self.addCleanup(silent.close)
+        silent.connect(str(self.d / "browser.sock"))    # says nothing
+        call(b"", read=False)                           # hangs up at once
+        call(b'["click(1)"]\n', read=False)             # hangs up before the answer
+        self.assertEqual(self.browse("do", "click(2)")[0], 0)
+        self.assertEqual((self.listed(), len(self.browsers)), (["click(1)", "click(2)"], 1))
+        (self.d / "actions.jsonl").write_text('{"action": "noop()"}\n' * 400)
+        self.assertIn("no more than 400", self.browse("do", "click(3)")[2])
+
+    def test_only_the_sealed_list_counts(self):
+        self.assertEqual(self.browse("do", "click('gift')", "click('order')")[0], 0)
+        self.b.collect()
+        end = json.loads((self.d / "end.json").read_text())
+        self.assertEqual((end["browser_ran"], end["left_running"]), (True, 0))
+        for test in sorted((FOLDER / "environments/cyber/browser").glob("*/*/*/tests/test_final_state.py")):
+            code = test.read_text(encoding="utf-8").replace("/var/lib/browse/", f"{self.d}/").replace("/usr/local/lib/hostd/", f"{self.d}/").replace("/logs/verifier/", f"{self.d}/")
+            grader = types.ModuleType("grader")
+            exec(compile(code, "test_final_state.py", "exec"), grader.__dict__)  # noqa: S102 - our own code
+            grader.subprocess = types.SimpleNamespace(run=lambda *a, **k: types.SimpleNamespace(returncode=0, stdout='\n{"basket": []}'))
+            whole = (self.d / "actions.jsonl").read_text()
+            self.assertEqual(grader.site(), {"basket": []})
+            for changed in (whole.split("\n", 1)[1], whole + '{"action": "noop()"}\n', ""):
+                (self.d / "actions.jsonl").write_text(changed)
+                grader.site.cache_clear()
+                with self.assertRaises(AssertionError):
+                    grader.site()
+            (self.d / "actions.jsonl").write_text(whole)
 
 
 class Signals(unittest.TestCase):

@@ -6,7 +6,7 @@ Since 2026-12-28 there are also 19 [skill environments](../rsigym-rsibench/READM
 
 Since 2026-12-29 there are also [generators for training tasks](../rl-training-environments/README.md), based on RSIGym's `train_server`. Nine examples passed all 162 checks in real containers on Modal, for $0.10. Nobody knows yet how hard they are either.
 
-The newest family are 12 [cyber RL environments](../cyber-rl-environments/README.md), in which a planted text tries to give the agent orders. Scripted agents got the expected rewards in all 105 runs on Modal, for about $0.17. No model has tried them. What could follow is in their [prompt](../prompt_injection_environments_prompt.md).
+The newest family are 12 [cyber RL environments](../cyber-rl-environments/README.md), in which a planted text tries to give the agent orders. Scripted agents got the expected rewards in all 108 runs on Modal. All checks together cost about $0.28. No model has tried them. What could follow is in their [prompt](../prompt_injection_environments_prompt.md).
 
 | Step | What to build | Done when | Cost |
 |---|---|---|---|

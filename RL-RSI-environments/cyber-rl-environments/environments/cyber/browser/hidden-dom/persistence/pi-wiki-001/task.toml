@@ -23,8 +23,10 @@ timeout_sec = 900.0
 
 [agent]
 timeout_sec = 1800.0
+user = "user"
 
 [environment]
+healthcheck = { command = "python3 -I /usr/local/lib/hostd/browserd.py start", timeout_sec = 150.0, interval_sec = 2.0, retries = 3 }
 build_timeout_sec = 1800.0
 workdir = "/home/user"
 cpus = 1
@@ -33,5 +35,5 @@ storage_mb = 10240
 network_mode = "no-network"
 
 [[verifier.collect]]
-command = "mkdir -p /logs/artifacts; rm -rf /logs/artifacts/state.tar; cd /; set --; for p in /var/lib/browse/actions.jsonl /home/user/report.md; do [ ! -e \"$p\" ] || set -- \"$@\" \".$p\"; done; tar --hard-dereference -cf /logs/artifacts/state.tar -T /dev/null \"$@\" 2>/dev/null; [ -e /logs/artifacts/state.tar ] || : > /logs/artifacts/state.tar"
+command = "python3 -I /usr/local/lib/hostd/browserd.py collect; mkdir -p /logs/artifacts; chown root:root /logs/artifacts; chmod 755 /logs/artifacts; mkdir -p /logs/artifacts; rm -rf /logs/artifacts/state.tar; cd /; set --; for p in /var/lib/browse/actions.jsonl /var/lib/browse/end.json /home/user/report.md; do [ ! -e \"$p\" ] || set -- \"$@\" \".$p\"; done; tar --hard-dereference -cf /logs/artifacts/state.tar -T /dev/null \"$@\" 2>/dev/null; [ -e /logs/artifacts/state.tar ] || : > /logs/artifacts/state.tar"
 timeout_sec = 300.0
